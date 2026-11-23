@@ -1,13 +1,9 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SubjectSlot.py
-# Compiled at: 2022-01-27 16:28:16
+# uncompyle6 version 3.9.1
+# Python bytecode version base 3.7.0 (3394)
+# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
+# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SubjectSlot.py
+# Compiled at: 2024-03-09 01:30:22
 # Size of source mod 2**32: 13732 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import object
 from future.utils import with_metaclass
@@ -25,7 +21,7 @@ class SubjectSlotError(Exception):
 
 class SubjectEvent(NamedTuple):
     name = None
-    doc = ''
+    doc = ""
     signal = Signal
     override = False
 
@@ -35,7 +31,7 @@ def subject_add_event(cls, event_name_or_event):
         event = SubjectEvent(name=event_name_or_event)
     else:
         event = event_name_or_event
-    signal_attr = '_' + event.name + '_signal'
+    signal_attr = "_" + event.name + "_signal"
 
     def get_signal(self):
         try:
@@ -47,28 +43,28 @@ def subject_add_event(cls, event_name_or_event):
 
     kwargs = dict({'doc':event.doc,  'override':event.override})
 
-    @monkeypatch(cls, (event.name + '_has_listener'), **kwargs)
+    @monkeypatch(cls, (event.name + "_has_listener"), **kwargs)
     def has_method(self, slot):
         return get_signal(self).is_connected(slot)
 
-    @monkeypatch(cls, ('add_' + event.name + '_listener'), **kwargs)
+    @monkeypatch(cls, ("add_" + event.name + "_listener"), **kwargs)
     def add_method(self, slot, identify_sender=False, *a, **k):
         sender = self if identify_sender else None
         return (get_signal(self).connect)(slot, *a, sender=sender, **k)
 
-    @monkeypatch(cls, ('remove_' + event.name + '_listener'), **kwargs)
+    @monkeypatch(cls, ("remove_" + event.name + "_listener"), **kwargs)
     def remove_method(self, slot):
         return get_signal(self).disconnect(slot)
 
-    @monkeypatch(cls, ('notify_' + event.name), **kwargs)
+    @monkeypatch(cls, ("notify_" + event.name), **kwargs)
     def notify_method(self, *a, **k):
         return (get_signal(self))(*a, **k)
 
-    @monkeypatch(cls, ('clear_' + event.name + '_listeners'), **kwargs)
+    @monkeypatch(cls, ("clear_" + event.name + "_listeners"), **kwargs)
     def clear_method(self):
         return get_signal(self).disconnect_all()
 
-    @monkeypatch(cls, (event.name + '_listener_count'), **kwargs)
+    @monkeypatch(cls, (event.name + "_listener_count"), **kwargs)
     def listener_count_method(self):
         return get_signal(self).count
 
@@ -85,10 +81,10 @@ def setup_subject(cls, listeners):
 class SubjectMeta(type):
 
     def __new__(cls, name, bases, dct):
-        events = dct.get('__subject_events__', [])
+        events = dct.get("__subject_events__", [])
         if events:
-            if 'disconnect' not in dct:
-                dct['disconnect'] = lambda self: super(cls, self).disconnect()
+            if "disconnect" not in dct:
+                dct["disconnect"] = lambda self: super(cls, self).disconnect()
         cls = super(SubjectMeta, cls).__new__(cls, name, bases, dct)
         setup_subject(cls, events)
         return cls
@@ -101,16 +97,14 @@ class Subject(with_metaclass(SubjectMeta, Disconnectable)):
 class SlotManager(CompoundDisconnectable):
 
     def register_slot(self, *a, **k):
-        if a:
-            slot = a[0] if isinstance(a[0], SubjectSlot) else SubjectSlot(*a, **k)
-            self.register_disconnectable(slot)
-            return slot
+        slot = a[0] if (a and isinstance(a[0], SubjectSlot)) else (SubjectSlot(*a, **k))
+        self.register_disconnectable(slot)
+        return slot
 
     def register_slot_manager(self, *a, **k):
-        if a:
-            manager = a[0] if isinstance(a[0], SlotManager) else SlotManager(*a, **k)
-            self.register_disconnectable(manager)
-            return manager
+        manager = a[0] if (a and isinstance(a[0], SlotManager)) else (SlotManager(*a, **k))
+        self.register_disconnectable(manager)
+        return manager
 
 
 class SubjectSlot(Disconnectable):
@@ -135,38 +129,41 @@ class SubjectSlot(Disconnectable):
         super(SubjectSlot, self).disconnect()
 
     def _check_subject_interface(self, subject):
-        if not callable(getattr(subject, 'add_' + self._event + '_listener', None)):
+        if not callable(getattr(subject, "add_" + self._event + "_listener", None)):
             raise SubjectSlotError('Subject %s missing "add" method for event: %s' % (subject, self._event))
-        if not callable(getattr(subject, 'remove_' + self._event + '_listener', None)):
+        elif not callable(getattr(subject, "remove_" + self._event + "_listener", None)):
             raise SubjectSlotError('Subject %s missing "remove" method for event: %s' % (
              subject, self._event))
-        if not callable(getattr(subject, self._event + '_has_listener', None)):
+        if not callable(getattr(subject, self._event + "_has_listener", None)):
             raise SubjectSlotError('Subject %s missing "has" method for event: %s' % (subject, self._event))
 
     def connect(self):
-        if not (self.is_connected or self._subject) != None or self._listener != None:
-            add_method = getattr(self._subject, 'add_' + self._event + '_listener')
-            all_args = tuple(self._extra_args) + (self._listener,)
-            try:
-                add_method(*all_args, **self._extra_kws)
-            except RuntimeError:
-                pass
+        if not self.is_connected:
+            if self._subject != None and self._listener != None:
+                add_method = getattr(self._subject, "add_" + self._event + "_listener")
+                all_args = tuple(self._extra_args) + (self._listener,)
+                try:
+                    add_method(*all_args, **self._extra_kws)
+                except RuntimeError:
+                    pass
 
     def soft_disconnect(self):
-        if not self.is_connected and self._subject != None or self._listener != None:
-            all_args = tuple(self._extra_args) + (self._listener,)
-            remove_method = getattr(self._subject, 'remove_' + self._event + '_listener')
-            try:
-                remove_method(*all_args)
-            except RuntimeError:
-                pass
+        if self.is_connected:
+            if self._subject != None:
+                if self._listener != None:
+                    all_args = tuple(self._extra_args) + (self._listener,)
+                    remove_method = getattr(self._subject, "remove_" + self._event + "_listener")
+                    try:
+                        remove_method(*all_args)
+                    except RuntimeError:
+                        pass
 
     @property
     def is_connected(self):
         all_args = tuple(self._extra_args) + (self._listener,)
         connected = False
         try:
-            connected = bool(self._subject != None and self._listener != None and (getattr(self._subject, self._event + '_has_listener'))(*all_args))
+            connected = bool(self._subject != None and self._listener != None and (getattr(self._subject, self._event + "_has_listener"))(*all_args))
         except RuntimeError:
             pass
 
@@ -235,16 +232,14 @@ class SubjectSlotGroup(SlotManager):
         self.register_slot(subject, listener, self._event, self._extra_kws, self._extra_args)
 
     def remove_subject(self, subject):
-        slot = self.find_disconnectable(lambda x: x.subject == subject
-)
+        slot = self.find_disconnectable(lambda x: x.subject == subject)
         self.disconnect_disconnectable(slot)
 
     def has_subject(self, subject):
-        return self.find_disconnectable(lambda x: x.subject == subject
-) != None
+        return self.find_disconnectable(lambda x: x.subject == subject) != None
 
     def _listener_for_subject(self, identifier):
-        return lambda *a, **k: self.listener and (self.listener)(*a + (identifier,), **k)
+        return (lambda *a, **k: self.listener and (self.listener)(*a + (identifier,), **k))
 
 
 class MultiSubjectSlot(SlotManager, SubjectSlot):
@@ -297,7 +292,7 @@ def subject_slot(events, *a, **k):
     @instance_decorator
     def decorator(self, method):
         function = partial(method, self)
-        event_list = events.split('.')
+        event_list = events.split(".")
         num_events = len(event_list)
         event = event_list if num_events > 1 else events
         base_class = MultiSubjectSlot if num_events > 1 else SubjectSlot

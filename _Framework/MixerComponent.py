@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/MixerComponent.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 13747 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import map, range
 from future.moves.itertools import zip_longest
@@ -238,12 +228,8 @@ class MixerComponent(CompoundComponent):
             else:
                 release_control(self._prehear_volume_control)
                 release_control(self._crossfader_control)
-<<<<<<< HEAD
                 list(map(lambda x: turn_button_on_off(x, on=False)
 , [
-=======
-                list(map(lambda x: turn_button_on_off(x, on=False), [
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
                  self._bank_up_button,
                  self._bank_down_button,
                  self._next_track_button,
@@ -275,37 +261,33 @@ class MixerComponent(CompoundComponent):
 
     def _bank_up_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._bank_up_button.is_momentary()):
+            if value != 0 or not self._bank_up_button.is_momentary():
                 new_offset = self._track_offset + len(self._channel_strips)
                 if len(self.tracks_to_use()) > new_offset:
                     self.set_track_offset(new_offset)
 
     def _bank_down_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._bank_down_button.is_momentary()):
+            if value != 0 or not self._bank_down_button.is_momentary():
                 self.set_track_offset(max(0, self._track_offset - len(self._channel_strips)))
 
     def _next_track_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._next_track_button.is_momentary()):
+            if value != 0 or not self._next_track_button.is_momentary():
                 selected_track = self.song().view.selected_track
                 all_tracks = tuple(self.song().visible_tracks) + tuple(self.song().return_tracks) + (self.song().master_track,)
-<<<<<<< HEAD
                 if selected_track != all_tracks[-1]:
-=======
-                if selected_track != all_tracks[(-1)]:
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
                     index = list(all_tracks).index(selected_track)
-                    self.song().view.selected_track = all_tracks[(index + 1)]
+                    self.song().view.selected_track = all_tracks[index + 1]
 
     def _prev_track_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._prev_track_button.is_momentary()):
+            if value != 0 or not self._prev_track_button.is_momentary():
                 selected_track = self.song().view.selected_track
                 all_tracks = tuple(self.song().visible_tracks) + tuple(self.song().return_tracks) + (self.song().master_track,)
                 if selected_track != all_tracks[0]:
                     index = list(all_tracks).index(selected_track)
-                    self.song().view.selected_track = all_tracks[(index - 1)]
+                    self.song().view.selected_track = all_tracks[index - 1]
 
     def _auto_name(self):
         self.name = 'Mixer'

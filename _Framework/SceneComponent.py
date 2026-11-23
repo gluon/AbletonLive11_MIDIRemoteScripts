@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SceneComponent.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 7139 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import range
 from .ClipSlotComponent import ClipSlotComponent, find_nearest_color
@@ -42,7 +32,7 @@ class SceneComponent(CompoundComponent):
         self.update()
 
     def set_scene(self, scene):
-        if scene != self._scene or (type(self._scene) != type(scene)):
+        if scene != self._scene or type(self._scene) != type(scene):
             self._scene = scene
             self._on_is_triggered_changed.subject = scene
             self._on_scene_color_changed.subject = scene
@@ -95,18 +85,15 @@ class SceneComponent(CompoundComponent):
                 if self._track_offset > 0:
                     real_offset = 0
                     visible_tracks = 0
-                    while visible_tracks < self._track_offset:
-                        if len(tracks) > real_offset:
-                            if tracks[real_offset].is_visible:
-                                visible_tracks += 1
-                            else:
-                                real_offset += 1
+                    while visible_tracks < self._track_offset and len(tracks) > real_offset:
+                        if tracks[real_offset].is_visible:
+                            visible_tracks += 1
+                        real_offset += 1
 
                     clip_index = real_offset
                 for slot in self._clip_slots:
-                    while len(tracks) > clip_index:
-                        if not tracks[clip_index].is_visible:
-                            clip_index += 1
+                    while len(tracks) > clip_index and not tracks[clip_index].is_visible:
+                        clip_index += 1
 
                     if len(clip_slots) > clip_index:
                         slot.set_clip_slot(clip_slots[clip_index])
@@ -153,16 +140,10 @@ class SceneComponent(CompoundComponent):
         if self._launch_button.is_momentary():
             self._scene.set_fire_button_state(value != 0)
             launched = value != 0
-<<<<<<< HEAD
         else:
             if value != 0:
                 self._scene.fire()
                 launched = True
-=======
-        elif value != 0:
-            self._scene.fire()
-            launched = True
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
         if launched:
             if self.song().select_on_launch:
                 self.song().view.selected_scene = self._scene
@@ -191,7 +172,6 @@ class SceneComponent(CompoundComponent):
                 if self._scene:
                     if self._scene.is_triggered:
                         value_to_send = self._triggered_value
-<<<<<<< HEAD
                     else:
                         if self._scene_value is not None:
                             value_to_send = self._scene_value
@@ -204,18 +184,6 @@ class SceneComponent(CompoundComponent):
                         self._launch_button.send_value(value_to_send)
                     else:
                         self._launch_button.set_light(value_to_send)
-=======
-                    elif self._scene_value is not None:
-                        value_to_send = self._scene_value
-                    else:
-                        value_to_send = self._color_value(self._scene.color)
-                if value_to_send is None:
-                    self._launch_button.turn_off()
-                elif in_range(value_to_send, 0, 128):
-                    self._launch_button.send_value(value_to_send)
-                else:
-                    self._launch_button.set_light(value_to_send)
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 
     def _create_clip_slot(self):
         return self.clip_slot_component_type()

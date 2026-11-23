@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/ButtonSliderElement.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 4760 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, division, print_function, unicode_literals
 from builtins import range
 from past.utils import old_div
@@ -72,7 +62,7 @@ class ButtonSliderElement(SliderElement, SlotManager):
 
     def _button_value(self, value, sender):
         self.clear_send_cache()
-        if not (value != 0 or sender.is_momentary()):
+        if value != 0 or not sender.is_momentary():
             index_of_sender = list(self._buttons).index(sender)
             midi_value = int(old_div(127 * index_of_sender, len(self._buttons) - 1))
             if self._parameter_to_map_to != None:

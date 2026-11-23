@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/Control.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 34364 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, division, print_function, unicode_literals
 from builtins import object, range
 from future.moves.itertools import zip_longest
@@ -279,14 +269,10 @@ class ButtonControl(Control):
                     self._press_button()
                     self._release_button()
                 else:
-<<<<<<< HEAD
                     if value:
                         self._press_button()
                     else:
                         self._release_button()
-=======
-                    self._release_button()
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
                 (super(ButtonControl.State, self)._on_value)(value, *a, **k)
             self._send_current_color()
 
@@ -398,7 +384,7 @@ class ToggleButtonControl(Control):
 
         def _on_value(self, value, *a, **k):
             if self._notifications_enabled():
-                if not (value or self._is_momentary()):
+                if value or not self._is_momentary():
                     self._is_toggled = not self._is_toggled
                     if self._toggled_listener:
                         self._toggled_listener(self._manager, self._is_toggled, self)
@@ -468,10 +454,9 @@ class RadioButtonControl(Control):
         def _on_value(self, value, *a, **k):
             if self._notifications_enabled():
                 checked = value or self._is_momentary()
-                if checked:
-                    if not self._checked:
-                        self.is_checked = True
-                    (super(RadioButtonControl.State, self)._on_value)(value, *a, **k)
+                if checked and not self._checked:
+                    self.is_checked = True
+                (super(RadioButtonControl.State, self)._on_value)(value, *a, **k)
 
         def _notify_checked(self):
             if self._checked:
@@ -501,11 +486,7 @@ class EncoderControl(Control):
             self._released_listener = control._event_listeners.get('released', None)
             self._touch_value_slot = None
             self._timer_based = False
-<<<<<<< HEAD
             if self._touched_listener or self._released_listener:
-=======
-            if self._touched_listener or (self._released_listener):
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
                 self._touch_value_slot = self.register_slot(None, self._on_touch_value, 'touch_value')
 
         @lazy_attribute
@@ -550,14 +531,9 @@ class EncoderControl(Control):
                     self._timer_based = True
                     self._touch_encoder()
                     self._release_task.restart()
-<<<<<<< HEAD
                 else:
                     if self._timer_based:
                         self._release_task.restart()
-=======
-                elif self._timer_based:
-                    self._release_task.restart()
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
                 if self._value_listener:
                     if self._control_element:
                         normalized_value = self._control_element.normalize_value(value)
@@ -595,7 +571,7 @@ class PlayableControl(ButtonControl):
 
         def _set_enabled(self, enabled):
             super(PlayableControl.State, self)._set_enabled(enabled)
-            if not enabled or self._control_element:
+            if not enabled and self._control_element:
                 self._control_element.reset_state()
                 self._send_current_color()
             else:
@@ -621,7 +597,7 @@ class ControlList(Control):
         _extra_args = []
 
         def __init__(self, control=None, manager=None, extra_args=None, extra_kws=None, unavailable_color=None, *a, **k):
-            (super(ControlList.State, self).__init__)(a, manager=manager, control=control, **k)
+            (super(ControlList.State, self).__init__)(*a, manager=manager, control=control, **k)
             self._control_elements = None
             self._control_type = control.control_type
             self._controls = []
@@ -689,7 +665,7 @@ class ControlList(Control):
             for control, element in zip_longest(self._controls, control_elements):
                 if control:
                     control._get_state(self._manager).set_control_element(element)
-                if element:
+                elif element:
                     element.reset_state()
                     self._send_unavailable_color(element)
 
@@ -707,7 +683,7 @@ class ControlList(Control):
             pass
 
     def __init__(self, control_type=None, control_count=_DYNAMIC_CONTROL_COUNT, *a, **k):
-        (super(ControlList, self).__init__)(a, extra_args=a, extra_kws=k, **k)
+        (super(ControlList, self).__init__)(*a, extra_args=a, extra_kws=k, **k)
         self.control_type = control_type
         self.control_count = control_count
 
@@ -783,7 +759,6 @@ class MatrixControl(ControlList):
                 dimensions = (control_elements.height(), control_elements.width())
                 if not self._dynamic_create:
                     control_elements = [control_elements.get_button(col, row) for row, col in product(range(self.height), range(self.width))]
-<<<<<<< HEAD
             else:
                 if is_matrix(control_elements):
                     dimensions = (
@@ -794,16 +769,6 @@ class MatrixControl(ControlList):
                 else:
                     if control_elements is not None:
                         raise RuntimeError('Control Elements must be a matrix')
-=======
-            elif is_matrix(control_elements):
-                dimensions = (
-                 len(control_elements), len(first(control_elements)))
-                if not self._dynamic_create:
-                    control_elements = [row[0:self.width] for row in control_elements]
-                control_elements = [_ for _ in flatten(control_elements)]
-            elif control_elements is not None:
-                raise RuntimeError('Control Elements must be a matrix')
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
             if self._dynamic_create:
                 if None not in dimensions:
                     self._dimensions = dimensions
