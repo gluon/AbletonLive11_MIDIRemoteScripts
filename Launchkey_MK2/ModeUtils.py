@@ -1,10 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Dependency import depends
 from _Framework.ModesComponent import ModeButtonBehaviour, ModesComponent
 from . import consts
 
 def to_class_name(mode_name):
-    return ''.join([s.capitalize() for s in mode_name.replace('_', ' ').split()])
+    return "".join([s.capitalize() for s in mode_name.replace("_", " ").split()])
 
 
 class MomentaryBehaviour(ModeButtonBehaviour):
@@ -35,7 +34,7 @@ class SkinableBehaviourMixin(ModeButtonBehaviour):
         selected_groups = component.get_mode_groups(selected_mode)
         mode_color = to_class_name(mode)
         is_selected = mode == selected_mode or bool(groups & selected_groups)
-        button.set_light('Mode.%s%s' % (mode_color, 'On' if is_selected else ''))
+        button.set_light("Mode.%s%s" % (mode_color, "On" if is_selected else ""))
 
 
 class DisablingModesComponent(ModesComponent):
@@ -54,13 +53,13 @@ class DisablingModesComponent(ModesComponent):
 
     def _update_buttons(self, selected):
         if self.is_enabled():
-            for name, entry in self._mode_map.items():
+            for (name, entry) in self._mode_map.items():
                 if entry.subject_slot.subject != None:
                     if self._enabled_modes[name]:
                         self._get_mode_behaviour(name).update_button(self, name, selected)
                     else:
                         button = self.get_mode_button(name)
-                        button.set_light('Mode.Disabled')
+                        button.set_light("Mode.Disabled")
 
             if self._mode_toggle:
                 entry = self._mode_map.get(selected)

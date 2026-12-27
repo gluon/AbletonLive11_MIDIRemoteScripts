@@ -1,14 +1,13 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from _Generic.Devices import BANK_NAME_DICT, DEVICE_BOB_DICT, DEVICE_DICT, parameter_bank_names, parameter_banks
-from _Framework.DeviceComponent import DeviceComponent
-from _Framework.DisplayDataSource import DisplayDataSource
-BOP_BANK_NAME = 'Best of Parameters'
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.DisplayDataSource import DisplayDataSource as DisplayDataSource
+BOP_BANK_NAME = "Best of Parameters"
 
 class BestBankDeviceComponent(DeviceComponent):
 
     def __init__(self, *a, **k):
-        super(BestBankDeviceComponent, self).__init__(*a, **k)
+        (super(BestBankDeviceComponent, self).__init__)(*a, **k)
         new_banks = {}
         new_bank_names = {}
         self._device_banks = DEVICE_DICT
@@ -19,6 +18,7 @@ class BestBankDeviceComponent(DeviceComponent):
                 current_banks = self._device_best_banks[device_name] + current_banks
                 new_bank_names[device_name] = (BOP_BANK_NAME,) + self._device_bank_names[device_name]
             new_banks[device_name] = current_banks
+
         self._device_banks = new_banks
         self._device_bank_names = new_bank_names
         self._bank_name_data_source = DisplayDataSource()
@@ -40,12 +40,12 @@ class BestBankDeviceComponent(DeviceComponent):
 
     def _update_bank_display(self):
         if self.is_enabled():
-            bank_name = ''
+            bank_name = ""
             if self._device != None:
-                if self._bank_name != '<No Bank>':
+                if self._bank_name != "<No Bank>":
                     bank_name = self._bank_name
-                    if bank_name in (BOP_BANK_NAME, 'Bank 1'):
-                        bank_name = 'Home'
+                    if bank_name in (BOP_BANK_NAME, "Bank 1"):
+                        bank_name = "Home"
             self._bank_name_data_source.set_display_string(bank_name)
 
     def _is_banking_enabled(self):

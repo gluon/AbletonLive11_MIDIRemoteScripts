@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import *
 
 class FaderButtonModeSelector(ModeSelectorComponent):
@@ -48,11 +46,10 @@ class FaderButtonModeSelector(ModeSelectorComponent):
                 if self._is_mix_mode:
                     if self._mode_index == 0:
                         strip.set_mute_button(fader_button)
+                    elif self._mode_index == 1:
+                        strip.set_solo_button(fader_button)
                     else:
-                        if self._mode_index == 1:
-                            strip.set_solo_button(fader_button)
-                        else:
-                            strip.set_arm_button(fader_button)
+                        strip.set_arm_button(fader_button)
                 else:
                     fader_button.set_on_off_values(GRN_FULL, LED_OFF)
                     strip.set_select_button(fader_button)
@@ -61,12 +58,11 @@ class FaderButtonModeSelector(ModeSelectorComponent):
             if self._is_mix_mode:
                 if self._mode_index == 0:
                     self._mode_toggle.send_value(AMB_FULL, True)
+                elif self._mode_index == 1:
+                    self._mode_toggle.send_value(AMB_FULL, True)
+                    self._flashing_button = self._mode_toggle
                 else:
-                    if self._mode_index == 1:
-                        self._mode_toggle.send_value(AMB_FULL, True)
-                        self._flashing_button = self._mode_toggle
-                    else:
-                        self._mode_toggle.send_value(RED_FULL, True)
+                    self._mode_toggle.send_value(RED_FULL, True)
             else:
                 self._mode_toggle.send_value(GRN_FULL, True)
 

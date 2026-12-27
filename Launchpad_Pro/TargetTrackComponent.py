@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.SubjectSlot import Subject, subject_slot, subject_slot_group
 
 class TargetTrackComponent(ControlSurfaceComponent, Subject):
@@ -20,14 +19,14 @@ class TargetTrackComponent(ControlSurfaceComponent, Subject):
         if not self._armed_track_stack:
             self._set_target_track()
 
-    @subject_slot('tracks')
+    @subject_slot("tracks")
     def _on_tracks_changed(self):
         tracks = [t for t in self.song().tracks if t.can_be_armed if t.has_midi_input]
         self._on_arm_changed.replace_subjects(tracks)
         self._on_frozen_state_changed.replace_subjects(tracks)
         self._refresh_armed_track_stack(tracks)
 
-    @subject_slot_group('arm')
+    @subject_slot_group("arm")
     def _on_arm_changed(self, track):
         if track in self._armed_track_stack:
             self._armed_track_stack.remove(track)
@@ -37,7 +36,7 @@ class TargetTrackComponent(ControlSurfaceComponent, Subject):
         else:
             self._set_target_track()
 
-    @subject_slot_group('is_frozen')
+    @subject_slot_group("is_frozen")
     def _on_frozen_state_changed(self, track):
         if track in self._armed_track_stack:
             self._armed_track_stack.remove(track)

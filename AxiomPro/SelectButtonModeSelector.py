@@ -1,9 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ButtonElement import ButtonElement
-from _Framework.MixerComponent import MixerComponent
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
-from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.MixerComponent import MixerComponent as MixerComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
 
 class SelectButtonModeSelector(ModeSelectorComponent):
 
@@ -35,42 +33,36 @@ class SelectButtonModeSelector(ModeSelectorComponent):
                     self._mixer.channel_strip(index).set_arm_button(None)
                     self._mixer.channel_strip(index).set_mute_button(None)
                     self._mixer.channel_strip(index).set_solo_button(None)
+                elif self._mode_index == 1:
+                    self._mixer.channel_strip(index).set_select_button(None)
+                    self._mixer.channel_strip(index).set_arm_button(self._buttons[index])
+                    self._mixer.channel_strip(index).set_mute_button(None)
+                    self._mixer.channel_strip(index).set_solo_button(None)
+                elif self._mode_index == 2:
+                    self._mixer.channel_strip(index).set_select_button(None)
+                    self._mixer.channel_strip(index).set_arm_button(None)
+                    self._mixer.channel_strip(index).set_mute_button(self._buttons[index])
+                    self._mixer.channel_strip(index).set_solo_button(None)
+                elif self._mode_index == 3:
+                    self._mixer.channel_strip(index).set_select_button(None)
+                    self._mixer.channel_strip(index).set_arm_button(None)
+                    self._mixer.channel_strip(index).set_mute_button(None)
+                    self._mixer.channel_strip(index).set_solo_button(self._buttons[index])
                 else:
-                    if self._mode_index == 1:
-                        self._mixer.channel_strip(index).set_select_button(None)
-                        self._mixer.channel_strip(index).set_arm_button(self._buttons[index])
-                        self._mixer.channel_strip(index).set_mute_button(None)
-                        self._mixer.channel_strip(index).set_solo_button(None)
-                    else:
-                        if self._mode_index == 2:
-                            self._mixer.channel_strip(index).set_select_button(None)
-                            self._mixer.channel_strip(index).set_arm_button(None)
-                            self._mixer.channel_strip(index).set_mute_button(self._buttons[index])
-                            self._mixer.channel_strip(index).set_solo_button(None)
-                        else:
-                            if self._mode_index == 3:
-                                self._mixer.channel_strip(index).set_select_button(None)
-                                self._mixer.channel_strip(index).set_arm_button(None)
-                                self._mixer.channel_strip(index).set_mute_button(None)
-                                self._mixer.channel_strip(index).set_solo_button(self._buttons[index])
-                            else:
-                                print('Invalid mode index')
+                    print("Invalid mode index")
 
     def _toggle_value(self, value):
         ModeSelectorComponent._toggle_value(self, value)
         if value != 0 and self._mode_display is not None:
-            mode_name = ''
+            mode_name = ""
             if self._mode_index == 0:
-                mode_name = 'Select'
-            else:
-                if self._mode_index == 1:
-                    mode_name = 'Arm'
-                else:
-                    if self._mode_index == 2:
-                        mode_name = 'Mute'
-                    else:
-                        if self._mode_index == 3:
-                            mode_name = 'Solo'
+                mode_name = "Select"
+            elif self._mode_index == 1:
+                mode_name = "Arm"
+            elif self._mode_index == 2:
+                mode_name = "Mute"
+            elif self._mode_index == 3:
+                mode_name = "Solo"
             self._mode_display.display_message(mode_name)
         else:
             self._mode_display.update()

@@ -1,25 +1,23 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import string_types
-GENERIC_SCRIPT_KEY = 'generic_script'
-PORTS_KEY = 'ports'
-CONTROLLER_ID_KEY = 'controller_id'
-TYPE_KEY = 'surface_type'
-FIRMWARE_KEY = 'firmware_version'
-AUTO_LOAD_KEY = 'auto_load'
-SUGGESTED_PORT_NAMES_KEY = 'suggested_port_names'
-VENDORID = 'vendor_id'
-PRODUCTIDS = 'product_ids'
-MODEL_NAMES = 'model_names'
-DIRECTIONKEY = 'direction'
-PORTNAMEKEY = 'name'
-MACNAMEKEY = 'mac_name'
-PROPSKEY = 'props'
-HIDDEN = 'hidden'
-SYNC = 'sync'
-SCRIPT = 'script'
-NOTES_CC = 'notes_cc'
-REMOTE = 'remote'
-PLAIN_OLD_MIDI = 'plain_old_midi'
+GENERIC_SCRIPT_KEY = "generic_script"
+PORTS_KEY = "ports"
+CONTROLLER_ID_KEY = "controller_id"
+TYPE_KEY = "surface_type"
+FIRMWARE_KEY = "firmware_version"
+AUTO_LOAD_KEY = "auto_load"
+SUGGESTED_PORT_NAMES_KEY = "suggested_port_names"
+VENDORID = "vendor_id"
+PRODUCTIDS = "product_ids"
+MODEL_NAMES = "model_names"
+DIRECTIONKEY = "direction"
+PORTNAMEKEY = "name"
+MACNAMEKEY = "mac_name"
+PROPSKEY = "props"
+HIDDEN = "hidden"
+SYNC = "sync"
+SCRIPT = "script"
+NOTES_CC = "notes_cc"
+REMOTE = "remote"
+PLAIN_OLD_MIDI = "plain_old_midi"
 
 def __create_port_dict(direction, port_name, mac_name, props):
     if props:
@@ -32,12 +30,12 @@ def __create_port_dict(direction, port_name, mac_name, props):
     return capabilities
 
 
-def inport(port_name='', props=[], mac_name=None):
-    return __create_port_dict('in', port_name, mac_name, props)
+def inport(port_name="", props=[], mac_name=None):
+    return __create_port_dict("in", port_name, mac_name, props)
 
 
-def outport(port_name='', props=[], mac_name=None):
-    return __create_port_dict('out', port_name, mac_name, props)
+def outport(port_name="", props=[], mac_name=None):
+    return __create_port_dict("out", port_name, mac_name, props)
 
 
 def controller_id(vendor_id, product_ids, model_name):

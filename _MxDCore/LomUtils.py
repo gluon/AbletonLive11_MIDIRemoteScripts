@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, object
 from past.builtins import basestring
 import sys, types
 from itertools import chain
@@ -9,11 +7,11 @@ from .LomTypes import ENUM_TYPES, EXTRA_CS_FUNCTIONS, LIVE_APP, PROPERTY_TYPES, 
 from .MxDUtils import TupleWrapper
 
 def create_lom_doc_string(lom_object):
-    description = ''
-    if old_hasattr(lom_object, '__doc__'):
+    description = ""
+    if old_hasattr(lom_object, "__doc__"):
         if isinstance(lom_object.__doc__, basestring):
             if len(lom_object.__doc__) > 0:
-                description = 'description %s' % lom_object.__doc__.replace('\n', ' ').replace(',', '\\,')
+                description = "description %s" % lom_object.__doc__.replace("\n", " ").replace(",", "\\,")
     return description
 
 
@@ -58,8 +56,7 @@ class LomInformation(object):
 
     def _generate_object_info(self, lom_object, epii_version):
         if isinstance(lom_object, cs_base_classes()):
-            property_names = list(filter(lambda prop: not prop.startswith('_')
-, dir(lom_object)))
+            property_names = list(filter((lambda prop: not prop.startswith("_")), dir(lom_object)))
             functions_implemented_by_mxdcore = EXTRA_CS_FUNCTIONS
         else:
             property_names = get_exposed_property_names_for_type(type(lom_object), epii_version)
@@ -120,7 +117,7 @@ class LomIntrospection(object):
         return self._lom_classes
 
     def _is_relevant_class(self, class_object):
-        return is_class(class_object) and old_hasattr(class_object, '__module__') and sys.modules.get(class_object.__module__) in self._lom_modules and class_object not in self._lom_classes and class_object not in self._excluded
+        return is_class(class_object) and old_hasattr(class_object, "__module__") and sys.modules.get(class_object.__module__) in self._lom_modules and class_object not in self._lom_classes and class_object not in self._excluded
 
     def _process_class(self, class_object):
         processed = False
@@ -181,7 +178,7 @@ def is_control_surfaces_list(path_component):
 def wrap_control_surfaces_list(parent, cs_wrapper_registry):
     global _control_surface_list_parent
     return TupleWrapper.get_tuple_wrapper((parent if parent is not None else _control_surface_list_parent),
-      'control_surfaces',
+      "control_surfaces",
       element_filter=is_real_control_surface,
       element_transform=(cs_wrapper_registry.wrap))
 
@@ -207,7 +204,7 @@ class LomPathCalculator(object):
             else:
                 if lom_object in root_prop:
                     index = list(root_prop).index(lom_object)
-                    component = '%s %d' % (key, index)
+                    component = "%s %d" % (key, index)
                     break
 
         return component
@@ -230,7 +227,7 @@ class LomPathCalculator(object):
                 property = getattr(parent, key)
                 if lom_object in property:
                     index = list(property).index(lom_object)
-                    component = '%s %d' % (key, index)
+                    component = "%s %d" % (key, index)
                     break
 
         return component
@@ -281,11 +278,10 @@ class LomPathResolver(object):
             parent = self._calculate_object_from_path(path_components[:-1])
         if is_control_surfaces_list(attribute):
             lom_object = wrap_control_surfaces_list(parent, self._cs_wrapper_registry)
-        else:
-            if parent != None:
-                if old_hasattr(parent, attribute):
-                    selector = self._list_manager.get_list_wrapper if is_cplusplus_lom_object(parent) else TupleWrapper.get_tuple_wrapper
-                    lom_object = selector(parent, attribute)
+        elif parent != None:
+            if old_hasattr(parent, attribute):
+                selector = self._list_manager.get_list_wrapper if is_cplusplus_lom_object(parent) else TupleWrapper.get_tuple_wrapper
+                lom_object = selector(parent, attribute)
         return lom_object
 
     def _property_object_from_path(self, path_components):

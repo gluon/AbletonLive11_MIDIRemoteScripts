@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from past.utils import old_div
 from colorsys import hsv_to_rgb, rgb_to_hsv
 import MidiRemoteScript
@@ -23,11 +21,12 @@ def make_blinking_track_color(track, blink_to_color):
 
 
 def determine_shaded_color_index(color_index, shade_level):
-    if shade_level == 0:
+    if (shade_level == 0):
         return color_index
-    if color_index == WHITE_MIDI_VALUE:
-        return color_index + shade_level
-    return (color_index - 1) * 2 + 64 + shade_level
+    else:
+        if (color_index == WHITE_MIDI_VALUE):
+            return (color_index + shade_level)
+        return ((((color_index - 1) * 2) + 64) + shade_level)
 
 
 class IndexedColor(PushColor):
@@ -70,14 +69,14 @@ class SelectedDrumPadColor(DynamicColorBase):
             self._SelectedDrumPadColor__on_instrument_changed.subject = percussion_instrument_finder
             self._SelectedDrumPadColor__on_instrument_changed()
 
-    @listens('instrument')
+    @listens("instrument")
     def __on_instrument_changed(self):
         drum_group = self._SelectedDrumPadColor__on_instrument_changed.subject.drum_group
         if liveobj_valid(drum_group):
             self._SelectedDrumPadColor__on_selected_drum_pad_chains_changed.subject = drum_group.view
             self._SelectedDrumPadColor__on_selected_drum_pad_chains_changed()
 
-    @listens('selected_drum_pad.chains')
+    @listens("selected_drum_pad.chains")
     def __on_selected_drum_pad_chains_changed(self):
         drum_pad = self._SelectedDrumPadColor__on_selected_drum_pad_chains_changed.subject.selected_drum_pad
         if liveobj_valid(drum_pad) and drum_pad.chains:
@@ -86,12 +85,12 @@ class SelectedDrumPadColor(DynamicColorBase):
         else:
             self._update_midi_value(self.song.view.selected_track)
 
-    @listens('color_index')
+    @listens("color_index")
     def __on_color_index_changed(self):
         chain = self._SelectedDrumPadColor__on_color_index_changed.subject
         self._update_midi_value(chain)
 
-    @listens('selected_track.color_index')
+    @listens("selected_track.color_index")
     def __on_selected_track_color_index_changed(self):
         drum_group = self._SelectedDrumPadColor__on_selected_drum_pad_chains_changed.subject
         drum_pad = drum_group.selected_drum_pad if liveobj_valid(drum_group) else None
@@ -114,14 +113,14 @@ class SelectedDeviceChainColor(DynamicColorBase):
             self._SelectedDeviceChainColor__on_device_changed.subject = device_provider
             self._SelectedDeviceChainColor__on_device_changed()
 
-    @listens('device')
+    @listens("device")
     def __on_device_changed(self):
         device = self._SelectedDeviceChainColor__on_device_changed.subject.device
         chain = find_chain_or_track(device)
         self._SelectedDeviceChainColor__on_chain_color_index_changed.subject = chain
         self._SelectedDeviceChainColor__on_chain_color_index_changed()
 
-    @listens('color_index')
+    @listens("color_index")
     def __on_chain_color_index_changed(self):
         chain = self._SelectedDeviceChainColor__on_chain_color_index_changed.subject
         if liveobj_valid(chain):
@@ -137,8 +136,7 @@ class SelectedDeviceChainColorFactory(DynamicColorFactory):
 def make_color_factory_func(factory_class):
 
     def make_color_factory(shade_level=0):
-        return factory_class(transformation=(lambda color_index: determine_shaded_color_index(translate_color_index(color_index), shade_level)
-))
+        return factory_class(transformation=(lambda color_index: determine_shaded_color_index(translate_color_index(color_index), shade_level)))
 
     return make_color_factory
 
@@ -204,19 +202,16 @@ class ScreenColor(object):
 
     def shade(self, amount):
         scale = 1.0 - amount
-        return self.map_channels(lambda component: int(old_round(component * scale))
-)
+        return self.map_channels(lambda component: int(old_round(component * scale)))
 
     def normalise(self):
-        return self.map_channels(lambda component: old_div(float(component), 255.0)
-)
+        return self.map_channels(lambda component: old_div(float(component), 255.0))
 
     def denormalise(self):
-        return self.map_channels(lambda component: int(old_round(255 * component))
-)
+        return self.map_channels(lambda component: int(old_round(255 * component)))
 
     def adjust_saturation(self, amount):
-        h, s, v = self.as_hsv()
+        (h, s, v) = self.as_hsv()
         s *= 1.0 + amount
         return ScreenColor.from_hsv(h, s, v)
 

@@ -1,19 +1,19 @@
-from __future__ import absolute_import, print_function, unicode_literals
+
 
 def get_capabilities():
     from ableton.v2.control_surface import capabilities as caps
-    return {caps.CONTROLLER_ID_KEY: caps.controller_id(vendor_id=10626,
-                               product_ids=[6503],
-                               model_name='Ableton Push 2'), 
+    return {(caps.CONTROLLER_ID_KEY): (caps.controller_id(vendor_id=10626,
+                                 product_ids=[6503],
+                                 model_name="Ableton Push 2")), 
      
-     caps.PORTS_KEY: [
-                      caps.inport(props=[caps.HIDDEN, caps.NOTES_CC, caps.SCRIPT]),
-                      caps.inport(props=[]),
-                      caps.outport(props=[caps.HIDDEN, caps.NOTES_CC, caps.SYNC, caps.SCRIPT]),
-                      caps.outport(props=[])], 
+     (caps.PORTS_KEY): [
+                        caps.inport(props=[caps.HIDDEN, caps.NOTES_CC, caps.SCRIPT]),
+                        caps.inport(props=[]),
+                        caps.outport(props=[caps.HIDDEN, caps.NOTES_CC, caps.SYNC, caps.SCRIPT]),
+                        caps.outport(props=[])], 
      
-     caps.TYPE_KEY: 'push2', 
-     caps.AUTO_LOAD_KEY: True}
+     (caps.TYPE_KEY): "push2", 
+     (caps.AUTO_LOAD_KEY): True}
 
 
 def create_instance(c_instance):

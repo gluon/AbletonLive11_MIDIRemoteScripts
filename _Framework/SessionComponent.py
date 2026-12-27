@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import count
 import Live
 from .CompoundComponent import CompoundComponent
@@ -86,35 +84,35 @@ class SessionComponent(CompoundComponent):
         return self._selected_scene
 
     def _enable_skinning(self):
-        self.set_stop_clip_triggered_value('Session.StopClipTriggered')
-        self.set_stop_clip_value('Session.StopClip')
+        self.set_stop_clip_triggered_value("Session.StopClipTriggered")
+        self.set_stop_clip_value("Session.StopClip")
         for scene_index in range(self._num_scenes):
             scene = self.scene(scene_index)
-            scene.set_scene_value('Session.Scene')
-            scene.set_no_scene_value('Session.NoScene')
-            scene.set_triggered_value('Session.SceneTriggered')
+            scene.set_scene_value("Session.Scene")
+            scene.set_no_scene_value("Session.NoScene")
+            scene.set_triggered_value("Session.SceneTriggered")
             for track_index in range(self._num_tracks):
                 clip_slot = scene.clip_slot(track_index)
-                clip_slot.set_triggered_to_play_value('Session.ClipTriggeredPlay')
-                clip_slot.set_triggered_to_record_value('Session.ClipTriggeredRecord')
-                clip_slot.set_record_button_value('Session.RecordButton')
-                clip_slot.set_stopped_value('Session.ClipStopped')
-                clip_slot.set_started_value('Session.ClipStarted')
-                clip_slot.set_recording_value('Session.ClipRecording')
+                clip_slot.set_triggered_to_play_value("Session.ClipTriggeredPlay")
+                clip_slot.set_triggered_to_record_value("Session.ClipTriggeredRecord")
+                clip_slot.set_record_button_value("Session.RecordButton")
+                clip_slot.set_stopped_value("Session.ClipStopped")
+                clip_slot.set_started_value("Session.ClipStarted")
+                clip_slot.set_recording_value("Session.ClipRecording")
 
     def _auto_name(self):
-        self.name = 'Session_Control'
-        self.selected_scene().name = 'Selected_Scene'
+        self.name = "Session_Control"
+        self.selected_scene().name = "Selected_Scene"
         for track_index in range(self._num_tracks):
             clip_slot = self.selected_scene().clip_slot(track_index)
-            clip_slot.name = 'Selected_Scene_Clip_Slot_%d' % track_index
+            clip_slot.name = "Selected_Scene_Clip_Slot_%d" % track_index
 
         for scene_index in range(self._num_scenes):
             scene = self.scene(scene_index)
-            scene.name = 'Scene_%d' % scene_index
+            scene.name = "Scene_%d" % scene_index
             for track_index in range(self._num_tracks):
                 clip_slot = scene.clip_slot(track_index)
-                clip_slot.name = '%d_Clip_Slot_%d' % (track_index, scene_index)
+                clip_slot.name = "%d_Clip_Slot_%d" % (track_index, scene_index)
 
     def set_scene_bank_buttons(self, down_button, up_button):
         self.set_scene_bank_up_button(up_button)
@@ -236,20 +234,20 @@ class SessionComponent(CompoundComponent):
 
     def set_clip_launch_buttons(self, buttons):
         if buttons:
-            for button, (x, y) in buttons.iterbuttons():
+            for (button, (x, y)) in buttons.iterbuttons():
                 scene = self.scene(y)
                 slot = scene.clip_slot(x)
                 slot.set_launch_button(button)
 
         else:
-            for x, y in product(range(self._num_tracks), range(self._num_scenes)):
+            for (x, y) in product(range(self._num_tracks), range(self._num_scenes)):
                 scene = self.scene(y)
                 slot = scene.clip_slot(x)
                 slot.set_launch_button(None)
 
     def set_scene_launch_buttons(self, buttons):
         if buttons:
-            for button, (x, _) in buttons.iterbuttons():
+            for (button, (x, _)) in buttons.iterbuttons():
                 scene = self.scene(x)
                 scene.set_launch_button(button)
 
@@ -426,7 +424,7 @@ class SessionComponent(CompoundComponent):
 
     def _reassign_scenes(self):
         scenes = self.song().scenes
-        for index, scene in enumerate(self._scenes):
+        for (index, scene) in enumerate(self._scenes):
             scene_index = self._scene_offset + index
             if len(scenes) > scene_index:
                 scene.set_scene(scenes[scene_index])
@@ -448,7 +446,7 @@ class SessionComponent(CompoundComponent):
         self._update_stop_all_clips_button()
         self._update_stop_track_clip_buttons()
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_stop_all_value(self, value):
         self._stop_all_value(value)
 
@@ -458,7 +456,7 @@ class SessionComponent(CompoundComponent):
                 self.song().stop_all_clips()
             self._update_stop_all_clips_button()
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_next_scene_value(self, value):
         if self.is_enabled():
             if value != 0 or not self._next_scene_button.is_momentary():
@@ -468,7 +466,7 @@ class SessionComponent(CompoundComponent):
                     index = list(all_scenes).index(selected_scene)
                     self.song().view.selected_scene = all_scenes[index + 1]
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_prev_scene_value(self, value):
         if self.is_enabled():
             if value != 0 or not self._prev_scene_button.is_momentary():
@@ -478,7 +476,7 @@ class SessionComponent(CompoundComponent):
                     index = list(all_scenes).index(selected_scene)
                     self.song().view.selected_scene = all_scenes[index - 1]
 
-    @subject_slot_group('value')
+    @subject_slot_group("value")
     def _on_stop_track_value(self, value, button):
         if self.is_enabled():
             if value != 0 or not button.is_momentary():
@@ -497,11 +495,11 @@ class SessionComponent(CompoundComponent):
             else:
                 self._highlighting_callback(-1, -1, -1, -1, include_returns)
 
-    @subject_slot_group('fired_slot_index')
+    @subject_slot_group("fired_slot_index")
     def _on_fired_slot_index_changed(self, controlled_track_index):
         self._update_stop_clips_led(controlled_track_index)
 
-    @subject_slot_group('playing_slot_index')
+    @subject_slot_group("playing_slot_index")
     def _on_playing_slot_index_changed(self, controlled_track_index):
         self._update_stop_clips_led(controlled_track_index)
 

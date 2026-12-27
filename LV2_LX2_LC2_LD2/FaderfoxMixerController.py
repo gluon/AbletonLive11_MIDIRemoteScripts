@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import old_hasattr
 from .consts import *
@@ -8,8 +6,8 @@ from .ParamMap import ParamMap
 
 class FaderfoxMixerController(FaderfoxComponent):
     __module__ = __name__
-    __doc__ = 'Mixer parameters of LX2'
-    __filter_funcs__ = ['update_display', 'log']
+    __doc__ = "Mixer parameters of LX2"
+    __filter_funcs__ = ["update_display", "log"]
 
     def __init__(self, parent):
         FaderfoxMixerController.realinit(self, parent)
@@ -39,19 +37,16 @@ class FaderfoxMixerController(FaderfoxComponent):
             tracks = tuple(self.parent.song().tracks) + tuple(self.parent.song().return_tracks)
             if len(tracks) > idx:
                 track = tracks[idx]
-                if attr == 'solo':
+                if attr == "solo":
                     self.helper.solo_track(track)
+                elif attr == "arm":
+                    self.helper.arm_track(track)
+                elif attr == "monitor":
+                    self.helper.switch_monitor_track(track)
+                elif attr == "cross_ab":
+                    self.helper.switch_crossfader_ab(track)
                 else:
-                    if attr == 'arm':
-                        self.helper.arm_track(track)
-                    else:
-                        if attr == 'monitor':
-                            self.helper.switch_monitor_track(track)
-                        else:
-                            if attr == 'cross_ab':
-                                self.helper.switch_crossfader_ab(track)
-                            else:
-                                self.helper.toggle_track_attribute(track, attr)
+                    self.helper.toggle_track_attribute(track, attr)
 
     def receive_midi_note(self, channel, status, note_no, note_vel):
         if status == NOTEOFF_STATUS:
@@ -147,7 +142,7 @@ class FaderfoxMixerController(FaderfoxComponent):
                 self.lv1_track_idx = note_no
                 self.parent.send_midi((175, 16, self.helper.selected_track_idx()))
                 if self.parent.is_live_5():
-                    self.log('send track note %s' % TRACK_SELECT_NOTES[self.helper.selected_track_idx()])
+                    self.log("send track note %s" % TRACK_SELECT_NOTES[self.helper.selected_track_idx()])
                     self.parent.send_midi((
                      NOTEON_STATUS + CHANNEL_SETUP2,
                      TRACK_SELECT_NOTES[self.helper.selected_track_idx()],
@@ -178,13 +173,13 @@ class FaderfoxMixerController(FaderfoxComponent):
         if self.parent.is_lv1:
             cc = LV1_MAIN_VOLUME_CC
         ParamMap.map_with_feedback(midi_map_handle, CHANNEL_SETUP2, cc, parameter, Live.MidiMap.MapMode.absolute)
-        if old_hasattr(track.mixer_device, 'cue_volume'):
+        if old_hasattr(track.mixer_device, "cue_volume"):
             parameter = track.mixer_device.cue_volume
             cc = CUE_VOLUME_CC
             if self.parent.is_lv1:
                 cc = LV1_CUE_VOLUME_CC
             ParamMap.map_with_feedback(midi_map_handle, CHANNEL_SETUP2, cc, parameter, Live.MidiMap.MapMode.absolute)
-        if old_hasattr(track.mixer_device, 'crossfader'):
+        if old_hasattr(track.mixer_device, "crossfader"):
             parameter = track.mixer_device.crossfader
             cc = CROSSFADER_CC
             ParamMap.map_with_feedback(midi_map_handle, CHANNEL_SETUP2, cc, parameter, Live.MidiMap.MapMode.absolute)

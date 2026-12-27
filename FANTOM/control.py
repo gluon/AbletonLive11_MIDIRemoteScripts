@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface.controls import Control
 
 class DisplayControl(Control):
@@ -7,7 +6,7 @@ class DisplayControl(Control):
 
         def __init__(self, *a, **k):
             (super().__init__)(*a, **k)
-            self._data = ''
+            self._data = ""
 
         @property
         def data(self):

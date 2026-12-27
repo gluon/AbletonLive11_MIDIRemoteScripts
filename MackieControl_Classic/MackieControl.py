@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 import Live, MidiRemoteScript
 from .ChannelStrip import ChannelStrip, MasterChannelStrip
 from .ChannelStripController import ChannelStripController
@@ -163,10 +161,10 @@ class MackieControl(object):
         return False
 
     def suggest_input_port(self):
-        return ''
+        return ""
 
     def suggest_output_port(self):
-        return ''
+        return ""
 
     def suggest_map_mode(self, cc_no, channel):
         result = Live.MidiMap.MapMode.absolute
@@ -202,7 +200,6 @@ class MackieControl(object):
         if switch_id == SID_DISPLAY_NAME_VALUE:
             if value == BUTTON_PRESSED:
                 self._MackieControl__channel_strip_controller.toggle_meter_mode()
-        else:
-            if switch_id == SID_DISPLAY_SMPTE_BEATS:
-                if value == BUTTON_PRESSED:
-                    self._MackieControl__time_display.toggle_mode()
+        elif switch_id == SID_DISPLAY_SMPTE_BEATS:
+            if value == BUTTON_PRESSED:
+                self._MackieControl__time_display.toggle_mode()

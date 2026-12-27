@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map
-from future.utils import iteritems
 from collections import OrderedDict
 from ..base import BooleanContext, first, listens_group, second
 from .control_element import ControlElementClient, NotifyingControlElement
@@ -65,10 +62,9 @@ class CompoundElement(NotifyingControlElement, ControlElementClient):
             priority = self.get_control_element_priority(element, self.resource.max_priority)
             nested_client = self._get_nested_client(self.resource.owner)
             element.resource.grab(nested_client, priority=priority)
-        else:
-            if not self._is_resource_based:
-                with self._disable_notify_owner_on_button_ownership_change():
-                    element.notify_ownership_change(self, True)
+        elif not self._is_resource_based:
+            with self._disable_notify_owner_on_button_ownership_change():
+                element.notify_ownership_change(self, True)
         return element
 
     def unregister_control_elements(self, *elements):
@@ -95,7 +91,7 @@ class CompoundElement(NotifyingControlElement, ControlElementClient):
         return self._nested_control_elements.get(control, False)
 
     def owned_control_elements(self):
-        return list(map(first, filter(second, iteritems(self._nested_control_elements))))
+        return list(map(first, filter(second, self._nested_control_elements.items())))
 
     def nested_control_elements(self):
         return [key for key in self._nested_control_elements]
@@ -146,7 +142,7 @@ class CompoundElement(NotifyingControlElement, ControlElementClient):
                 self._nested_control_elements[control] = False
         self.on_nested_control_element_lost(control)
 
-    @listens_group('value')
+    @listens_group("value")
     def __on_nested_control_element_value(self, value, sender):
         if self.owns_control_element(sender):
             self.on_nested_control_element_value(value, sender)
@@ -190,14 +186,15 @@ class CompoundElement(NotifyingControlElement, ControlElementClient):
         return len(self._nested_control_elements)
 
     def __iter__(self):
-        for element, owned in iteritems(self._nested_control_elements):
+        for (element, owned) in self._nested_control_elements.items():
             yield element if owned else None
 
     def __getitem__(self, index_or_slice):
         if isinstance(index_or_slice, slice):
             items = list(self._nested_control_elements.items())[index_or_slice]
-            return [element if owned else None for element, owned in items]
-        element, owned = list(self._nested_control_elements.items())[index_or_slice]
-        if owned:
-            return element
-        return
+            return [(element if owned else None) for (element, owned) in items]
+        else:
+            (element, owned) = list(self._nested_control_elements.items())[index_or_slice]
+            if owned:
+                return element
+            return

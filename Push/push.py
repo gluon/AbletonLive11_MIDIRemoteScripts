@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 import logging, weakref
 from copy import copy
 from functools import partial
@@ -68,7 +66,7 @@ class BrowserMode(MultiEntryMode):
 
     def enter_mode(self):
         super(BrowserMode, self).enter_mode()
-        self._scales_enabler.selected_mode = 'disabled'
+        self._scales_enabler.selected_mode = "disabled"
 
     @property
     def component(self):
@@ -76,7 +74,7 @@ class BrowserMode(MultiEntryMode):
 
 
 class Push(PushBase):
-    input_target_name_for_auto_arm = 'Push Input'
+    input_target_name_for_auto_arm = "Push Input"
     device_component_class = DeviceComponent
     device_provider_class = DeviceProvider
     selected_track_parameter_provider_class = SelectedTrackParameterProvider
@@ -91,12 +89,12 @@ class Push(PushBase):
         (super(Push, self).__init__)(*a, **k)
         with self.component_guard():
             self.initialize()
-        logger.info('Push script loaded')
+        logger.info("Push script loaded")
         self._send_midi(sysex.WELCOME_MESSAGE)
 
     def disconnect(self):
         super(Push, self).disconnect()
-        logger.info('Push script unloaded')
+        logger.info("Push script unloaded")
         self._send_midi(sysex.GOOD_BYE_MESSAGE)
 
     def port_settings_changed(self):
@@ -121,10 +119,10 @@ class Push(PushBase):
 
     def _create_settings(self):
         settings = create_settings(preferences=(self.preferences))
-        self._Push__on_pad_curve.subject = settings['curve']
-        self._Push__on_pad_threshold.subject = settings['threshold']
-        self._Push__on_aftertouch_threshold.subject = settings['aftertouch_threshold']
-        self._Push__on_aftertouch_mode.subject = settings['aftertouch_mode']
+        self._Push__on_pad_curve.subject = settings["curve"]
+        self._Push__on_pad_threshold.subject = settings["threshold"]
+        self._Push__on_aftertouch_threshold.subject = settings["aftertouch_threshold"]
+        self._Push__on_aftertouch_mode.subject = settings["aftertouch_mode"]
         return settings
 
     def _create_device_decorator_factory(self):
@@ -136,13 +134,13 @@ class Push(PushBase):
         self._update_pad_params()
 
     def _init_selector(self):
-        self._selector = SelectComponent(name='Selector')
-        self._selector.layer = Layer(select_button='select_button')
-        self._selector.selection_display_layer = Layer(display_line='display_line3',
+        self._selector = SelectComponent(name="Selector")
+        self._selector.layer = Layer(select_button="select_button")
+        self._selector.selection_display_layer = Layer(display_line="display_line3",
           priority=(consts.DIALOG_PRIORITY))
 
     def _init_handshake(self):
-        dongle_message, dongle = make_dongle_message(sysex.DONGLE_ENQUIRY_PREFIX)
+        (dongle_message, dongle) = make_dongle_message(sysex.DONGLE_ENQUIRY_PREFIX)
         identity_control = create_sysex_element(sysex.IDENTITY_PREFIX, sysex.IDENTITY_ENQUIRY)
         dongle_control = create_sysex_element(sysex.DONGLE_PREFIX, dongle_message)
         presentation_control = create_sysex_element(sysex.DONGLE_PREFIX, sysex.make_presentation_message(self.application))
@@ -170,32 +168,32 @@ class Push(PushBase):
         self.elements.full_velocity_element.proxied_object = self._c_instance.full_velocity
         self._note_repeat_enabler.set_note_repeat(self._c_instance.note_repeat)
         for control in self.controls:
-            receive_value_backup = getattr(control, '_receive_value_backup', nop)
+            receive_value_backup = getattr(control, "_receive_value_backup", nop)
             if receive_value_backup != nop:
                 control.receive_value = receive_value_backup
-            send_midi_backup = getattr(control, '_send_midi_backup', nop)
+            send_midi_backup = getattr(control, "_send_midi_backup", nop)
             if send_midi_backup != nop:
                 control.send_midi = send_midi_backup
 
         self._handshake._start_handshake()
         self.update()
 
-    @listens('success')
+    @listens("success")
     def _on_handshake_success(self):
-        logger.info('Handshake succeded with firmware version %.2f!' % self._handshake.firmware_version)
+        logger.info("Handshake succeded with firmware version %.2f!" % self._handshake.firmware_version)
         self.update()
         self._c_instance.set_firmware_version(self._handshake.firmware_version)
         if self._handshake.has_version_requirements(1, 16):
             self._user.settings = self._settings
         else:
             settings = copy(self._settings)
-            del settings['aftertouch_threshold']
+            del settings["aftertouch_threshold"]
             self._user.settings = settings
-        self._Push__on_aftertouch_mode(self._settings['aftertouch_mode'].value)
+        self._Push__on_aftertouch_mode(self._settings["aftertouch_mode"].value)
 
-    @listens('failure')
+    @listens("failure")
     def _on_handshake_failure(self, bootloader_mode):
-        logger.error('Handshake failed, performing harakiri!')
+        logger.error("Handshake failed, performing harakiri!")
         if bootloader_mode:
             self._c_instance.set_firmware_version(0.0)
         self._c_instance.playhead.enabled = False
@@ -206,8 +204,8 @@ class Push(PushBase):
         self.elements.full_velocity_element.proxied_object = NullFullVelocity()
         self._note_repeat_enabler.set_note_repeat(None)
         for control in self.controls:
-            receive_value_backup = getattr(control, 'receive_value', nop)
-            send_midi_backup = getattr(control, 'send_midi', nop)
+            receive_value_backup = getattr(control, "receive_value", nop)
+            send_midi_backup = getattr(control, "send_midi", nop)
             try:
                 control.receive_value = nop
                 if receive_value_backup != nop:
@@ -218,41 +216,40 @@ class Push(PushBase):
             except AttributeError:
                 pass
 
-    @listens('mode')
+    @listens("mode")
     def _on_push_hardware_mode_changed(self, mode):
         if mode == LIVE_MODE:
             if self._start_handshake_task.is_running:
                 self._start_handshake()
-            else:
-                if self._handshake.handshake_succeeded:
-                    self.update()
+            elif self._handshake.handshake_succeeded:
+                self.update()
 
     def _create_background_layer(self):
-        return super(Push, self)._create_background_layer() + Layer(display_line1='display_line1',
-          display_line2='display_line2',
-          display_line3='display_line3',
-          display_line4='display_line4',
-          in_button='in_button',
-          out_button='out_button',
+        return super(Push, self)._create_background_layer() + Layer(display_line1="display_line1",
+          display_line2="display_line2",
+          display_line3="display_line3",
+          display_line4="display_line4",
+          in_button="in_button",
+          out_button="out_button",
           pad_parameters=(self._pad_parameter_control))
 
     def _create_message_box_background_layer(self):
-        return super(Push, self)._create_message_box_background_layer() + BackgroundLayer('in_button',
-          'out_button', priority=(consts.MESSAGE_BOX_PRIORITY))
+        return super(Push, self)._create_message_box_background_layer() + BackgroundLayer("in_button",
+          "out_button", priority=(consts.MESSAGE_BOX_PRIORITY))
 
     def _create_track_frozen_layer(self):
-        return Layer(display='display_line2',
+        return Layer(display="display_line2",
           _notification=(self._notification.use_full_display(1)))
 
     def _create_notification_component(self):
-        return NotificationComponent(display_lines='display_lines', is_enabled=True)
+        return NotificationComponent(display_lines="display_lines", is_enabled=True)
 
     def _create_message_box_layer(self):
-        return Layer(display_line1='display_line1',
-          display_line2='display_line2',
-          display_line3='display_line3',
-          display_line4='display_line4',
-          cancel_button='select_buttons_raw[-1]',
+        return Layer(display_line1="display_line1",
+          display_line2="display_line2",
+          display_line3="display_line3",
+          display_line4="display_line4",
+          cancel_button="select_buttons_raw[-1]",
           priority=(consts.MESSAGE_BOX_PRIORITY))
 
     def _create_clip_mode(self):
@@ -268,16 +265,16 @@ class Push(PushBase):
           value_display=(self.elements.display_line2.subdisplay[36:]))
 
     def _create_clip_name_layer(self):
-        return super(Push, self)._create_clip_name_layer() + Layer(display='display_line3')
+        return super(Push, self)._create_clip_name_layer() + Layer(display="display_line3")
 
     def _init_track_modes(self):
-        self._track_modes = ModesComponent(name='Track_Modes')
+        self._track_modes = ModesComponent(name="Track_Modes")
         self._track_modes.set_enabled(False)
-        self._track_modes.add_mode('stop', AddLayerMode(self._stop_clips, self._stop_track_clips_layer))
-        self._track_modes.add_mode('solo', AddLayerMode(self._mixer, self._mixer_solo_layer))
-        self._track_modes.add_mode('mute', AddLayerMode(self._mixer, self._mixer_mute_layer))
+        self._track_modes.add_mode("stop", AddLayerMode(self._stop_clips, self._stop_track_clips_layer))
+        self._track_modes.add_mode("solo", AddLayerMode(self._mixer, self._mixer_solo_layer))
+        self._track_modes.add_mode("mute", AddLayerMode(self._mixer, self._mixer_mute_layer))
         self._track_modes.layer = self._create_track_modes_layer()
-        self._track_modes.selected_mode = 'mute'
+        self._track_modes.selected_mode = "mute"
 
     def _browser_back_to_top(self):
         self._browser_mode.component.back_to_top()
@@ -291,17 +288,17 @@ class Push(PushBase):
         self._on_browse_mode_changed.subject = self.application.view
 
     def _create_main_mixer_modes(self):
-        self._main_modes.add_mode('volumes', [
+        self._main_modes.add_mode("volumes", [
          self._track_modes,
          (
           self._mixer, self._mixer_volume_layer),
          self._track_note_editor_mode])
-        self._main_modes.add_mode('pan_sends', [
+        self._main_modes.add_mode("pan_sends", [
          self._track_modes,
          (
           self._mixer, self._mixer_pan_send_layer),
          self._track_note_editor_mode])
-        self._main_modes.add_mode('track', [
+        self._main_modes.add_mode("track", [
          self._track_modes,
          self._track_mixer,
          (
@@ -309,73 +306,73 @@ class Push(PushBase):
          self._track_note_editor_mode])
 
     def _init_browse_mode(self):
-        self._main_modes.add_mode('browse',
+        self._main_modes.add_mode("browse",
           [
-         self._when_track_is_not_frozen(self._enable_stop_mute_solo_as_modifiers, partial(self._view_control.show_view, 'Browser'), self._browser_back_to_top, self._browser_hotswap_mode, self._browser_mode, self._browser_reset_load_memory)],
+         self._when_track_is_not_frozen(self._enable_stop_mute_solo_as_modifiers, partial(self._view_control.show_view, "Browser"), self._browser_back_to_top, self._browser_hotswap_mode, self._browser_mode, self._browser_reset_load_memory)],
           groups=[
-         'add_effect', 'add_track', 'browse'],
-          behaviour=(mixin(DynamicBehaviourMixin, CancellableBehaviour)(lambda: not self._browser_hotswap_mode._mode.can_hotswap() and 'add_effect_left'
-)))
-        self._main_modes.add_mode('add_effect_right',
+         "add_effect", "add_track", "browse"],
+          behaviour=(mixin(DynamicBehaviourMixin, CancellableBehaviour)((lambda: not self._browser_hotswap_mode._mode.can_hotswap() and "add_effect_left"))))
+        self._main_modes.add_mode("add_effect_right",
           [
          self._when_track_is_not_frozen(self._enable_stop_mute_solo_as_modifiers, self._browser_back_to_top, LazyEnablingMode(self._create_create_device_right))],
           behaviour=(mixin(ExcludingBehaviourMixin, CancellableBehaviour)([
-         'add_track', 'browse'])),
+         "add_track", "browse"])),
           groups=[
-         'add_effect'])
-        self._main_modes.add_mode('add_effect_left',
+         "add_effect"])
+        self._main_modes.add_mode("add_effect_left",
           [
          self._when_track_is_not_frozen(self._enable_stop_mute_solo_as_modifiers, self._browser_back_to_top, LazyEnablingMode(self._create_create_device_left))],
           behaviour=(mixin(ExcludingBehaviourMixin, CancellableBehaviour)([
-         'add_track', 'browse'])),
+         "add_track", "browse"])),
           groups=[
-         'add_effect'])
-        self._main_modes.add_mode('add_instrument_track',
+         "add_effect"])
+        self._main_modes.add_mode("add_instrument_track",
           [
          self._enable_stop_mute_solo_as_modifiers,
          self._browser_back_to_top,
          LazyEnablingMode(self._create_create_instrument_track)],
           behaviour=mixin(ExcludingBehaviourMixin, AlternativeBehaviour)(excluded_groups=[
-         'browse', 'add_effect'],
-          alternative_mode='add_default_track'),
+         "browse", "add_effect"],
+          alternative_mode="add_default_track"),
           groups=[
-         'add_track'])
-        self._main_modes.add_mode('add_default_track',
+         "add_track"])
+        self._main_modes.add_mode("add_default_track",
           [
          self._enable_stop_mute_solo_as_modifiers,
          self._browser_back_to_top,
          LazyEnablingMode(self._create_create_default_track)],
           groups=[
-         'add_track'])
-        self._main_modes.add_effect_right_button.mode_unselected_color = self._main_modes.add_effect_left_button.mode_unselected_color = self._main_modes.add_instrument_track_button.mode_unselected_color = 'DefaultButton.On'
+         "add_track"])
+        self._main_modes.add_effect_right_button.mode_unselected_color = self._main_modes.add_effect_left_button.mode_unselected_color = self._main_modes.add_instrument_track_button.mode_unselected_color = "DefaultButton.On"
 
-    @listens('browse_mode')
+    @listens("browse_mode")
     def _on_browse_mode_changed(self):
-        if not self.application.browser.hotswap_target and (self._main_modes.selected_mode == 'browse' or self._browser_hotswap_mode.is_entered):
-            self._main_modes.selected_mode = 'device'
+        if not self.application.browser.hotswap_target:
+            if self._main_modes.selected_mode == "browse" or self._browser_hotswap_mode.is_entered:
+                self._main_modes.selected_mode = "device"
 
     def _create_browser(self):
         state_buttons = self.elements.track_state_buttons.submatrix[:7, :]
-        browser = BrowserComponent(name='Browser',
+        browser = BrowserComponent(name="Browser",
           is_enabled=False,
-          layer=Layer(encoder_controls='global_param_controls',
-          display_line1='display_line1',
-          display_line2='display_line2',
-          display_line3='display_line3',
-          display_line4='display_line4',
-          enter_button='in_button',
-          exit_button='out_button',
-          select_buttons='select_buttons',
+          layer=Layer(encoder_controls="global_param_controls",
+          display_line1="display_line1",
+          display_line2="display_line2",
+          display_line3="display_line3",
+          display_line4="display_line4",
+          enter_button="in_button",
+          exit_button="out_button",
+          select_buttons="select_buttons",
           state_buttons=state_buttons,
-          shift_button=(WithPriority(consts.SHARED_PRIORITY, 'shift_button')),
-          prehear_button='track_state_buttons_raw[7]',
+          shift_button=(WithPriority(consts.SHARED_PRIORITY, "shift_button")),
+          prehear_button="track_state_buttons_raw[7]",
           _notification=(self._notification.use_full_display(2))),
           make_browser_model=make_browser_model,
           preferences=(self.preferences))
         return browser
 
     def _create_create_device_right(self):
-        return CreateDeviceComponent(name='Create_Device_Right',
+        return CreateDeviceComponent(name="Create_Device_Right",
           browser_component=(self._browser_mode.component),
           browser_mode=(self._browser_mode),
           browser_hotswap_mode=(self._browser_hotswap_mode),
@@ -383,7 +380,7 @@ class Push(PushBase):
           is_enabled=False)
 
     def _create_create_device_left(self):
-        return CreateDeviceComponent(name='Create_Device_Right',
+        return CreateDeviceComponent(name="Create_Device_Right",
           browser_component=(self._browser_mode.component),
           browser_mode=(self._browser_mode),
           browser_hotswap_mode=(self._browser_hotswap_mode),
@@ -391,19 +388,19 @@ class Push(PushBase):
           is_enabled=False)
 
     def _create_create_default_track(self):
-        create_default_track = CreateDefaultTrackComponent(name='Create_Default_Track',
+        create_default_track = CreateDefaultTrackComponent(name="Create_Default_Track",
           is_enabled=False)
-        create_default_track.options.layer = Layer(display_line='display_line4',
-          label_display_line='display_line3',
-          blank_display_line2='display_line2',
-          blank_display_line1='display_line1',
-          select_buttons='select_buttons',
-          state_buttons='track_state_buttons',
+        create_default_track.options.layer = Layer(display_line="display_line4",
+          label_display_line="display_line3",
+          blank_display_line2="display_line2",
+          blank_display_line1="display_line1",
+          select_buttons="select_buttons",
+          state_buttons="track_state_buttons",
           priority=(consts.DIALOG_PRIORITY))
         return create_default_track
 
     def _create_create_instrument_track(self):
-        return CreateInstrumentTrackComponent(name='Create_Instrument_Track',
+        return CreateInstrumentTrackComponent(name="Create_Instrument_Track",
           browser_component=(self._browser_mode.component),
           browser_mode=(self._browser_mode),
           browser_hotswap_mode=(self._browser_hotswap_mode),
@@ -411,110 +408,110 @@ class Push(PushBase):
 
     def _create_device_mode(self):
         return [
-         self._when_track_is_not_frozen(self._enable_stop_mute_solo_as_modifiers, partial(self._view_control.show_view, 'Detail/DeviceChain'), self._device_parameter_component, self._device_navigation, self._device_note_editor_mode)]
+         self._when_track_is_not_frozen(self._enable_stop_mute_solo_as_modifiers, partial(self._view_control.show_view, "Detail/DeviceChain"), self._device_parameter_component, self._device_navigation, self._device_note_editor_mode)]
 
     def _create_scales(self):
         scales = InstrumentScalesComponent(note_layout=(self._note_layout),
           is_enabled=False,
-          name='Scales',
+          name="Scales",
           layer=(
-         BackgroundLayer('display_line1',
-           'display_line2', priority=(consts.DIALOG_PRIORITY)),
+         BackgroundLayer("display_line1",
+           "display_line2", priority=(consts.DIALOG_PRIORITY)),
          Layer(scale_line1=(self.elements.display_line1.subdisplay[:18]),
            scale_line2=(self.elements.display_line2.subdisplay[:18]),
            scale_line3=(self.elements.display_line3.subdisplay[:9]),
            scale_line4=(self.elements.display_line4.subdisplay[:9]),
            top_display_line=(self.elements.display_line3.subdisplay[9:]),
            bottom_display_line=(self.elements.display_line4.subdisplay[9:]),
-           top_buttons='select_buttons',
-           bottom_buttons='track_state_buttons',
-           encoder_controls='global_param_controls',
+           top_buttons="select_buttons",
+           bottom_buttons="track_state_buttons",
+           encoder_controls="global_param_controls",
            _notification=(self._notification.use_single_line(0, get_slice[18:], align_right)),
            priority=(consts.DIALOG_PRIORITY)),
-         Layer(presets_toggle_button='shift_button')))
+         Layer(presets_toggle_button="shift_button")))
         scales.presets_layer = (
-         BackgroundLayer('track_state_buttons',
-           'global_param_controls',
-           'display_line1',
-           'display_line2',
+         BackgroundLayer("track_state_buttons",
+           "global_param_controls",
+           "display_line1",
+           "display_line2",
            priority=(consts.DIALOG_PRIORITY)),
-         Layer(top_display_line='display_line3',
-           bottom_display_line='display_line4',
-           top_buttons='select_buttons',
+         Layer(top_display_line="display_line3",
+           bottom_display_line="display_line4",
+           top_buttons="select_buttons",
            _notification=(self._notification.use_single_line(0)),
            priority=(consts.DIALOG_PRIORITY)))
         return scales
 
     def _create_scales_enabler(self):
         return EnablingModesComponent(component=(self._create_scales()),
-          enabled_color='DefaultButton.On',
+          enabled_color="DefaultButton.On",
           is_enabled=False,
-          layer=Layer(cycle_mode_button='scale_presets_button'))
+          layer=Layer(cycle_mode_button="scale_presets_button"))
 
     def _create_drum_component(self):
-        return DrumGroupComponent(name='Drum_Group',
+        return DrumGroupComponent(name="Drum_Group",
           is_enabled=False,
           quantizer=(self._quantize),
           selector=(self._selector))
 
     def _create_note_settings_component_layer(self):
-        return Layer(top_display_line='display_line1',
-          bottom_display_line='display_line2',
-          info_display_line='display_line3',
-          clear_display_line='display_line4',
-          full_velocity_button='accent_button',
+        return Layer(top_display_line="display_line1",
+          bottom_display_line="display_line2",
+          info_display_line="display_line3",
+          clear_display_line="display_line4",
+          full_velocity_button="accent_button",
           priority=(consts.MOMENTARY_DIALOG_PRIORITY))
 
     def _create_note_editor_track_automation_layer(self):
-        return super(Push, self)._create_note_editor_track_automation_layer() + Layer(name_display_line='display_line1',
-          graphic_display_line='display_line2',
-          value_display_line='display_line3',
+        return super(Push, self)._create_note_editor_track_automation_layer() + Layer(name_display_line="display_line1",
+          graphic_display_line="display_line2",
+          value_display_line="display_line3",
           priority=(consts.MOMENTARY_DIALOG_PRIORITY))
 
     def _create_note_editor_device_automation_layer(self):
-        return super(Push, self)._create_note_editor_device_automation_layer() + Layer(name_display_line='display_line1',
-          value_display_line='display_line2',
-          graphic_display_line='display_line3',
+        return super(Push, self)._create_note_editor_device_automation_layer() + Layer(name_display_line="display_line1",
+          value_display_line="display_line2",
+          graphic_display_line="display_line3",
           priority=(consts.MOMENTARY_DIALOG_PRIORITY))
 
     def _init_stop_clips_action(self):
         self._stop_clips = StopClipComponent(session_ring=(self._session_ring),
-          name='Stop_Clip')
-        self._stop_clips.layer = Layer(stop_all_clips_button=(self._with_shift('global_track_stop_button')))
-        self._stop_track_clips_layer = Layer(stop_track_clips_buttons='track_state_buttons')
+          name="Stop_Clip")
+        self._stop_clips.layer = Layer(stop_all_clips_button=(self._with_shift("global_track_stop_button")))
+        self._stop_track_clips_layer = Layer(stop_track_clips_buttons="track_state_buttons")
 
     def _init_quantize_actions(self):
-        self._quantize = self._for_non_frozen_tracks(QuantizationComponent(name='Selected_Clip_Quantize',
+        self._quantize = self._for_non_frozen_tracks(QuantizationComponent(name="Selected_Clip_Quantize",
           settings_class=(self.quantization_settings_class),
           is_enabled=False,
-          layer=Layer(action_button='quantize_button')))
+          layer=Layer(action_button="quantize_button")))
         self._quantize.settings.layer = (
-         BackgroundLayer('global_param_controls',
-           'select_buttons',
-           'track_state_buttons',
+         BackgroundLayer("global_param_controls",
+           "select_buttons",
+           "track_state_buttons",
            priority=(consts.MOMENTARY_DIALOG_PRIORITY)),
-         Layer(swing_amount_encoder='parameter_controls_raw[0]',
-           quantize_to_encoder='parameter_controls_raw[1]',
-           quantize_amount_encoder='parameter_controls_raw[2]',
-           record_quantization_encoder='parameter_controls_raw[7]',
-           record_quantization_toggle_button='track_state_buttons_raw[7]',
-           display_line1='display_line1',
-           display_line2='display_line2',
-           display_line3='display_line3',
-           display_line4='display_line4',
+         Layer(swing_amount_encoder="parameter_controls_raw[0]",
+           quantize_to_encoder="parameter_controls_raw[1]",
+           quantize_amount_encoder="parameter_controls_raw[2]",
+           record_quantization_encoder="parameter_controls_raw[7]",
+           record_quantization_toggle_button="track_state_buttons_raw[7]",
+           display_line1="display_line1",
+           display_line2="display_line2",
+           display_line3="display_line3",
+           display_line4="display_line4",
            priority=(consts.MOMENTARY_DIALOG_PRIORITY)))
 
     def _init_fixed_length(self):
         super(Push, self)._init_fixed_length()
         self._fixed_length.settings_component.layer = (
          BackgroundLayer((self.elements.track_state_buttons.submatrix[:7, :]),
-           'display_line1',
-           'display_line2',
+           "display_line1",
+           "display_line2",
            priority=(consts.MOMENTARY_DIALOG_PRIORITY)),
-         Layer(length_option_buttons='select_buttons',
-           label_display_line='display_line3',
-           option_display_line='display_line4',
-           legato_launch_toggle_button='track_state_buttons_raw[7]',
+         Layer(length_option_buttons="select_buttons",
+           label_display_line="display_line3",
+           option_display_line="display_line4",
+           legato_launch_toggle_button="track_state_buttons_raw[7]",
            _notification=(self._notification.use_single_line(1)),
            priority=(consts.MOMENTARY_DIALOG_PRIORITY)))
 
@@ -525,40 +522,40 @@ class Push(PushBase):
     def _create_user_component(self):
         sysex_control = create_sysex_element(sysex.MODE_CHANGE)
         user = UserComponent(value_control=sysex_control)
-        user.layer = Layer(action_button='user_button')
-        user.settings_layer = Layer(display_line1='display_line1',
-          display_line2='display_line2',
-          display_line3='display_line3',
-          display_line4='display_line4',
-          encoders='global_param_controls')
+        user.layer = Layer(action_button="user_button")
+        user.settings_layer = Layer(display_line1="display_line1",
+          display_line2="display_line2",
+          display_line3="display_line3",
+          display_line4="display_line4",
+          encoders="global_param_controls")
         user.settings_layer.priority = consts.DIALOG_PRIORITY
         return user
 
     def _init_value_components(self):
         super(Push, self)._init_value_components()
         self._swing_amount.display.layer = (
-         BackgroundLayer('display_line4', priority=(consts.DIALOG_PRIORITY)),
-         Layer(label_display='display_line1',
-           value_display='display_line3',
-           graphic_display='display_line2',
+         BackgroundLayer("display_line4", priority=(consts.DIALOG_PRIORITY)),
+         Layer(label_display="display_line1",
+           value_display="display_line3",
+           graphic_display="display_line2",
            priority=(consts.DIALOG_PRIORITY)))
         self._tempo.display.layer = (
-         BackgroundLayer('display_line3',
-           'display_line4', priority=(consts.DIALOG_PRIORITY)),
-         Layer(label_display='display_line1',
-           value_display='display_line2',
+         BackgroundLayer("display_line3",
+           "display_line4", priority=(consts.DIALOG_PRIORITY)),
+         Layer(label_display="display_line1",
+           value_display="display_line2",
            priority=(consts.DIALOG_PRIORITY)))
         self._master_vol.display.layer = (
-         BackgroundLayer('display_line4', priority=(consts.DIALOG_PRIORITY)),
-         Layer(label_display='display_line1',
-           value_display='display_line3',
-           graphic_display='display_line2',
+         BackgroundLayer("display_line4", priority=(consts.DIALOG_PRIORITY)),
+         Layer(label_display="display_line1",
+           value_display="display_line3",
+           graphic_display="display_line2",
            priority=(consts.DIALOG_PRIORITY)))
         self._master_cue_vol.display.layer = (
-         BackgroundLayer('display_line4', priority=(consts.DIALOG_PRIORITY)),
-         Layer(label_display='display_line1',
-           value_display='display_line3',
-           graphic_display='display_line2',
+         BackgroundLayer("display_line4", priority=(consts.DIALOG_PRIORITY)),
+         Layer(label_display="display_line1",
+           value_display="display_line3",
+           graphic_display="display_line2",
            priority=(consts.DIALOG_PRIORITY)))
 
     def _create_note_mode(self):
@@ -578,7 +575,7 @@ class Push(PushBase):
          self._session_overview_mode, self._session_mode, self._session_navigation]
 
     def _create_session_overview_layer(self):
-        return Layer(button_matrix='shifted_matrix')
+        return Layer(button_matrix="shifted_matrix")
 
     def _set_session_skin(self, session):
         session.set_rgb_mode(LIVE_COLORS_TO_MIDI_VALUES,
@@ -586,7 +583,7 @@ class Push(PushBase):
 
     def _on_selected_track_changed(self):
         super(Push, self)._on_selected_track_changed()
-        self._main_modes.pop_groups(['add_effect'])
+        self._main_modes.pop_groups(["add_effect"])
 
     def _init_main_modes(self):
         super(Push, self)._init_main_modes()
@@ -599,43 +596,43 @@ class Push(PushBase):
          self.elements.browse_mode_button])
 
     def _create_mixer_layer(self):
-        return Layer(track_select_buttons='select_buttons',
-          track_names_display='display_line4')
+        return Layer(track_select_buttons="select_buttons",
+          track_names_display="display_line4")
 
     def _create_mixer_solo_layer(self):
-        return Layer(solo_buttons='track_state_buttons')
+        return Layer(solo_buttons="track_state_buttons")
 
     def _create_mixer_mute_layer(self):
-        return Layer(mute_buttons='track_state_buttons')
+        return Layer(mute_buttons="track_state_buttons")
 
     def _create_mixer_pan_send_layer(self):
-        return Layer(track_select_buttons='select_buttons',
-          pan_send_toggle='pan_send_mix_mode_button',
-          pan_send_controls='fine_grain_param_controls',
-          track_names_display='display_line4',
-          pan_send_names_display='display_line1',
-          pan_send_graphics_display='display_line2',
-          selected_track_name_display='display_line3',
-          pan_send_values_display=(ComboElement('display_line3', 'any_touch_button')))
+        return Layer(track_select_buttons="select_buttons",
+          pan_send_toggle="pan_send_mix_mode_button",
+          pan_send_controls="fine_grain_param_controls",
+          track_names_display="display_line4",
+          pan_send_names_display="display_line1",
+          pan_send_graphics_display="display_line2",
+          selected_track_name_display="display_line3",
+          pan_send_values_display=(ComboElement("display_line3", "any_touch_button")))
 
     def _create_mixer_volume_layer(self):
-        return Layer(track_select_buttons='select_buttons',
-          volume_controls='fine_grain_param_controls',
-          track_names_display='display_line4',
-          volume_names_display='display_line1',
-          volume_graphics_display='display_line2',
-          selected_track_name_display='display_line3',
-          volume_values_display=(ComboElement('display_line3', 'any_touch_button')))
+        return Layer(track_select_buttons="select_buttons",
+          volume_controls="fine_grain_param_controls",
+          track_names_display="display_line4",
+          volume_names_display="display_line1",
+          volume_graphics_display="display_line2",
+          selected_track_name_display="display_line3",
+          volume_values_display=(ComboElement("display_line3", "any_touch_button")))
 
     def _create_mixer_track_layer(self):
-        return Layer(track_select_buttons='select_buttons',
-          selected_track_name_display='display_line3',
-          track_names_display='display_line4')
+        return Layer(track_select_buttons="select_buttons",
+          selected_track_name_display="display_line3",
+          track_names_display="display_line4")
 
     def _init_mixer(self):
         self._mixer = SpecialMixerComponent(tracks_provider=(self._session_ring))
         self._mixer.set_enabled(False)
-        self._mixer.name = 'Mixer'
+        self._mixer.name = "Mixer"
         self._mixer_layer = self._create_mixer_layer()
         self._mixer_pan_send_layer = self._create_mixer_pan_send_layer()
         self._mixer_volume_layer = self._create_mixer_volume_layer()
@@ -644,57 +641,57 @@ class Push(PushBase):
         self._mixer_mute_layer = self._create_mixer_mute_layer()
         for track in range(self.elements.matrix.width()):
             strip = self._mixer.channel_strip(track)
-            strip.name = 'Channel_Strip_' + str(track)
+            strip.name = "Channel_Strip_" + str(track)
             strip.set_invert_mute_feedback(True)
             strip.set_delete_handler(self._delete_component)
             strip._do_select_track = self.on_select_track
-            strip.layer = Layer(shift_button='shift_button',
-              duplicate_button='duplicate_button',
-              selector_button='select_button')
+            strip.layer = Layer(shift_button="shift_button",
+              duplicate_button="duplicate_button",
+              selector_button="select_button")
 
-        self._mixer.selected_strip().name = 'Selected_Channel_strip'
-        self._mixer.master_strip().name = 'Master_Channel_strip'
+        self._mixer.selected_strip().name = "Selected_Channel_strip"
+        self._mixer.master_strip().name = "Master_Channel_strip"
         self._mixer.master_strip()._do_select_track = self.on_select_track
-        self._mixer.master_strip().layer = Layer(select_button='master_select_button',
-          selector_button='select_button')
+        self._mixer.master_strip().layer = Layer(select_button="master_select_button",
+          selector_button="select_button")
         self._mixer.set_enabled(True)
 
     def _create_track_mixer_layer(self):
-        return super(Push, self)._create_track_mixer_layer() + Layer(name_display_line='display_line1',
-          graphic_display_line='display_line2',
-          value_display_line=(ComboElement('display_line3', 'any_touch_button')))
+        return super(Push, self)._create_track_mixer_layer() + Layer(name_display_line="display_line1",
+          graphic_display_line="display_line2",
+          value_display_line=(ComboElement("display_line3", "any_touch_button")))
 
     def _create_device_parameter_layer(self):
-        return super(Push, self)._create_device_parameter_layer() + Layer(name_display_line='display_line1',
-          value_display_line='display_line2',
-          graphic_display_line=(ComboElement('display_line3', 'any_touch_button')))
+        return super(Push, self)._create_device_parameter_layer() + Layer(name_display_line="display_line1",
+          value_display_line="display_line2",
+          graphic_display_line=(ComboElement("display_line3", "any_touch_button")))
 
     def _create_device_navigation(self):
         return DeviceNavigationComponent(device_bank_registry=(self._device_bank_registry),
           banking_info=(self._banking_info),
           is_enabled=False,
           session_ring=(self._session_ring),
-          layer=Layer(enter_button='in_button',
-          exit_button='out_button',
-          select_buttons='select_buttons',
-          state_buttons='track_state_buttons',
-          display_line='display_line4',
+          layer=Layer(enter_button="in_button",
+          exit_button="out_button",
+          select_buttons="select_buttons",
+          state_buttons="track_state_buttons",
+          display_line="display_line4",
           _notification=(self._notification.use_single_line(2))),
-          info_layer=Layer(display_line1='display_line1',
-          display_line2='display_line2',
-          display_line3='display_line3',
-          display_line4='display_line4',
+          info_layer=Layer(display_line1="display_line1",
+          display_line2="display_line2",
+          display_line3="display_line3",
+          display_line4="display_line4",
           _notification=(self._notification.use_full_display(2))),
           delete_handler=(self._delete_component))
 
     def _init_device(self):
         super(Push, self)._init_device()
-        self._device_component.layer = Layer(shift_button='shift_button')
+        self._device_component.layer = Layer(shift_button="shift_button")
 
-    @listens_group('value')
+    @listens_group("value")
     def __on_main_mode_button_value(self, value, sender):
         if not value:
-            self._scales_enabler.selected_mode = 'disabled'
+            self._scales_enabler.selected_mode = "disabled"
 
     def _create_controls(self):
         self._create_pad_sensitivity_update()
@@ -706,12 +703,12 @@ class Push(PushBase):
             def is_deleting(_):
                 if push_ref():
                     return push_ref()._delete_default_component.is_deleting
-                raise RuntimeError('Attempting to check if Push is deleting when the Push instance is dead')
+                raise RuntimeError("Attempting to check if Push is deleting when the Push instance is dead")
 
             def delete_clip_envelope(_, param):
                 if push_ref():
                     return push_ref()._delete_default_component.delete_clip_envelope(param)
-                raise RuntimeError('Attempting to delete clip envelope when Push instance is dead')
+                raise RuntimeError("Attempting to delete clip envelope when Push instance is dead")
 
         self.elements = Elements(deleter=(Deleter()),
           undo_handler=UndoStepHandler(song=(self.song)),
@@ -732,35 +729,35 @@ class Push(PushBase):
     def _init_global_pad_parameters(self):
         self._pad_parameter_control = self._with_firmware_version(1, 16, create_sysex_element((sysex.PAD_PARAMETER_PREFIX),
           default_value=(sysex.make_pad_parameter_message())))
-        aftertouch_threshold = self._settings['aftertouch_threshold'].value
+        aftertouch_threshold = self._settings["aftertouch_threshold"].value
         self._global_pad_parameters = GlobalPadParameters(aftertouch_threshold=aftertouch_threshold,
           is_enabled=False,
           layer=Layer(pad_parameter=(self._pad_parameter_control)))
 
-    @listens('value')
+    @listens("value")
     def __on_pad_curve(self, _value):
         self._update_pad_params()
 
-    @listens('value')
+    @listens("value")
     def __on_pad_threshold(self, value):
-        self._user.set_settings_info_text('' if value >= CRITICAL_THRESHOLD_LIMIT else consts.MessageBoxText.STUCK_PAD_WARNING)
+        self._user.set_settings_info_text("" if value >= CRITICAL_THRESHOLD_LIMIT else consts.MessageBoxText.STUCK_PAD_WARNING)
         self._update_pad_params()
 
-    @listens('value')
+    @listens("value")
     def __on_aftertouch_threshold(self, value):
         self._global_pad_parameters.aftertouch_threshold = value
 
-    @listens('value')
+    @listens("value")
     def __on_aftertouch_mode(self, value):
-        mode = 'mono' if value else 'polyphonic'
+        mode = "mono" if value else "polyphonic"
         self._instrument.instrument.set_aftertouch_mode(mode)
         self._selected_note_instrument.set_aftertouch_mode(mode)
 
     def _update_pad_params(self):
-        new_pad_parameters = make_pad_parameters(self._settings['curve'].value, self._settings['threshold'].value)
-        self._pad_sensitivity_update.set_profile('instrument', new_pad_parameters)
-        self._pad_sensitivity_update.set_profile('drums', new_pad_parameters)
-        self._pad_sensitivity_update.set_profile('loop', action_pad_sensitivity)
+        new_pad_parameters = make_pad_parameters(self._settings["curve"].value, self._settings["threshold"].value)
+        self._pad_sensitivity_update.set_profile("instrument", new_pad_parameters)
+        self._pad_sensitivity_update.set_profile("drums", new_pad_parameters)
+        self._pad_sensitivity_update.set_profile("loop", action_pad_sensitivity)
 
     def _update_calibration(self):
         self._send_midi(sysex.CALIBRATION_SET)

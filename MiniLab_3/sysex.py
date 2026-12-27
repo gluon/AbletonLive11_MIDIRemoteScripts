@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface.elements import SysexElement as SysexElementBase
 from .midi import COMMAND_ID_TO_DAW_PROGRAM_ID
 

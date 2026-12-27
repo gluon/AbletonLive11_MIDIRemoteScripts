@@ -1,12 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Control import ButtonControl
 from _APC.MixerComponent import MixerComponent as MixerComponentBase
 
 class MixerComponent(MixerComponentBase):
-    bank_up_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
-    bank_down_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
+    bank_up_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
+    bank_down_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
 
     def __init__(self, *a, **k):
         (super(MixerComponent, self).__init__)(*a, **k)

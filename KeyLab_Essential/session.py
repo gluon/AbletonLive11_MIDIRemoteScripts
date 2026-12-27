@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from ableton.v2.base import listens, product
 from ableton.v2.control_surface.components import SceneComponent as SceneComponentBase
 from ableton.v2.control_surface.components import SessionComponent as SessionComponentBase
@@ -71,7 +69,7 @@ class SessionComponent(SessionComponentBase):
                 slot = scene.clip_slot(x)
                 slot.set_led(None)
 
-    @listens('selected_scene')
+    @listens("selected_scene")
     def _on_selected_scene_changed(self):
         selected_scene_index = list(self.song.scenes).index(self.song.view.selected_scene)
         self._session_ring.set_offsets(self._session_ring.track_offset, selected_scene_index)

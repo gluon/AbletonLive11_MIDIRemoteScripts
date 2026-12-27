@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import const, inject, listens
 from ableton.v2.control_surface import MIDI_CC_TYPE, MIDI_PB_TYPE, ControlSurface, Layer
@@ -53,59 +51,57 @@ class KeyLabEssential(ControlSurface):
 
     def _create_controls(self):
         self._hardware_live_mode_switch = SysexElement(send_message_generator=(lambda b: sysex.LIVE_MODE_MESSAGE_HEADER + (
-         b, sysex.END_BYTE)
-),
+         b, sysex.END_BYTE)),
           default_value=(sysex.OFF_VALUE),
-          name='Hardware_Live_Mode_Switch')
+          name="Hardware_Live_Mode_Switch")
         self._memory_preset_switch = SysexElement(send_message_generator=(lambda b: sysex.MEMORY_PRESET_SWITCH_MESSAGE_HEADER + (
-         b, sysex.END_BYTE)
-),
+         b, sysex.END_BYTE)),
           sysex_identifier=(sysex.MEMORY_PRESET_SWITCH_MESSAGE_HEADER),
-          name='Memory_Preset_Switch')
+          name="Memory_Preset_Switch")
         self._memory_preset_select_mode_switch = SysexElement(sysex_identifier=(sysex.MEMORY_PRESET_SELECT_MODE_MESSAGE_HEADER),
-          name='Memory_Preset_Select_Mode')
-        self._play_button = create_button(94, 'Play_Button')
-        self._stop_button = create_button(93, 'Stop_Button')
-        self._punch_in_button = create_button(87, 'Punch_In_Button')
-        self._punch_out_button = create_button(88, 'Punch_Out_Button')
-        self._metronome_button = create_button(89, 'Metronome_Button')
-        self._loop_button = create_button(86, 'Loop_Button')
-        self._rwd_button = create_button(91, 'Rewind_Button')
-        self._ff_button = create_button(92, 'Fast_Forward_Button')
-        self._record_button = create_button(95, 'Record_Button')
-        self._undo_button = create_button(81, 'Undo_Button')
-        self._bank_left_button = create_button(46, 'Bank_Left_Button')
-        self._bank_right_button = create_button(47, 'Bank_Right_Button')
-        self._left_button = create_button(48, 'Left_Button')
-        self._right_button = create_button(49, 'Right_Button')
-        self._left_arrow_button = create_button(98, 'Left_Arrow_Button')
-        self._right_arrow_button = create_button(99, 'Right_Arrow_Button')
-        self._marker_button = create_button(84, 'Marker_Button')
+          name="Memory_Preset_Select_Mode")
+        self._play_button = create_button(94, "Play_Button")
+        self._stop_button = create_button(93, "Stop_Button")
+        self._punch_in_button = create_button(87, "Punch_In_Button")
+        self._punch_out_button = create_button(88, "Punch_Out_Button")
+        self._metronome_button = create_button(89, "Metronome_Button")
+        self._loop_button = create_button(86, "Loop_Button")
+        self._rwd_button = create_button(91, "Rewind_Button")
+        self._ff_button = create_button(92, "Fast_Forward_Button")
+        self._record_button = create_button(95, "Record_Button")
+        self._undo_button = create_button(81, "Undo_Button")
+        self._bank_left_button = create_button(46, "Bank_Left_Button")
+        self._bank_right_button = create_button(47, "Bank_Right_Button")
+        self._left_button = create_button(48, "Left_Button")
+        self._right_button = create_button(49, "Right_Button")
+        self._left_arrow_button = create_button(98, "Left_Arrow_Button")
+        self._right_arrow_button = create_button(99, "Right_Arrow_Button")
+        self._marker_button = create_button(84, "Marker_Button")
         self._pads = ButtonMatrixElement(rows=[
-         [create_button((col + 36), ('Pad_%d' % (col,)), channel=10) for col in range(8)]],
-          name='Pad_Matrix')
+         [create_button((col + 36), ("Pad_%d" % (col,)), channel=10) for col in range(8)]],
+          name="Pad_Matrix")
         self._pad_leds = ButtonMatrixElement(rows=[
-         [create_pad_led(column + 112, 'Pad_LED_%d' % (column,)) for column in range(8)]],
-          name='Pad_LED_Matrix')
+         [create_pad_led(column + 112, "Pad_LED_%d" % (column,)) for column in range(8)]],
+          name="Pad_LED_Matrix")
         self._faders = ButtonMatrixElement(rows=[
-         [SliderElement(msg_type=MIDI_PB_TYPE, channel=index, identifier=None, name=('Fader_%d' % (index,))) for index in range(8)]],
-          name='Faders')
+         [SliderElement(msg_type=MIDI_PB_TYPE, channel=index, identifier=None, name=("Fader_%d" % (index,))) for index in range(8)]],
+          name="Faders")
         self._master_fader = SliderElement(MIDI_PB_TYPE,
-          8, identifier=None, name='Master_Fader')
+          8, identifier=None, name="Master_Fader")
         self._encoders = ButtonMatrixElement(rows=[
-         [create_ringed_encoder(index + 16, index + 48, 'Encoder_%d' % (index,)) for index in range(8)]])
+         [create_ringed_encoder(index + 16, index + 48, "Encoder_%d" % (index,)) for index in range(8)]])
         self._jogwheel = EncoderElement(MIDI_CC_TYPE,
           0,
           60,
           (Live.MidiMap.MapMode.relative_smooth_signed_bit),
-          name='Jogwheel')
+          name="Jogwheel")
 
     def _create_hardware_settings(self):
         self._hardware_settings = self.hardware_settings_component_type(is_enabled=False,
           layer=Layer(hardware_live_mode_switch=(self._hardware_live_mode_switch),
           memory_preset_switch=(self._memory_preset_switch),
           memory_preset_select_mode_switch=(self._memory_preset_select_mode_switch)),
-          name='Hardware_Settings')
+          name="Hardware_Settings")
         self._hardware_settings.set_enabled(True)
 
     def _create_transport(self):
@@ -128,10 +124,10 @@ class KeyLabEssential(ControlSurface):
     def _create_session(self):
         self._session_ring = SessionRingComponent(num_tracks=(self._pads.width()),
           num_scenes=(self._pads.height()),
-          name='Session_Ring')
+          name="Session_Ring")
         self._session_ring.set_enabled(False)
         self._session = self.session_component_type(session_ring=(self._session_ring),
-          name='Session',
+          name="Session",
           is_enabled=False,
           layer=Layer(clip_launch_buttons=(self._pads), clip_slot_leds=(self._pad_leds)))
         self._session.set_enabled(True)
@@ -143,7 +139,7 @@ class KeyLabEssential(ControlSurface):
           page_right_button=(self._bank_right_button),
           left_button=(self._left_button),
           right_button=(self._right_button)),
-          name='Session_Navigation')
+          name="Session_Navigation")
         self._session_navigation.set_enabled(True)
 
     def _create_mixer(self):
@@ -159,28 +155,28 @@ class KeyLabEssential(ControlSurface):
           layer=Layer(prev_track_button=(self._left_arrow_button),
           next_track_button=(self._right_arrow_button),
           scene_scroll_encoder=(self._jogwheel)),
-          name='View_Control')
+          name="View_Control")
         self._view_control.set_enabled(True)
 
     def _create_arrangement(self):
         self._arrangement = ArrangementComponent(is_enabled=False,
           layer=Layer(set_or_delete_cue_button=(self._marker_button)),
-          name='Arrangement')
+          name="Arrangement")
         self._arrangement.set_enabled(True)
 
     def _create_jogwheel_modes(self):
         self._jogwheel_modes = ModesComponent()
-        self._jogwheel_modes.add_mode('Session', AddLayerMode(self._view_control, Layer(scene_scroll_encoder=(self._jogwheel))))
-        self._jogwheel_modes.add_mode('Arranger', AddLayerMode(self._arrangement, Layer(jump_encoder=(self._jogwheel))))
+        self._jogwheel_modes.add_mode("Session", AddLayerMode(self._view_control, Layer(scene_scroll_encoder=(self._jogwheel))))
+        self._jogwheel_modes.add_mode("Arranger", AddLayerMode(self._arrangement, Layer(jump_encoder=(self._jogwheel))))
         self._on_focused_view_changed()
 
-    @listens('focused_document_view')
+    @listens("focused_document_view")
     def _on_focused_view_changed(self):
         view = self.application.view.focused_document_view
         if self._jogwheel_modes:
             self._jogwheel_modes.selected_mode = view
 
-    @listens('daw_preset')
+    @listens("daw_preset")
     def _on_memory_preset_changed_on_hardware(self, is_daw_preset_on):
         self._session.set_allow_update(is_daw_preset_on)
         if is_daw_preset_on:

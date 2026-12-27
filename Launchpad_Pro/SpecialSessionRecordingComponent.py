@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Framework.ClipCreator import ClipCreator
+from _Framework.ClipCreator import ClipCreator as ClipCreator
 from _Framework.SessionRecordingComponent import SessionRecordingComponent, subject_slot, track_is_recording, track_playing_slot
 
 class SpecialSessionRecordingComponent(SessionRecordingComponent):
@@ -18,13 +17,14 @@ class SpecialSessionRecordingComponent(SessionRecordingComponent):
     def set_note_mode_name(self, name):
         self._note_mode_name = name
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_record_button_value(self, value):
-        if self.is_enabled() and value:
-            if self._modes_component.selected_mode == self._note_mode_name:
-                self._handle_note_mode_record_behavior()
-            elif not self._stop_recording():
-                self._start_recording()
+        if self.is_enabled():
+            if value:
+                if self._modes_component.selected_mode == self._note_mode_name:
+                    self._handle_note_mode_record_behavior()
+                elif not self._stop_recording():
+                    self._start_recording()
 
     def _handle_note_mode_record_behavior(self):
         track = self._target_track_component.target_track
@@ -33,14 +33,13 @@ class SpecialSessionRecordingComponent(SessionRecordingComponent):
             should_overdub = not track_is_recording(track) and playing_slot != None
             if should_overdub:
                 self.song().overdub = not self.song().overdub
-                self.song().is_playing = self.song().is_playing or True
-            else:
-                if not self._stop_recording():
-                    self._prepare_new_slot(track)
-                    self._start_recording()
-        else:
-            if not self._stop_recording():
+                if not self.song().is_playing:
+                    self.song().is_playing = True
+            elif not self._stop_recording():
+                self._prepare_new_slot(track)
                 self._start_recording()
+        elif not self._stop_recording():
+            self._start_recording()
 
     def _prepare_new_slot(self, track):
         song = self.song()

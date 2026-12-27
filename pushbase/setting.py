@@ -1,10 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from math import fabs
 from ableton.v2.base import Event, EventObject, clamp, sign
 
 class Setting(EventObject):
     __events__ = (
-     Event(name='value', doc=' Called when the value of the setting changes '),)
+     Event(name="value", doc=" Called when the value of the setting changes "),)
 
     def __init__(self, name='', values=None, default_value=None, preferences=None, *a, **k):
         (super(Setting, self).__init__)(*a, **k)

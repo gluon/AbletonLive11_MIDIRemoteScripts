@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .InputControlElement import MIDI_SYSEX_TYPE, InputControlElement
 
 class SysexValueControl(InputControlElement):

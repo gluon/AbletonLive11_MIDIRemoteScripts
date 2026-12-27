@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import EventObject, ObservablePropertyAlias, clamp, index_if, listens
 from ableton.v2.control_surface.components import BasicSceneScroller, BasicTrackScroller, ScrollComponent, ViewControlComponent, all_tracks
 from .util import skin_scroll_buttons
@@ -20,8 +19,7 @@ class NotifyingTrackPager(NotifyingTrackScroller):
     def _do_scroll(self, delta):
         selected_track = self._song.view.selected_track
         tracks = all_tracks(self._song)
-        selected_track_index = index_if(lambda t: t == selected_track
-, tracks)
+        selected_track_index = index_if((lambda t: t == selected_track), tracks)
         len_tracks = len(tracks)
         new_index = selected_track_index + delta * self._track_provider.num_tracks
         self._song.view.selected_track = tracks[clamp(new_index, 0, len_tracks - 1)]
@@ -38,9 +36,9 @@ class NotifyingViewControlComponent(ViewControlComponent):
         self._NotifyingViewControlComponent__on_tracks_changed.subject = self._track_provider
         self._NotifyingViewControlComponent__on_selected_track_changed.subject = self.song.view
         if enable_skinning:
-            skin_scroll_buttons(self._page_tracks, 'TrackNavigation.On', 'TrackNavigation.Pressed')
-            skin_scroll_buttons(self._scroll_tracks, 'TrackNavigation.On', 'TrackNavigation.Pressed')
-            skin_scroll_buttons(self._scroll_scenes, 'SceneNavigation.On', 'SceneNavigation.Pressed')
+            skin_scroll_buttons(self._page_tracks, "TrackNavigation.On", "TrackNavigation.Pressed")
+            skin_scroll_buttons(self._scroll_tracks, "TrackNavigation.On", "TrackNavigation.Pressed")
+            skin_scroll_buttons(self._scroll_scenes, "SceneNavigation.On", "SceneNavigation.Pressed")
 
     def set_prev_track_page_button(self, button):
         self._page_tracks.set_scroll_up_button(button)
@@ -52,8 +50,8 @@ class NotifyingViewControlComponent(ViewControlComponent):
         scroller = NotifyingTrackScroller()
         self.register_disconnectable(ObservablePropertyAlias(self,
           property_host=scroller,
-          property_name='scrolled',
-          alias_name='selection_scrolled'))
+          property_name="scrolled",
+          alias_name="selection_scrolled"))
         return scroller
 
     def _create_scene_scroller(self):
@@ -63,15 +61,15 @@ class NotifyingViewControlComponent(ViewControlComponent):
         pager = NotifyingTrackPager(track_provider=(self._track_provider))
         self.register_disconnectable(ObservablePropertyAlias(self,
           property_host=pager,
-          property_name='scrolled',
-          alias_name='selection_paged'))
+          property_name="scrolled",
+          alias_name="selection_paged"))
         return pager
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed(self):
         self._update_track_scrollers()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_track_scrollers()
 

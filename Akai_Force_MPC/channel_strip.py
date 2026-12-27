@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 import re
 from itertools import count
 from ableton.v2.base import clamp, index_if, listens, listens_group, liveobj_valid
@@ -33,18 +31,18 @@ LIVE_CROSSFADE_ASSIGN_VALUES = (
  CROSSFADE_ASSIGN_A,
  CROSSFADE_ASSIGN_OFF,
  CROSSFADE_ASSIGN_B)
-float_number_pattern = re.compile('-?\\d+\\.\\d+ ')
+float_number_pattern = re.compile("-?\\d+\\.\\d+ ")
 
 def format_volume_value_string(s):
     float_number_match = re.match(float_number_pattern, s)
     if float_number_match:
         return '{0:.1f} dB'.format(float(float_number_match.group(0)))
-    return s
+    else:
+        return s
 
 
 def force_to_live_crossfade_assign_value(value):
-    return index_if(lambda v: v == value
-, LIVE_CROSSFADE_ASSIGN_VALUES)
+    return index_if((lambda v: v == value), LIVE_CROSSFADE_ASSIGN_VALUES)
 
 
 def meter_value_to_midi_value(value):
@@ -140,7 +138,7 @@ class ChannelStripComponent(ChannelStripComponentBase):
         if self.track.is_foldable:
             self.track.fold_state = not self.track.fold_state
 
-    @listens('has_audio_output')
+    @listens("has_audio_output")
     def __on_has_audio_output_changed(self):
         self._update_output_meter_listeners()
         self._update_track_type_control()
@@ -150,7 +148,7 @@ class ChannelStripComponent(ChannelStripComponentBase):
 
     def _update_output_meter_listeners(self):
         track = self.track
-        subject = track if (liveobj_valid(track)) and (track.has_audio_output) else None
+        subject = track if (liveobj_valid(track) and track.has_audio_output) else None
         self._ChannelStripComponent__on_output_meter_left_changed.subject = subject
         self._ChannelStripComponent__on_output_meter_right_changed.subject = subject
         if liveobj_valid(subject):
@@ -180,44 +178,44 @@ class ChannelStripComponent(ChannelStripComponentBase):
         self._update_listeners()
         self._update_controls()
 
-    @listens('output_meter_left')
+    @listens("output_meter_left")
     def __on_output_meter_left_changed(self):
         self.output_meter_left_control.value = meter_value_to_midi_value(self.track.output_meter_left)
 
-    @listens('output_meter_right')
+    @listens("output_meter_right")
     def __on_output_meter_right_changed(self):
         self.output_meter_right_control.value = meter_value_to_midi_value(self.track.output_meter_right)
 
-    @listens('color')
+    @listens("color")
     def __on_track_color_changed(self):
         self._update_track_color_control()
 
-    @listens('value')
+    @listens("value")
     def __on_volume_changed(self):
         track = self.track
-        value_string = format_volume_value_string(str(track.mixer_device.volume) if (liveobj_valid(track)) and (track.has_audio_output) else '')
+        value_string = format_volume_value_string(str(track.mixer_device.volume) if (liveobj_valid(track) and track.has_audio_output) else "")
         self._oled_display_volume_value_data_source.set_display_string(value_string)
         self.volume_value_display[0] = value_string
 
-    @listens('value')
+    @listens("value")
     def __on_pan_changed(self):
         track = self.track
-        self.pan_value_display[0] = str(track.mixer_device.panning) if (liveobj_valid(track)) and (track.has_audio_output) else ''
+        self.pan_value_display[0] = str(track.mixer_device.panning) if (liveobj_valid(track) and track.has_audio_output) else ""
 
-    @listens_group('value')
+    @listens_group("value")
     def __on_send_value_changed(self, send_index):
         self._update_send_value_display(send_index)
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_select_button()
         self._update_track_color_control()
 
-    @listens('muted_via_solo')
+    @listens("muted_via_solo")
     def __on_muted_via_solo_changed(self):
-        self.solo_mute_button.color = 'DefaultButton.On' if liveobj_valid(self.track) and self.track != self.song.master_track and (self.track.muted_via_solo) else 'DefaultButton.Off'
+        self.solo_mute_button.color = "DefaultButton.On" if (liveobj_valid(self.track) and self.track != self.song.master_track and self.track.muted_via_solo) else "DefaultButton.Off"
 
-    @listens('instrument')
+    @listens("instrument")
     def __on_drum_group_found(self):
         self._update_track_type_control()
 
@@ -258,76 +256,73 @@ class ChannelStripComponent(ChannelStripComponentBase):
                         if track.has_midi_input:
                             if self._drum_group_finder is not None and liveobj_valid(self._drum_group_finder.drum_group):
                                 track_type = DRUM_TRACK
+                            elif track.has_audio_output:
+                                track_type = MELODIC_TRACK
                             else:
-                                if track.has_audio_output:
-                                    track_type = MELODIC_TRACK
-                                else:
-                                    track_type = EMPTY_MIDI_TRACK
-                        else:
-                            if track.has_audio_output:
-                                track_type = AUDIO_TRACK
+                                track_type = EMPTY_MIDI_TRACK
+                        elif track.has_audio_output:
+                            track_type = AUDIO_TRACK
         self.track_type_control.value = track_type
 
     def _update_crossfade_assignment_control(self):
         self.crossfade_assign_control.value = LIVE_CROSSFADE_ASSIGN_VALUES[self.track.mixer_device.crossfade_assign] if self._track_has_visible_crossfade_assignment_buttons() else CROSSFADE_ASSIGN_OFF
 
     def _update_crossfade_assign_color_controls(self):
-        off_color = 'DefaultButton.Off'
+        off_color = "DefaultButton.Off"
         track = self.track
         assign_a_control_color = off_color
         assign_b_control_color = off_color
         if self._track_has_visible_crossfade_assignment_buttons():
             mixer_device = track.mixer_device
-            assign_a_control_color = 'Mixer.CrossfadeAssignA' if mixer_device.crossfade_assign == force_to_live_crossfade_assign_value(CROSSFADE_ASSIGN_A) else off_color
-            assign_b_control_color = 'Mixer.CrossfadeAssignB' if mixer_device.crossfade_assign == force_to_live_crossfade_assign_value(CROSSFADE_ASSIGN_B) else off_color
+            assign_a_control_color = "Mixer.CrossfadeAssignA" if mixer_device.crossfade_assign == force_to_live_crossfade_assign_value(CROSSFADE_ASSIGN_A) else off_color
+            assign_b_control_color = "Mixer.CrossfadeAssignB" if mixer_device.crossfade_assign == force_to_live_crossfade_assign_value(CROSSFADE_ASSIGN_B) else off_color
         self.assign_a_color_control.color = assign_a_control_color
         self.assign_b_color_control.color = assign_b_control_color
 
     def _update_track_name_data_source(self):
         super(ChannelStripComponent, self)._update_track_name_data_source()
-        self._oled_display_track_name_data_source.set_display_string(self._track.name if liveobj_valid(self._track) else ' - ')
+        self._oled_display_track_name_data_source.set_display_string(self._track.name if liveobj_valid(self._track) else " - ")
 
     def _update_arm_color_control(self):
-        color = 'Mixer.ArmOff'
+        color = "Mixer.ArmOff"
         track = self.track
         if liveobj_valid(track):
             if track in self.song.tracks:
                 if track.can_be_armed:
                     if track.arm:
-                        color = 'Mixer.ArmOn'
+                        color = "Mixer.ArmOn"
         self.arm_color_control.color = color
 
     def _update_mute_color_controls(self):
-        mute_color_control_color = 'Mixer.MuteOff'
-        mute_button_color = 'Mixer.MuteOn'
+        mute_color_control_color = "Mixer.MuteOff"
+        mute_button_color = "Mixer.MuteOn"
         track = self.track
-        if liveobj_valid(track):
-            if not (track == self.song.master_track or track.mute):
-                mute_color_control_color = 'Mixer.MuteOn'
-                mute_button_color = 'Mixer.MuteOff'
-            self.mute_color_control.color = mute_color_control_color
-            self.mpc_mute_button.color = mute_color_control_color
-            if self._mute_button:
-                self._mute_button.set_light(mute_button_color)
+        if liveobj_valid(track) and (track == self.song.master_track or not track.mute):
+            mute_color_control_color = "Mixer.MuteOn"
+            mute_button_color = "Mixer.MuteOff"
+        self.mute_color_control.color = mute_color_control_color
+        self.mpc_mute_button.color = mute_color_control_color
+        if self._mute_button:
+            self._mute_button.set_light(mute_button_color)
 
     def _update_solo_color_control(self):
-        color = 'Mixer.SoloOff'
+        color = "Mixer.SoloOff"
         track = self.track
         if liveobj_valid(track):
             if track != self.song.master_track:
                 if track.solo:
-                    color = 'Mixer.SoloOn'
+                    color = "Mixer.SoloOn"
         self.solo_color_control.color = color
 
     def _update_track_color_control(self):
-        color_to_send = 'DefaultButton.Off'
+        color_to_send = "DefaultButton.Off"
         selected_color_to_send = None
         track = self.track
         if liveobj_valid(track):
             if track.color_index != None:
                 color_to_send = track.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET
                 if track == self.song.view.selected_track:
-                    selected_color_to_send = 'DefaultButton.On'
+                    selected_color_to_send = "DefaultButton.On"
         self.track_color_control.color = color_to_send
         self.physical_track_color_control.color = selected_color_to_send or color_to_send
 
@@ -346,7 +341,7 @@ class ChannelStripComponent(ChannelStripComponentBase):
 
     def _update_send_value_display(self, index):
         if index < MAX_NUM_SENDS:
-            value_to_send = ''
+            value_to_send = ""
             track = self.track
             if liveobj_valid(track):
                 sends = track.mixer_device.sends

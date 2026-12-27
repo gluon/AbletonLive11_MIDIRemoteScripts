@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.DeviceComponent import DeviceComponent as DeviceComponentBase
 from ableton.v2.base import liveobj_valid, nop
 
@@ -10,7 +9,7 @@ class DeviceComponent(DeviceComponentBase):
         self._empty_control_slots = self.register_slot_manager()
 
     def set_parameter_controls(self, controls):
-        self._num_banks_to_control = 2 if controls and (controls.width() > 8) else 1
+        self._num_banks_to_control = 2 if (controls and controls.width() > 8) else 1
         super().set_parameter_controls(controls)
 
     def _bank_up_value(self, value):
@@ -31,7 +30,7 @@ class DeviceComponent(DeviceComponentBase):
     def _increment_bank_index(self, delta):
         if liveobj_valid(self._device):
             delta = self._num_banks_to_control * delta
-            self._bank_name = ''
+            self._bank_name = ""
             if self._bank_index is None:
                 self._bank_index = 0
             else:
@@ -40,7 +39,7 @@ class DeviceComponent(DeviceComponentBase):
 
     def _cycle_bank_index(self):
         if liveobj_valid(self._device):
-            self._bank_name = ''
+            self._bank_name = ""
             if self._bank_index is None:
                 self._bank_index = 0
             else:
@@ -73,7 +72,7 @@ class DeviceComponent(DeviceComponentBase):
         for control in controls or []:
             if control:
                 control.release_parameter()
-                self._empty_control_slots.register_slot(control, nop, 'value')
+                self._empty_control_slots.register_slot(control, nop, "value")
 
     def _current_bank_details(self):
         bank_name = self._bank_name
@@ -82,17 +81,18 @@ class DeviceComponent(DeviceComponentBase):
         banks = self._parameter_banks()
         if banks:
             multiple_banks = self._num_banks_to_control > 1
-            if self._bank_index is not None:
-                if self._is_banking_enabled() or multiple_banks or not best_of:
-                    index = self._bank_index if self._bank_index is not None else 0
-                    bank = list(banks[index])
-                    bank_name = self._parameter_bank_names()[index]
-                    if not multiple_banks or index < self._number_of_parameter_banks() - 1:
-                        bank.extend(banks[index + 1])
-                        bank_name += '  /  {}'.format(self._parameter_bank_names()[index + 1])
-                else:
-                    bank = best_of
-                    bank_name = 'Best of Parameters'
+            if (self._bank_index is not None
+                    and (self._is_banking_enabled() or multiple_banks)
+                    or not best_of):
+                index = self._bank_index if self._bank_index is not None else 0
+                bank = list(banks[index])
+                bank_name = self._parameter_bank_names()[index]
+                if multiple_banks and index < self._number_of_parameter_banks() - 1:
+                    bank.extend(banks[index + 1])
+                    bank_name += "  /  {}".format(self._parameter_bank_names()[index + 1])
+            else:
+                bank = best_of
+                bank_name = "Best of Parameters"
         return (
          bank_name, bank)
 

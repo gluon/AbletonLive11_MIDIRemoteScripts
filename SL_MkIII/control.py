@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface.control import ConfigurableTextDisplayControl as ConfigurableTextDisplayControlBase
 from ableton.v2.control_surface.control import Control
 from ableton.v2.control_surface.control import TextDisplayControl as TextDisplayControlBase

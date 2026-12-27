@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
 from itertools import repeat
 from ableton.v2.base import find_if, nop, second, task
 from ableton.v2.control_surface import Component
@@ -11,9 +9,9 @@ class PadUpdateComponent(Component):
         self.parameter_sender = parameter_sender
         self._all_pads = set(all_pads)
         self._modified_pads = set(all_pads)
-        self._profiles = {'default': default_profile}
-        self._profile_for = dict(list(zip(all_pads, repeat('default'))))
-        self._profile_count = {'default': len(all_pads)}
+        self._profiles = {"default": default_profile}
+        self._profile_for = dict(list(zip(all_pads, repeat("default"))))
+        self._profile_count = {"default": (len(all_pads))}
         self._update_task = self._tasks.add(task.sequence(task.wait(update_delay), task.run(self._update_modified)))
         self._update_task.restart()
 
@@ -42,7 +40,7 @@ class PadUpdateComponent(Component):
     def _update_modified(self):
         if self.is_enabled():
             if self._modified_pads:
-                largest_profile, largest_count = max((iter(self._profile_count.items())),
+                (largest_profile, largest_count) = max((iter(self._profile_count.items())),
                   key=second)
                 if len(self._all_pads) - largest_count + 1 < len(self._modified_pads):
                     self.parameter_sender(self._profiles[largest_profile])

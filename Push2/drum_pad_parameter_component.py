@@ -1,11 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range, str
 from ableton.v2.base import clamp, listenable_property, listens, liveobj_valid
 from ableton.v2.control_surface import Component, EnumWrappingParameter, InternalParameterBase, ParameterInfo, ParameterProvider
 from ableton.v2.control_surface.control import StepEncoderControl
 from .device_view_component import DeviceViewConnector
 from .parameter_mapping_sensitivities import fine_grain_parameter_mapping_sensitivity, parameter_mapping_sensitivity
-NO_CHOKE_GROUP = 'None'
+NO_CHOKE_GROUP = "None"
 MAX_CHOKE_GROUP = 16
 NUM_CHOKE_GROUPS = MAX_CHOKE_GROUP + 1
 
@@ -31,7 +29,7 @@ class ChokeParameter(InternalParameterBase):
         self._on_choke_group_changed.subject = get_first_chain(drum_pad)
         self.notify_value()
 
-    @listens('choke_group')
+    @listens("choke_group")
     def _on_choke_group_changed(self):
         self.notify_value()
 
@@ -94,8 +92,8 @@ class DrumPadTransposeParameter(EnumWrappingParameter):
     @property
     def display_value(self):
         difference = self.value - DEFAULT_OUT_NOTE
-        sign = '-' if difference < 0 else '+' if difference > 0 else ''
-        return sign + str(abs(difference)) + ' st'
+        sign = "-" if difference < 0 else "+" if difference > 0 else ""
+        return sign + str(abs(difference)) + " st"
 
     def set_drum_pad(self, drum_pad):
         self.set_property_host(get_first_chain(drum_pad))
@@ -134,7 +132,7 @@ class DrumPadParameterComponent(Component, ParameterProvider):
 
     drum_pad = property(_get_drum_pad, _set_drum_pad)
 
-    @listens('chains')
+    @listens("chains")
     def _on_chains_in_pad_changed(self):
         self._update_parameters()
 

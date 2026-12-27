@@ -1,14 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from functools import partial
 import Live
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.ComboElement import ComboElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ComboElement import ComboElement as ComboElement
 from _Framework.ControlSurface import OptimizedControlSurface
 from _Framework.Dependency import inject
-from _Framework.IdentifiableControlSurface import IdentifiableControlSurface
+from _Framework.IdentifiableControlSurface import IdentifiableControlSurface as IdentifiableControlSurface
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
-from _Framework.Layer import Layer
+from _Framework.Layer import Layer as Layer
 from _Framework.ModesComponent import AddLayerMode, LayerMode, ModesComponent, ReenterBehaviour
 from _Framework.SubjectSlot import subject_slot
 from _Framework.Util import const
@@ -43,135 +41,135 @@ class MidiMap(SpecialMidiMap):
         left_button_names = ('Session_Record_Button', 'Double_Loop_Button', 'Duplicate_Button',
                              'Quantize_Button', 'Delete_Button', 'Undo_Button', 'Click_Button',
                              'Shift_Button')
-        default_states = {True:'DefaultButton.On', 
-         False:'DefaultButton.Off'}
-        rec_states = {True:'Recording.On', 
-         False:'Recording.Off'}
-        shift_states = {True:'Misc.ShiftOn', 
-         False:'Misc.Shift'}
+        default_states = {True:"DefaultButton.On", 
+         False:"DefaultButton.Off"}
+        rec_states = {True:"Recording.On", 
+         False:"Recording.Off"}
+        shift_states = {True:"Misc.ShiftOn", 
+         False:"Misc.Shift"}
         for index, val in enumerate(left_button_names):
             if val in ('Session_Record_Button', 'Undo_Button', 'Click_Button'):
                 self.add_button(val,
                   0,
                   ((index + 1) * 10),
                   MIDI_CC_TYPE,
-                  default_states=(rec_states if val == 'Session_Record_Button' else default_states))
+                  default_states=(rec_states if val == "Session_Record_Button" else default_states))
             else:
                 self.add_modifier_button(val,
                   0,
                   ((index + 1) * 10),
                   MIDI_CC_TYPE,
-                  default_states=(shift_states if val == 'Shift_Button' else default_states))
+                  default_states=(shift_states if val == "Shift_Button" else default_states))
 
-        self.add_button('Record_Arm_Mode_Button',
+        self.add_button("Record_Arm_Mode_Button",
           0,
           1,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.RecordArm.On', 
-         False:'Mode.RecordArm.Off'})
-        self.add_button('Track_Select_Mode_Button',
+          default_states={True:"Mode.RecordArm.On", 
+         False:"Mode.RecordArm.Off"})
+        self.add_button("Track_Select_Mode_Button",
           0,
           2,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.TrackSelect.On', 
-         False:'Mode.TrackSelect.Off'})
-        self.add_button('Mute_Mode_Button',
+          default_states={True:"Mode.TrackSelect.On", 
+         False:"Mode.TrackSelect.Off"})
+        self.add_button("Mute_Mode_Button",
           0,
           3,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.Mute.On', 
-         False:'Mode.Mute.Off'})
-        self.add_button('Solo_Mode_Button',
+          default_states={True:"Mode.Mute.On", 
+         False:"Mode.Mute.Off"})
+        self.add_button("Solo_Mode_Button",
           0,
           4,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.Solo.On', 
-         False:'Mode.Solo.Off'})
-        self.add_button('Volume_Mode_Button',
+          default_states={True:"Mode.Solo.On", 
+         False:"Mode.Solo.Off"})
+        self.add_button("Volume_Mode_Button",
           0,
           5,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.Volume.On', 
-         False:'Mode.Volume.Off'})
-        self.add_button('Pan_Mode_Button',
+          default_states={True:"Mode.Volume.On", 
+         False:"Mode.Volume.Off"})
+        self.add_button("Pan_Mode_Button",
           0,
           6,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.Pan.On', 
-         False:'Mode.Pan.Off'})
-        self.add_button('Sends_Mode_Button',
+          default_states={True:"Mode.Pan.On", 
+         False:"Mode.Pan.Off"})
+        self.add_button("Sends_Mode_Button",
           0,
           7,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.Sends.On', 
-         False:'Mode.Sends.Off'})
-        self.add_button('Stop_Clip_Mode_Button',
+          default_states={True:"Mode.Sends.On", 
+         False:"Mode.Sends.Off"})
+        self.add_button("Stop_Clip_Mode_Button",
           0,
           8,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.StopClip.On', 
-         False:'Mode.StopClip.Off'})
+          default_states={True:"Mode.StopClip.On", 
+         False:"Mode.StopClip.Off"})
         self._arrow_button_names = [
-         'Arrow_Up_Button',
-         'Arrow_Down_Button',
-         'Arrow_Left_Button',
-         'Arrow_Right_Button']
+         "Arrow_Up_Button",
+         "Arrow_Down_Button",
+         "Arrow_Left_Button",
+         "Arrow_Right_Button"]
         arrow_button_states = {
-          'Pressed': 'DefaultButton.On',
-          'Enabled': 'DefaultButton.Off',
-          True: 'DefaultButton.On',
-          False: 'DefaultButton.Disabled'}
+          'Pressed': "DefaultButton.On",
+          'Enabled': "DefaultButton.Off",
+          True: "DefaultButton.On",
+          False: "DefaultButton.Disabled"}
         for index, val in enumerate(self._arrow_button_names):
             self.add_button(val,
               0, (index + 91), MIDI_CC_TYPE, default_states=arrow_button_states)
 
-        self.add_modifier_button('Session_Mode_Button',
+        self.add_modifier_button("Session_Mode_Button",
           0,
           95,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.Session.On', 
-         False:'Mode.Session.Off'},
+          default_states={True:"Mode.Session.On", 
+         False:"Mode.Session.Off"},
           element_factory=make_multi_button)
-        self.add_button('Note_Mode_Button',
+        self.add_button("Note_Mode_Button",
           0, 96, MIDI_CC_TYPE, element_factory=make_multi_button)
-        self.add_button('Device_Mode_Button',
+        self.add_button("Device_Mode_Button",
           0,
           97,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.Device.On', 
-         False:'Mode.Device.Off'},
+          default_states={True:"Mode.Device.On", 
+         False:"Mode.Device.Off"},
           element_factory=make_multi_button)
-        self.add_button('User_Mode_Button',
+        self.add_button("User_Mode_Button",
           0,
           98,
           MIDI_CC_TYPE,
-          default_states={True:'Mode.User.On', 
-         False:'Mode.User.Off'},
+          default_states={True:"Mode.User.On", 
+         False:"Mode.User.Off"},
           element_factory=make_multi_button,
           color_slaves=True)
-        self.add_matrix('Scene_Launch_Button_Matrix', make_button, 0, [
+        self.add_matrix("Scene_Launch_Button_Matrix", make_button, 0, [
          [identifier for identifier in range(89, 18, -10)]], MIDI_CC_TYPE)
-        self['Scene_Stop_Button_Matrix'] = self['Scene_Launch_Button_Matrix'].submatrix[
+        self["Scene_Stop_Button_Matrix"] = self["Scene_Launch_Button_Matrix"].submatrix[
          :7, :]
-        self['Scene_Stop_Button_Matrix'].name = 'Scene_Stop_Button_Matrix'
-        self['Stop_All_Clips_Button'] = self['Scene_Launch_Button_Matrix_Raw'][0][7]
-        self.add_matrix('Main_Button_Matrix', make_button, 0, [[identifier for identifier in range(start, start + NUM_TRACKS)] for start in range(81, 10, -10)], MIDI_NOTE_TYPE)
-        self['Mixer_Button_Matrix'] = self['Main_Button_Matrix'].submatrix[:, 7:]
-        self['Mixer_Button_Matrix'].name = 'Mixer_Button_Matrix'
-        matrix_rows_with_session_button_raw = [[self.with_session_button(self['Main_Button_Matrix_Raw'][row][column]) for column in range(8)] for row in range(8)]
-        self['Main_Button_Matrix_With_Session_Button'] = ButtonMatrixElement(rows=matrix_rows_with_session_button_raw,
-          name='Main_Button_Matrix_With_Session_Button')
+        self["Scene_Stop_Button_Matrix"].name = "Scene_Stop_Button_Matrix"
+        self["Stop_All_Clips_Button"] = self["Scene_Launch_Button_Matrix_Raw"][0][7]
+        self.add_matrix("Main_Button_Matrix", make_button, 0, [[identifier for identifier in range(start, start + NUM_TRACKS)] for start in range(81, 10, -10)], MIDI_NOTE_TYPE)
+        self["Mixer_Button_Matrix"] = self["Main_Button_Matrix"].submatrix[:, 7:]
+        self["Mixer_Button_Matrix"].name = "Mixer_Button_Matrix"
+        matrix_rows_with_session_button_raw = [[self.with_session_button(self["Main_Button_Matrix_Raw"][row][column]) for column in range(8)] for row in range(8)]
+        self["Main_Button_Matrix_With_Session_Button"] = ButtonMatrixElement(rows=matrix_rows_with_session_button_raw,
+          name="Main_Button_Matrix_With_Session_Button")
         note_buttons_raw = []
         for identifier in range(128):
-            if identifier not in self['Main_Button_Matrix_Ids']:
-                button = make_button('Note_Button_' + str(identifier), 0, identifier, MIDI_NOTE_TYPE)
+            if identifier not in self["Main_Button_Matrix_Ids"]:
+                button = make_button("Note_Button_" + str(identifier), 0, identifier, MIDI_NOTE_TYPE)
                 button.set_enabled(False)
                 button.set_channel(consts.CHROM_MAP_CHANNEL)
                 note_buttons_raw.append(button)
 
-        self['Note_Button_Matrix'] = ButtonMatrixElement(rows=[
+        self["Note_Button_Matrix"] = ButtonMatrixElement(rows=[
          note_buttons_raw],
-          name='Note_Button_Matrix')
+          name="Note_Button_Matrix")
 
         def make_raw_drum_matrix():
             result = []
@@ -181,21 +179,21 @@ class MidiMap(SpecialMidiMap):
                 for column in range(8):
                     column_offset = 28 if column >= 4 else 0
                     identifier = row * 8 + column + row_offset + column_offset
-                    matrix_coords = self['Main_Button_Matrix_Ids'].get(identifier)
+                    matrix_coords = self["Main_Button_Matrix_Ids"].get(identifier)
                     if matrix_coords:
-                        button_row.append(self['Main_Button_Matrix_Raw'][matrix_coords[1]][matrix_coords[0]])
+                        button_row.append(self["Main_Button_Matrix_Raw"][matrix_coords[1]][matrix_coords[0]])
                     else:
-                        button_row.append(make_button('Drum_Note_Button_' + str(identifier), 0, identifier, MIDI_NOTE_TYPE))
+                        button_row.append(make_button("Drum_Note_Button_" + str(identifier), 0, identifier, MIDI_NOTE_TYPE))
 
                 result.append(button_row)
 
             return result
 
-        self['Drum_Button_Matrix'] = ButtonMatrixElement(rows=(make_raw_drum_matrix()),
-          name='Drum_Button_Matrix')
-        self.add_matrix('Slider_Button_Matrix', make_slider, 0, [
+        self["Drum_Button_Matrix"] = ButtonMatrixElement(rows=(make_raw_drum_matrix()),
+          name="Drum_Button_Matrix")
+        self.add_matrix("Slider_Button_Matrix", make_slider, 0, [
          [identifier for identifier in range(21, 29)]], MIDI_CC_TYPE)
-        for index, slider in enumerate(self['Slider_Button_Matrix_Raw'][0]):
+        for (index, slider) in enumerate(self["Slider_Button_Matrix_Raw"][0]):
             slider.set_index(index)
 
         self.create_user_mode_controls()
@@ -203,25 +201,25 @@ class MidiMap(SpecialMidiMap):
     def create_user_mode_controls(self):
         for channel in consts.USER_MODE_CHANNELS:
             channel_name = channel + 1
-            self.add_matrix('User_Button_Matrix_Ch_%d' % (channel_name,), make_button, channel, consts.USER_MATRIX_IDENTIFIERS, MIDI_NOTE_TYPE)
-            self.add_matrix('User_Left_Side_Button_Matrix_Ch_%d' % (channel_name,), make_button, channel, [[identifier] for identifier in range(108, 116)], MIDI_NOTE_TYPE)
-            self.add_matrix('User_Right_Side_Button_Matrix_Ch_%d' % (channel_name,), make_button, channel, [[identifier] for identifier in range(100, 108)], MIDI_NOTE_TYPE)
-            self.add_matrix('User_Bottom_Button_Matrix_Ch_%d' % (channel_name,), make_button, channel, [
+            self.add_matrix("User_Button_Matrix_Ch_%d" % (channel_name,), make_button, channel, consts.USER_MATRIX_IDENTIFIERS, MIDI_NOTE_TYPE)
+            self.add_matrix("User_Left_Side_Button_Matrix_Ch_%d" % (channel_name,), make_button, channel, [[identifier] for identifier in range(108, 116)], MIDI_NOTE_TYPE)
+            self.add_matrix("User_Right_Side_Button_Matrix_Ch_%d" % (channel_name,), make_button, channel, [[identifier] for identifier in range(100, 108)], MIDI_NOTE_TYPE)
+            self.add_matrix("User_Bottom_Button_Matrix_Ch_%d" % (channel_name,), make_button, channel, [
              [identifier for identifier in range(116, 124)]], MIDI_NOTE_TYPE)
-            self.add_matrix('User_Arrow_Button_Matrix_Ch_%d' % (channel_name,), make_button, channel, [
+            self.add_matrix("User_Arrow_Button_Matrix_Ch_%d" % (channel_name,), make_button, channel, [
              [identifier for identifier in range(91, 95)]], MIDI_CC_TYPE)
 
     def with_shift(self, button_name):
         return ComboElement((self[button_name]),
           modifiers=[
-         self['Shift_Button']],
-          name=('Shifted_' + button_name))
+         self["Shift_Button"]],
+          name=("Shifted_" + button_name))
 
     def with_session_button(self, button):
         return ComboElement(button,
           modifiers=[
-         self['Session_Mode_Button']],
-          name=(button.name + '_With_Session_Button'))
+         self["Session_Mode_Button"]],
+          name=(button.name + "_With_Session_Button"))
 
 
 class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
@@ -260,24 +258,24 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
         super(Launchpad_Pro, self).disconnect()
 
     def _create_background(self):
-        self._modifier_background_component = ModifierBackgroundComponent(name='Background_Component',
+        self._modifier_background_component = ModifierBackgroundComponent(name="Background_Component",
           is_enabled=False,
-          layer=Layer(shift_button=(self._midimap['Shift_Button'])))
-        self._shifted_background = BackgroundComponent(name='No_Op_Shifted_Buttons',
+          layer=Layer(shift_button=(self._midimap["Shift_Button"])))
+        self._shifted_background = BackgroundComponent(name="No_Op_Shifted_Buttons",
           is_enabled=False,
-          layer=Layer(click_bitton=(self._midimap.with_shift('Click_Button')),
-          delete_button=(self._midimap.with_shift('Delete_Button')),
-          duplicate_button=(self._midimap.with_shift('Duplicate_Button')),
-          double_button=(self._midimap.with_shift('Double_Loop_Button')),
-          session_record_button=(self._midimap.with_shift('Session_Record_Button'))))
+          layer=Layer(click_bitton=(self._midimap.with_shift("Click_Button")),
+          delete_button=(self._midimap.with_shift("Delete_Button")),
+          duplicate_button=(self._midimap.with_shift("Duplicate_Button")),
+          double_button=(self._midimap.with_shift("Double_Loop_Button")),
+          session_record_button=(self._midimap.with_shift("Session_Record_Button"))))
 
     def _create_global_component(self):
-        self._actions_component = ActionsComponent(name='Global_Actions',
+        self._actions_component = ActionsComponent(name="Global_Actions",
           is_enabled=False,
-          layer=Layer(undo_button=(self._midimap['Undo_Button']),
-          redo_button=(self._midimap.with_shift('Undo_Button')),
-          metronome_button=(self._midimap['Click_Button']),
-          quantization_on_button=(self._midimap.with_shift('Quantize_Button'))))
+          layer=Layer(undo_button=(self._midimap["Undo_Button"]),
+          redo_button=(self._midimap.with_shift("Undo_Button")),
+          metronome_button=(self._midimap["Click_Button"]),
+          quantization_on_button=(self._midimap.with_shift("Quantize_Button"))))
 
     def _create_session(self):
         self._session = SessionComponent(NUM_TRACKS,
@@ -285,67 +283,67 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
           auto_name=True,
           is_enabled=False,
           enable_skinning=True,
-          layer=Layer(track_bank_left_button=(self._midimap['Arrow_Left_Button']),
-          track_bank_right_button=(self._midimap['Arrow_Right_Button']),
-          scene_bank_up_button=(self._midimap['Arrow_Up_Button']),
-          scene_bank_down_button=(self._midimap['Arrow_Down_Button'])))
+          layer=Layer(track_bank_left_button=(self._midimap["Arrow_Left_Button"]),
+          track_bank_right_button=(self._midimap["Arrow_Right_Button"]),
+          scene_bank_up_button=(self._midimap["Arrow_Up_Button"]),
+          scene_bank_down_button=(self._midimap["Arrow_Down_Button"])))
         self._session.set_enabled(True)
         self._session.set_rgb_mode(LIVE_COLORS_TO_MIDI_VALUES, RGB_COLOR_TABLE)
         for scene_index in range(NUM_SCENES):
             scene = self._session.scene(scene_index)
-            scene.layer = Layer(select_button=(self._midimap['Shift_Button']),
-              delete_button=(self._midimap['Delete_Button']),
-              duplicate_button=(self._midimap['Duplicate_Button']))
+            scene.layer = Layer(select_button=(self._midimap["Shift_Button"]),
+              delete_button=(self._midimap["Delete_Button"]),
+              duplicate_button=(self._midimap["Duplicate_Button"]))
             for track_index in range(NUM_TRACKS):
                 slot = scene.clip_slot(track_index)
-                slot.layer = Layer(select_button=(self._midimap['Shift_Button']),
-                  delete_button=(self._midimap['Delete_Button']),
-                  duplicate_button=(self._midimap['Duplicate_Button']),
-                  double_loop_button=(self._midimap['Double_Loop_Button']),
-                  quantize_button=(self._midimap['Quantize_Button']))
+                slot.layer = Layer(select_button=(self._midimap["Shift_Button"]),
+                  delete_button=(self._midimap["Delete_Button"]),
+                  duplicate_button=(self._midimap["Duplicate_Button"]),
+                  double_loop_button=(self._midimap["Double_Loop_Button"]),
+                  quantize_button=(self._midimap["Quantize_Button"]))
 
         self._session_zoom = SessionZoomingComponent((self._session),
-          name='Session_Overview', is_enabled=True, enable_skinning=True)
+          name="Session_Overview", is_enabled=True, enable_skinning=True)
 
     def _create_recording(self):
         self._session_record = SpecialSessionRecordingComponent((self._target_track_component),
-          name='Session_Recording',
+          name="Session_Recording",
           is_enabled=False,
-          layer=Layer(record_button=(self._midimap['Session_Record_Button'])))
+          layer=Layer(record_button=(self._midimap["Session_Record_Button"])))
 
     def _create_actions(self):
         self._clip_actions_component = ClipActionsComponent((self._target_track_component),
           (self._actions_component),
-          name='Clip_Actions',
+          name="Clip_Actions",
           is_enabled=False,
-          layer=Layer(duplicate_button=(self._midimap['Duplicate_Button']),
-          double_button=(self._midimap['Double_Loop_Button']),
-          quantize_button=(self._midimap['Quantize_Button'])))
+          layer=Layer(duplicate_button=(self._midimap["Duplicate_Button"]),
+          double_button=(self._midimap["Double_Loop_Button"]),
+          quantize_button=(self._midimap["Quantize_Button"])))
 
     def _create_drums(self):
         self._drum_group_finder = DrumGroupFinderComponent((self._target_track_component),
-          name='Drum_Group_Finder',
+          name="Drum_Group_Finder",
           is_enabled=False,
           layer=None)
         self._on_drum_group_changed.subject = self._drum_group_finder
         self._drum_group_finder.set_enabled(True)
         self._drum_group = DrumGroupComponent((self._clip_actions_component),
-          name='Drum_Group_Control',
+          name="Drum_Group_Control",
           translation_channel=(consts.DR_MAP_CHANNEL))
         self._drum_group.set_enabled(True)
 
     def _create_mixer(self):
         self._mixer = SpecialMixerComponent(NUM_TRACKS,
           auto_name=True, is_enabled=True, invert_mute_feedback=True)
-        self._mixer.name = 'Mixer_Control'
+        self._mixer.name = "Mixer_Control"
         self._session.set_mixer(self._mixer)
 
     def _create_device(self):
-        self._device = SpecialDeviceComponent(name='Device_Control',
+        self._device = SpecialDeviceComponent(name="Device_Control",
           is_enabled=False,
           device_selection_follows_track_selection=True)
-        self._device_navigation = DeviceNavigationComponent(name='Device_Navigation')
-        self._device_background = BackgroundComponent(name='Device_Background_Component')
+        self._device_navigation = DeviceNavigationComponent(name="Device_Navigation")
+        self._device_background = BackgroundComponent(name="Device_Background_Component")
 
     def _setup_drum_group(self):
         self._drum_group.set_drum_group_device(self._drum_group_finder.drum_group)
@@ -357,24 +355,24 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
           should_reset=should_reset,
           is_enabled=False,
           layer=button_layer)
-        setattr(self, '_' + comp_name.lower(), translation_component)
+        setattr(self, "_" + comp_name.lower(), translation_component)
         return translation_component
 
     def _create_modes(self):
-        self._modes = ModesComponent(name='Launchpad_Modes', is_enabled=False)
-        self._session_layer_mode = AddLayerMode(self._session, Layer(scene_launch_buttons=(self._midimap['Scene_Launch_Button_Matrix']),
-          clip_launch_buttons=(self._midimap['Main_Button_Matrix']),
-          delete_button=(self._midimap['Delete_Button']),
-          duplicate_button=(self._midimap['Duplicate_Button']),
-          double_button=(self._midimap['Double_Loop_Button']),
-          quantize_button=(self._midimap['Quantize_Button'])))
-        action_button_background = BackgroundComponent(name='No_Op_Buttons')
-        self._action_button_background_layer_mode = LayerMode(action_button_background, Layer(delete_button=(self._midimap['Delete_Button']),
-          quantize_button=(self._midimap['Quantize_Button']),
-          duplicate_button=(self._midimap['Duplicate_Button']),
-          double_button=(self._midimap['Double_Loop_Button'])))
+        self._modes = ModesComponent(name="Launchpad_Modes", is_enabled=False)
+        self._session_layer_mode = AddLayerMode(self._session, Layer(scene_launch_buttons=(self._midimap["Scene_Launch_Button_Matrix"]),
+          clip_launch_buttons=(self._midimap["Main_Button_Matrix"]),
+          delete_button=(self._midimap["Delete_Button"]),
+          duplicate_button=(self._midimap["Duplicate_Button"]),
+          double_button=(self._midimap["Double_Loop_Button"]),
+          quantize_button=(self._midimap["Quantize_Button"])))
+        action_button_background = BackgroundComponent(name="No_Op_Buttons")
+        self._action_button_background_layer_mode = LayerMode(action_button_background, Layer(delete_button=(self._midimap["Delete_Button"]),
+          quantize_button=(self._midimap["Quantize_Button"]),
+          duplicate_button=(self._midimap["Duplicate_Button"]),
+          double_button=(self._midimap["Double_Loop_Button"])))
         self._clip_delete_layer_mode = AddLayerMode((self._clip_actions_component),
-          layer=Layer(delete_button=(self._midimap['Delete_Button'])))
+          layer=Layer(delete_button=(self._midimap["Delete_Button"])))
         self._create_session_zooming_modes()
         self._create_session_mode()
         self._create_note_modes()
@@ -388,45 +386,45 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
         self._create_pan_mode()
         self._create_sends_mode()
         self._create_stop_clips_mode()
-        self._modes.layer = Layer(session_mode_button=(self._midimap['Session_Mode_Button']),
-          note_mode_button=(self._midimap['Note_Mode_Button']),
-          device_mode_button=(self._midimap['Device_Mode_Button']),
-          user_mode_button=(self._midimap['User_Mode_Button']),
-          record_arm_mode_button=(self._midimap['Record_Arm_Mode_Button']),
-          track_select_mode_button=(self._midimap['Track_Select_Mode_Button']),
-          mute_mode_button=(self._midimap['Mute_Mode_Button']),
-          solo_mode_button=(self._midimap['Solo_Mode_Button']),
-          volume_mode_button=(self._midimap['Volume_Mode_Button']),
-          pan_mode_button=(self._midimap['Pan_Mode_Button']),
-          sends_mode_button=(self._midimap['Sends_Mode_Button']),
-          stop_clip_mode_button=(self._midimap['Stop_Clip_Mode_Button']))
-        self._modes.selected_mode = 'session_mode'
+        self._modes.layer = Layer(session_mode_button=(self._midimap["Session_Mode_Button"]),
+          note_mode_button=(self._midimap["Note_Mode_Button"]),
+          device_mode_button=(self._midimap["Device_Mode_Button"]),
+          user_mode_button=(self._midimap["User_Mode_Button"]),
+          record_arm_mode_button=(self._midimap["Record_Arm_Mode_Button"]),
+          track_select_mode_button=(self._midimap["Track_Select_Mode_Button"]),
+          mute_mode_button=(self._midimap["Mute_Mode_Button"]),
+          solo_mode_button=(self._midimap["Solo_Mode_Button"]),
+          volume_mode_button=(self._midimap["Volume_Mode_Button"]),
+          pan_mode_button=(self._midimap["Pan_Mode_Button"]),
+          sends_mode_button=(self._midimap["Sends_Mode_Button"]),
+          stop_clip_mode_button=(self._midimap["Stop_Clip_Mode_Button"]))
+        self._modes.selected_mode = "session_mode"
         self._on_layout_changed.subject = self._modes
 
     def _create_session_zooming_modes(self):
-        session_zoom_layer = Layer(button_matrix=(self._midimap['Main_Button_Matrix']),
-          nav_left_button=(self._midimap['Arrow_Left_Button']),
-          nav_right_button=(self._midimap['Arrow_Right_Button']),
-          nav_up_button=(self._midimap['Arrow_Up_Button']),
-          nav_down_button=(self._midimap['Arrow_Down_Button']))
+        session_zoom_layer = Layer(button_matrix=(self._midimap["Main_Button_Matrix"]),
+          nav_left_button=(self._midimap["Arrow_Left_Button"]),
+          nav_right_button=(self._midimap["Arrow_Right_Button"]),
+          nav_up_button=(self._midimap["Arrow_Up_Button"]),
+          nav_down_button=(self._midimap["Arrow_Down_Button"]))
         session_zooming_layer_mode = LayerMode(self._session_zoom, session_zoom_layer)
         self._session_zooming_manager = SessionZoomingManagerComponent((self._modes),
           is_enabled=False)
-        session_zooming_button_layer_mode = LayerMode(self._session_zooming_manager, Layer(session_zooming_button=(self._midimap['Session_Mode_Button'])))
-        self._prioritized_session_zooming_button_layer_mode = LayerMode(self._session_zooming_manager, Layer(session_zooming_button=(self._midimap['Session_Mode_Button']),
+        session_zooming_button_layer_mode = LayerMode(self._session_zooming_manager, Layer(session_zooming_button=(self._midimap["Session_Mode_Button"])))
+        self._prioritized_session_zooming_button_layer_mode = LayerMode(self._session_zooming_manager, Layer(session_zooming_button=(self._midimap["Session_Mode_Button"]),
           priority=1))
-        self._session_zooming_background = BackgroundComponent(name='Session_Zooming_Background')
-        session_zooming_background_layer_mode = LayerMode(self._session_zooming_background, Layer(scene_launch_buttons=(self._midimap['Scene_Launch_Button_Matrix']),
-          delete_button=(self._midimap['Delete_Button']),
-          quantize_button=(self._midimap['Quantize_Button']),
-          duplicate_button=(self._midimap['Duplicate_Button']),
-          double_loop_button=(self._midimap['Double_Loop_Button'])))
-        self._modes.add_mode('session_zooming_mode', [
+        self._session_zooming_background = BackgroundComponent(name="Session_Zooming_Background")
+        session_zooming_background_layer_mode = LayerMode(self._session_zooming_background, Layer(scene_launch_buttons=(self._midimap["Scene_Launch_Button_Matrix"]),
+          delete_button=(self._midimap["Delete_Button"]),
+          quantize_button=(self._midimap["Quantize_Button"]),
+          duplicate_button=(self._midimap["Duplicate_Button"]),
+          double_loop_button=(self._midimap["Double_Loop_Button"])))
+        self._modes.add_mode("session_zooming_mode", [
          self._session_zooming_manager,
          session_zooming_button_layer_mode,
          session_zooming_layer_mode,
          session_zooming_background_layer_mode])
-        self._modes.add_mode('prioritized_session_zooming_mode', [
+        self._modes.add_mode("prioritized_session_zooming_mode", [
          partial(self._layout_switch, consts.SESSION_LAYOUT_SYSEX_BYTE),
          self._session_zooming_manager,
          self._prioritized_session_zooming_button_layer_mode,
@@ -435,54 +433,54 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self.update])
 
     def _create_session_mode(self):
-        self._modes.add_mode('session_mode',
+        self._modes.add_mode("session_mode",
           [
          partial(self._layout_setup, consts.SESSION_LAYOUT_SYSEX_BYTE),
          self._session_layer_mode,
          self._session.update_navigation_buttons],
-          behaviour=(CancelingReenterBehaviour('session_zooming_mode')))
+          behaviour=(CancelingReenterBehaviour("session_zooming_mode")))
 
     def _create_note_modes(self):
-        note_mode_matrix_translation = self._create_translation('Note_Mode_Matrix_Translation',
+        note_mode_matrix_translation = self._create_translation("Note_Mode_Matrix_Translation",
           (consts.CHROM_MAP_CHANNEL),
-          Layer(button_matrix=(self._midimap['Main_Button_Matrix']),
-          note_button_matrix=(self._midimap['Note_Button_Matrix']),
-          drum_matrix=(self._midimap['Drum_Button_Matrix']),
-          mixer_button_matrix=(self._midimap['Mixer_Button_Matrix'])),
+          Layer(button_matrix=(self._midimap["Main_Button_Matrix"]),
+          note_button_matrix=(self._midimap["Note_Button_Matrix"]),
+          drum_matrix=(self._midimap["Drum_Button_Matrix"]),
+          mixer_button_matrix=(self._midimap["Mixer_Button_Matrix"])),
           should_enable=False)
-        note_mode_scene_launch_translation = self._create_translation('Note_Mode_Scene_Launch_Translation', consts.CHROM_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap['Scene_Launch_Button_Matrix'])))
-        scale_setup_mode_button_lighting = LedLightingComponent(name='LED_Lighting_Component',
+        note_mode_scene_launch_translation = self._create_translation("Note_Mode_Scene_Launch_Translation", consts.CHROM_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap["Scene_Launch_Button_Matrix"])))
+        scale_setup_mode_button_lighting = LedLightingComponent(name="LED_Lighting_Component",
           is_enabled=False,
-          layer=Layer(button=(self._midimap.with_shift('Note_Mode_Button'))))
-        drum_mode_note_matrix_translation = self._create_translation('Drum_Mode_Note_Button_Translation',
+          layer=Layer(button=(self._midimap.with_shift("Note_Mode_Button"))))
+        drum_mode_note_matrix_translation = self._create_translation("Drum_Mode_Note_Button_Translation",
           0,
-          Layer(note_button_matrix=(self._midimap['Note_Button_Matrix'])),
+          Layer(note_button_matrix=(self._midimap["Note_Button_Matrix"])),
           should_enable=False,
           should_reset=False)
         drum_group_layer_mode = LayerMode((self._drum_group),
-          layer=Layer(scroll_up_button=(self._midimap['Arrow_Left_Button']),
-          scroll_down_button=(self._midimap['Arrow_Right_Button']),
-          scroll_page_up_button=(self._midimap['Arrow_Up_Button']),
-          scroll_page_down_button=(self._midimap['Arrow_Down_Button']),
-          drum_matrix=(self._midimap['Drum_Button_Matrix']),
-          select_button=(self._midimap['Shift_Button']),
-          delete_button=(self._midimap['Delete_Button'])))
-        self._note_modes = SpecialModesComponent(name='Note_Modes')
-        self._note_modes.add_mode('chromatic_mode', [
+          layer=Layer(scroll_up_button=(self._midimap["Arrow_Left_Button"]),
+          scroll_down_button=(self._midimap["Arrow_Right_Button"]),
+          scroll_page_up_button=(self._midimap["Arrow_Up_Button"]),
+          scroll_page_down_button=(self._midimap["Arrow_Down_Button"]),
+          drum_matrix=(self._midimap["Drum_Button_Matrix"]),
+          select_button=(self._midimap["Shift_Button"]),
+          delete_button=(self._midimap["Delete_Button"])))
+        self._note_modes = SpecialModesComponent(name="Note_Modes")
+        self._note_modes.add_mode("chromatic_mode", [
          partial(self._layout_setup, consts.NOTE_LAYOUT_SYSEX_BYTE),
          self._clip_delete_layer_mode,
          note_mode_matrix_translation,
          scale_setup_mode_button_lighting])
-        self._note_modes.add_mode('drum_mode', [
+        self._note_modes.add_mode("drum_mode", [
          partial(self._layout_setup, consts.DRUM_LAYOUT_SYSEX_BYTE),
          self._setup_drum_group,
          drum_group_layer_mode,
          drum_mode_note_matrix_translation])
-        self._note_modes.add_mode('audio_mode', [
+        self._note_modes.add_mode("audio_mode", [
          partial(self._layout_setup, consts.AUDIO_LAYOUT_SYSEX_BYTE),
          self._clip_delete_layer_mode])
         self._note_modes.set_enabled(False)
-        self._modes.add_mode('note_mode',
+        self._modes.add_mode("note_mode",
           [
          note_mode_scene_launch_translation,
          self._note_modes,
@@ -493,19 +491,19 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._set_clip_actions_type],
           behaviour=(ReenterBehaviour(self.toggle_detail_view)))
         self._session_record.set_modes_component(self._modes)
-        self._session_record.set_note_mode_name('note_mode')
+        self._session_record.set_note_mode_name("note_mode")
 
     def _create_device_mode(self):
-        device_mode_scene_launch_translation = self._create_translation('Device_Mode_Scene_Launch_Translation', consts.DEVICE_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap['Scene_Launch_Button_Matrix'])))
+        device_mode_scene_launch_translation = self._create_translation("Device_Mode_Scene_Launch_Translation", consts.DEVICE_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap["Scene_Launch_Button_Matrix"])))
         device_layer_mode = LayerMode((self._device),
-          layer=Layer(parameter_controls=(self._midimap['Slider_Button_Matrix'])))
+          layer=Layer(parameter_controls=(self._midimap["Slider_Button_Matrix"])))
         device_nav_layer_mode = LayerMode((self._device_navigation),
-          layer=Layer(device_nav_left_button=(self._midimap['Arrow_Left_Button']),
-          device_nav_right_button=(self._midimap['Arrow_Right_Button'])))
+          layer=Layer(device_nav_left_button=(self._midimap["Arrow_Left_Button"]),
+          device_nav_right_button=(self._midimap["Arrow_Right_Button"])))
         device_background_layer_mode = LayerMode((self._device_background),
-          layer=Layer(arrow_up_button=(self._midimap['Arrow_Up_Button']),
-          arrow_down_button=(self._midimap['Arrow_Down_Button'])))
-        self._modes.add_mode('device_mode',
+          layer=Layer(arrow_up_button=(self._midimap["Arrow_Up_Button"]),
+          arrow_down_button=(self._midimap["Arrow_Down_Button"])))
+        self._modes.add_mode("device_mode",
           [
          partial(self._layout_setup, consts.FADER_LAYOUT_SYSEX_BYTE),
          self._device,
@@ -520,12 +518,12 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
           behaviour=(ReenterBehaviour(self.toggle_detail_view)))
 
     def _create_user_mode(self):
-        self._modes.add_mode('user_mode', [partial(self._layout_setup, consts.USER_LAYOUT_SYSEX_BYTE)])
+        self._modes.add_mode("user_mode", [partial(self._layout_setup, consts.USER_LAYOUT_SYSEX_BYTE)])
 
     def _create_record_arm_mode(self):
         arm_layer_mode = LayerMode((self._mixer),
-          layer=Layer(arm_buttons=(self._midimap['Mixer_Button_Matrix'])))
-        self._modes.add_mode('record_arm_mode',
+          layer=Layer(arm_buttons=(self._midimap["Mixer_Button_Matrix"])))
+        self._modes.add_mode("record_arm_mode",
           [
          partial(self._layout_setup, consts.SESSION_LAYOUT_SYSEX_BYTE),
          self._session_layer_mode,
@@ -533,12 +531,12 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._session_zooming_manager,
          self._prioritized_session_zooming_button_layer_mode,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def _create_track_select_mode(self):
         track_select_layer_mode = LayerMode((self._mixer),
-          layer=Layer(track_select_buttons=(self._midimap['Mixer_Button_Matrix'])))
-        self._modes.add_mode('track_select_mode',
+          layer=Layer(track_select_buttons=(self._midimap["Mixer_Button_Matrix"])))
+        self._modes.add_mode("track_select_mode",
           [
          partial(self._layout_setup, consts.SESSION_LAYOUT_SYSEX_BYTE),
          self._session_layer_mode,
@@ -546,12 +544,12 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._session_zooming_manager,
          self._prioritized_session_zooming_button_layer_mode,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def _create_mute_mode(self):
         mute_layer_mode = LayerMode((self._mixer),
-          layer=Layer(mute_buttons=(self._midimap['Mixer_Button_Matrix'])))
-        self._modes.add_mode('mute_mode',
+          layer=Layer(mute_buttons=(self._midimap["Mixer_Button_Matrix"])))
+        self._modes.add_mode("mute_mode",
           [
          partial(self._layout_setup, consts.SESSION_LAYOUT_SYSEX_BYTE),
          self._session_layer_mode,
@@ -559,12 +557,12 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._session_zooming_manager,
          self._prioritized_session_zooming_button_layer_mode,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def _create_solo_mode(self):
         solo_layer_mode = LayerMode((self._mixer),
-          layer=Layer(solo_buttons=(self._midimap['Mixer_Button_Matrix'])))
-        self._modes.add_mode('solo_mode',
+          layer=Layer(solo_buttons=(self._midimap["Mixer_Button_Matrix"])))
+        self._modes.add_mode("solo_mode",
           [
          partial(self._layout_setup, consts.SESSION_LAYOUT_SYSEX_BYTE),
          self._session_layer_mode,
@@ -572,13 +570,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._session_zooming_manager,
          self._prioritized_session_zooming_button_layer_mode,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def _create_volume_mode(self):
-        volume_mode_scene_launch_translation = self._create_translation('Volume_Mode_Scene_Launch_Translation', consts.VOLUME_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap['Scene_Launch_Button_Matrix'])))
+        volume_mode_scene_launch_translation = self._create_translation("Volume_Mode_Scene_Launch_Translation", consts.VOLUME_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap["Scene_Launch_Button_Matrix"])))
         volume_layer_mode = LayerMode((self._mixer),
-          layer=Layer(volume_controls=(self._midimap['Slider_Button_Matrix'])))
-        self._modes.add_mode('volume_mode',
+          layer=Layer(volume_controls=(self._midimap["Slider_Button_Matrix"])))
+        self._modes.add_mode("volume_mode",
           [
          partial(self._layout_setup, consts.FADER_LAYOUT_SYSEX_BYTE),
          volume_layer_mode,
@@ -587,13 +585,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._prioritized_session_zooming_button_layer_mode,
          volume_mode_scene_launch_translation,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def _create_pan_mode(self):
-        pan_mode_scene_launch_translation = self._create_translation('Pan_Mode_Scene_Launch_Translation', consts.PAN_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap['Scene_Launch_Button_Matrix'])))
+        pan_mode_scene_launch_translation = self._create_translation("Pan_Mode_Scene_Launch_Translation", consts.PAN_MAP_CHANNEL, Layer(scene_launch_buttons=(self._midimap["Scene_Launch_Button_Matrix"])))
         pan_layer_mode = LayerMode((self._mixer),
-          layer=Layer(pan_controls=(self._midimap['Slider_Button_Matrix'])))
-        self._modes.add_mode('pan_mode',
+          layer=Layer(pan_controls=(self._midimap["Slider_Button_Matrix"])))
+        self._modes.add_mode("pan_mode",
           [
          partial(self._layout_setup, consts.FADER_LAYOUT_SYSEX_BYTE),
          pan_layer_mode,
@@ -602,13 +600,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._prioritized_session_zooming_button_layer_mode,
          pan_mode_scene_launch_translation,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def _create_sends_mode(self):
         send_layer_mode = LayerMode((self._mixer),
-          layer=Layer(send_controls=(self._midimap['Slider_Button_Matrix']),
-          send_select_buttons=(self._midimap['Scene_Launch_Button_Matrix'])))
-        self._modes.add_mode('sends_mode',
+          layer=Layer(send_controls=(self._midimap["Slider_Button_Matrix"]),
+          send_select_buttons=(self._midimap["Scene_Launch_Button_Matrix"])))
+        self._modes.add_mode("sends_mode",
           [
          partial(self._layout_setup, consts.FADER_LAYOUT_SYSEX_BYTE),
          send_layer_mode,
@@ -616,13 +614,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._session_zooming_manager,
          self._prioritized_session_zooming_button_layer_mode,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def _create_stop_clips_mode(self):
-        stop_layer_mode = AddLayerMode(self._session, Layer(stop_track_clip_buttons=(self._midimap['Mixer_Button_Matrix']),
-          stop_scene_clip_buttons=(self._midimap['Scene_Stop_Button_Matrix']),
-          stop_all_clips_button=(self._midimap['Stop_All_Clips_Button'])))
-        self._modes.add_mode('stop_clip_mode',
+        stop_layer_mode = AddLayerMode(self._session, Layer(stop_track_clip_buttons=(self._midimap["Mixer_Button_Matrix"]),
+          stop_scene_clip_buttons=(self._midimap["Scene_Stop_Button_Matrix"]),
+          stop_all_clips_button=(self._midimap["Stop_All_Clips_Button"])))
+        self._modes.add_mode("stop_clip_mode",
           [
          partial(self._layout_setup, consts.SESSION_LAYOUT_SYSEX_BYTE),
          self._session_layer_mode,
@@ -630,56 +628,56 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
          self._session_zooming_manager,
          self._prioritized_session_zooming_button_layer_mode,
          self._session.update_navigation_buttons],
-          behaviour=(SpecialReenterBehaviour('session_mode')))
+          behaviour=(SpecialReenterBehaviour("session_mode")))
 
     def toggle_detail_view(self):
         view = self.application().view
-        if view.is_view_visible('Detail'):
-            if view.is_view_visible('Detail/DeviceChain'):
-                view.show_view('Detail/Clip')
+        if view.is_view_visible("Detail"):
+            if view.is_view_visible("Detail/DeviceChain"):
+                view.show_view("Detail/Clip")
             else:
-                view.show_view('Detail/DeviceChain')
+                view.show_view("Detail/DeviceChain")
 
     def _create_user(self):
-        self._user_matrix_component = UserMatrixComponent(name='User_Matrix_Component',
+        self._user_matrix_component = UserMatrixComponent(name="User_Matrix_Component",
           is_enabled=False,
-          layer=Layer(user_button_matrix_ch_6=(self._midimap['User_Button_Matrix_Ch_6']),
-          user_button_matrix_ch_7=(self._midimap['User_Button_Matrix_Ch_7']),
-          user_button_matrix_ch_8=(self._midimap['User_Button_Matrix_Ch_8']),
-          user_button_matrix_ch_14=(self._midimap['User_Button_Matrix_Ch_14']),
-          user_button_matrix_ch_15=(self._midimap['User_Button_Matrix_Ch_15']),
-          user_button_matrix_ch_16=(self._midimap['User_Button_Matrix_Ch_16']),
-          user_left_side_button_matrix_ch_6=(self._midimap['User_Left_Side_Button_Matrix_Ch_6']),
-          user_left_side_button_matrix_ch_7=(self._midimap['User_Left_Side_Button_Matrix_Ch_7']),
-          user_left_side_button_matrix_ch_8=(self._midimap['User_Left_Side_Button_Matrix_Ch_8']),
-          user_left_side_button_matrix_ch_14=(self._midimap['User_Left_Side_Button_Matrix_Ch_14']),
-          user_left_side_button_matrix_ch_15=(self._midimap['User_Left_Side_Button_Matrix_Ch_15']),
-          user_left_side_button_matrix_ch_16=(self._midimap['User_Left_Side_Button_Matrix_Ch_16']),
-          user_right_side_button_matrix_ch_6=(self._midimap['User_Right_Side_Button_Matrix_Ch_6']),
-          user_right_side_button_matrix_ch_7=(self._midimap['User_Right_Side_Button_Matrix_Ch_7']),
-          user_right_side_button_matrix_ch_8=(self._midimap['User_Right_Side_Button_Matrix_Ch_8']),
-          user_right_side_button_matrix_ch_14=(self._midimap['User_Right_Side_Button_Matrix_Ch_14']),
-          user_right_side_button_matrix_ch_15=(self._midimap['User_Right_Side_Button_Matrix_Ch_15']),
-          user_right_side_button_matrix_ch_16=(self._midimap['User_Right_Side_Button_Matrix_Ch_16']),
-          user_bottom_button_matrix_ch_6=(self._midimap['User_Bottom_Button_Matrix_Ch_6']),
-          user_bottom_button_matrix_ch_7=(self._midimap['User_Bottom_Button_Matrix_Ch_7']),
-          user_bottom_button_matrix_ch_8=(self._midimap['User_Bottom_Button_Matrix_Ch_8']),
-          user_bottom_button_matrix_ch_14=(self._midimap['User_Bottom_Button_Matrix_Ch_14']),
-          user_bottom_button_matrix_ch_15=(self._midimap['User_Bottom_Button_Matrix_Ch_15']),
-          user_bottom_button_matrix_ch_16=(self._midimap['User_Bottom_Button_Matrix_Ch_16']),
-          user_arrow_button_matrix_ch_6=(self._midimap['User_Arrow_Button_Matrix_Ch_6']),
-          user_arrow_button_matrix_ch_7=(self._midimap['User_Arrow_Button_Matrix_Ch_7']),
-          user_arrow_button_matrix_ch_8=(self._midimap['User_Arrow_Button_Matrix_Ch_8']),
-          user_arrow_button_matrix_ch_14=(self._midimap['User_Arrow_Button_Matrix_Ch_14']),
-          user_arrow_button_matrix_ch_15=(self._midimap['User_Arrow_Button_Matrix_Ch_15']),
-          user_arrow_button_matrix_ch_16=(self._midimap['User_Arrow_Button_Matrix_Ch_16'])))
+          layer=Layer(user_button_matrix_ch_6=(self._midimap["User_Button_Matrix_Ch_6"]),
+          user_button_matrix_ch_7=(self._midimap["User_Button_Matrix_Ch_7"]),
+          user_button_matrix_ch_8=(self._midimap["User_Button_Matrix_Ch_8"]),
+          user_button_matrix_ch_14=(self._midimap["User_Button_Matrix_Ch_14"]),
+          user_button_matrix_ch_15=(self._midimap["User_Button_Matrix_Ch_15"]),
+          user_button_matrix_ch_16=(self._midimap["User_Button_Matrix_Ch_16"]),
+          user_left_side_button_matrix_ch_6=(self._midimap["User_Left_Side_Button_Matrix_Ch_6"]),
+          user_left_side_button_matrix_ch_7=(self._midimap["User_Left_Side_Button_Matrix_Ch_7"]),
+          user_left_side_button_matrix_ch_8=(self._midimap["User_Left_Side_Button_Matrix_Ch_8"]),
+          user_left_side_button_matrix_ch_14=(self._midimap["User_Left_Side_Button_Matrix_Ch_14"]),
+          user_left_side_button_matrix_ch_15=(self._midimap["User_Left_Side_Button_Matrix_Ch_15"]),
+          user_left_side_button_matrix_ch_16=(self._midimap["User_Left_Side_Button_Matrix_Ch_16"]),
+          user_right_side_button_matrix_ch_6=(self._midimap["User_Right_Side_Button_Matrix_Ch_6"]),
+          user_right_side_button_matrix_ch_7=(self._midimap["User_Right_Side_Button_Matrix_Ch_7"]),
+          user_right_side_button_matrix_ch_8=(self._midimap["User_Right_Side_Button_Matrix_Ch_8"]),
+          user_right_side_button_matrix_ch_14=(self._midimap["User_Right_Side_Button_Matrix_Ch_14"]),
+          user_right_side_button_matrix_ch_15=(self._midimap["User_Right_Side_Button_Matrix_Ch_15"]),
+          user_right_side_button_matrix_ch_16=(self._midimap["User_Right_Side_Button_Matrix_Ch_16"]),
+          user_bottom_button_matrix_ch_6=(self._midimap["User_Bottom_Button_Matrix_Ch_6"]),
+          user_bottom_button_matrix_ch_7=(self._midimap["User_Bottom_Button_Matrix_Ch_7"]),
+          user_bottom_button_matrix_ch_8=(self._midimap["User_Bottom_Button_Matrix_Ch_8"]),
+          user_bottom_button_matrix_ch_14=(self._midimap["User_Bottom_Button_Matrix_Ch_14"]),
+          user_bottom_button_matrix_ch_15=(self._midimap["User_Bottom_Button_Matrix_Ch_15"]),
+          user_bottom_button_matrix_ch_16=(self._midimap["User_Bottom_Button_Matrix_Ch_16"]),
+          user_arrow_button_matrix_ch_6=(self._midimap["User_Arrow_Button_Matrix_Ch_6"]),
+          user_arrow_button_matrix_ch_7=(self._midimap["User_Arrow_Button_Matrix_Ch_7"]),
+          user_arrow_button_matrix_ch_8=(self._midimap["User_Arrow_Button_Matrix_Ch_8"]),
+          user_arrow_button_matrix_ch_14=(self._midimap["User_Arrow_Button_Matrix_Ch_14"]),
+          user_arrow_button_matrix_ch_15=(self._midimap["User_Arrow_Button_Matrix_Ch_15"]),
+          user_arrow_button_matrix_ch_16=(self._midimap["User_Arrow_Button_Matrix_Ch_16"])))
         self._user_matrix_component.set_enabled(True)
 
-    @subject_slot('drum_group')
+    @subject_slot("drum_group")
     def _on_drum_group_changed(self):
-        if self._note_modes.selected_mode == 'drum_mode':
+        if self._note_modes.selected_mode == "drum_mode":
             self._drum_group.set_drum_group_device(self._drum_group_finder.drum_group)
-        if self._modes.selected_mode == 'note_mode':
+        if self._modes.selected_mode == "note_mode":
             self._select_note_mode()
         else:
             self.release_controlled_track()
@@ -689,14 +687,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
         track = self._target_track_component.target_track
         drum_device = self._drum_group_finder.drum_group
         if track is None or track.is_foldable or track in self.song().return_tracks or track == self.song().master_track or track.is_frozen or track.has_audio_input:
-            self._note_modes.selected_mode = 'audio_mode'
+            self._note_modes.selected_mode = "audio_mode"
+        elif drum_device:
+            self._note_modes.selected_mode = "drum_mode"
         else:
-            if drum_device:
-                self._note_modes.selected_mode = 'drum_mode'
-            else:
-                self._note_modes.selected_mode = 'chromatic_mode'
+            self._note_modes.selected_mode = "chromatic_mode"
         self._modes.update()
-        if self._note_modes.selected_mode == 'audio_mode':
+        if self._note_modes.selected_mode == "audio_mode":
             self.release_controlled_track()
         else:
             self.set_controlled_track(self._target_track_component.target_track)
@@ -707,13 +704,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
             self.song().view.selected_track = track
 
     def _update_note_mode_button(self, focused_track_is_drum_track):
-        button = self._midimap['Note_Mode_Button']
+        button = self._midimap["Note_Mode_Button"]
         if focused_track_is_drum_track:
-            button.default_states = {True:'Mode.Drum.On', 
-             False:'Mode.Drum.Off'}
+            button.default_states = {True:"Mode.Drum.On", 
+             False:"Mode.Drum.Off"}
         else:
-            button.default_states = {True:'Mode.Chromatic.On', 
-             False:'Mode.Chromatic.Off'}
+            button.default_states = {True:"Mode.Chromatic.On", 
+             False:"Mode.Chromatic.Off"}
         button.reset_state()
         self._modes.update()
 
@@ -736,23 +733,23 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
         self._clip_actions_component.update()
 
     def _use_sel_track(self):
-        return self._modes.selected_mode == 'device_mode'
+        return self._modes.selected_mode == "device_mode"
 
     def _should_arm_track(self):
-        return self._modes.selected_mode == 'record_arm_mode'
+        return self._modes.selected_mode == "record_arm_mode"
 
-    @subject_slot('selected_mode')
+    @subject_slot("selected_mode")
     def _on_layout_changed(self, mode):
-        if mode == 'note_mode':
+        if mode == "note_mode":
             self.set_controlled_track(self._target_track_component.target_track)
         else:
             self.release_controlled_track()
-        self._session_record.set_enabled(mode != 'user_mode')
+        self._session_record.set_enabled(mode != "user_mode")
 
-    @subject_slot('session_record')
+    @subject_slot("session_record")
     def _on_session_record_changed(self):
         status = self.song().session_record
-        feedback_color = int(self._skin['Instrument.FeedbackRecord'] if status else self._skin['Instrument.Feedback'])
+        feedback_color = int(self._skin["Instrument.FeedbackRecord"] if status else self._skin["Instrument.Feedback"])
         self._c_instance.set_feedback_velocity(feedback_color)
 
     def _clear_send_cache(self):
@@ -821,16 +818,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
     def handle_sysex(self, midi_bytes):
         if len(midi_bytes) < 7:
             pass
+        elif self._is_challenge_response(midi_bytes) and self._is_response_valid(midi_bytes):
+            self._on_handshake_successful()
+        elif midi_bytes[6] == consts.SYSEX_STATUS_BYTE_LAYOUT and midi_bytes[7] == consts.NOTE_LAYOUT_SYSEX_BYTE[0]:
+            self._update_hardware()
+        elif midi_bytes[6] in (
+         consts.SYSEX_STATUS_BYTE_MODE,
+         consts.SYSEX_STATUS_BYTE_LAYOUT):
+            pass
         else:
-            if self._is_challenge_response(midi_bytes) and self._is_response_valid(midi_bytes):
-                self._on_handshake_successful()
-            else:
-                if midi_bytes[6] == consts.SYSEX_STATUS_BYTE_LAYOUT and midi_bytes[7] == consts.NOTE_LAYOUT_SYSEX_BYTE[0]:
-                    self._update_hardware()
-                else:
-                    if midi_bytes[6] in (
-                     consts.SYSEX_STATUS_BYTE_MODE,
-                     consts.SYSEX_STATUS_BYTE_LAYOUT):
-                        pass
-                    else:
-                        super(Launchpad_Pro, self).handle_sysex(midi_bytes)
+            super(Launchpad_Pro, self).handle_sysex(midi_bytes)

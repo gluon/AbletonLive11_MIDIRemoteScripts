@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from contextlib import contextmanager
 from functools import partial, update_wrapper
 import Live
@@ -32,10 +30,8 @@ def singledispatchmethod(func):
 
 
 def find_drum_pad(items):
-    elements = map(lambda i: i.item
-, items)
-    return find_if(lambda e: is_drum_pad(e)
-, elements)
+    elements = map((lambda i: i.item), items)
+    return find_if((lambda e: is_drum_pad(e)), elements)
 
 
 @singledispatch
@@ -72,7 +68,7 @@ class RackBank2Device(EventObject):
     def name(self):
         if liveobj_valid(self._rack_device):
             return self._rack_device.name
-        return ''
+        return ""
 
     @listenable_property
     def is_active(self):
@@ -80,7 +76,7 @@ class RackBank2Device(EventObject):
             return self._rack_device.is_active
         return False
 
-    @listens('is_active')
+    @listens("is_active")
     def __on_is_active_changed(self):
         self.notify_is_active()
 
@@ -94,7 +90,7 @@ class RackBank2Device(EventObject):
 
     @listenable_property
     def class_name(self):
-        return 'Rack bank 2'
+        return "Rack bank 2"
 
     @listenable_property
     def parameters(self):
@@ -138,7 +134,9 @@ def collect_devices(component, track_or_chain, nesting_level=0):
         if device.can_have_drum_pads:
             if device.view.selected_drum_pad:
                 devices.append((device.view.selected_drum_pad, nesting_level + 1))
-        devices.extend(collect_devices(component, nested_device_parent(device), nesting_level=nesting_level + 1))
+        devices.extend(collect_devices(component,
+          (nested_device_parent(device)), nesting_level=(nesting_level + 1)))
+
     return devices
 
 
@@ -161,35 +159,32 @@ class DeviceChainStateWatcher(EventObject):
         self._DeviceChainStateWatcher__on_items_changed.subject = device_navigation
         self._update_listeners_and_notify()
 
-    @listens('items')
+    @listens("items")
     def __on_items_changed(self, *a):
         self._update_listeners_and_notify()
 
-    @listens_group('is_active')
+    @listens_group("is_active")
     def __on_is_active_changed(self, device):
         self.notify_state()
 
-    @listens_group('color_index')
+    @listens_group("color_index")
     def __on_chain_color_index_changed(self, chain):
         self.notify_state()
 
-    @listens('mute')
+    @listens("mute")
     def __on_mute_changed(self):
         self.notify_state()
 
     def _navigation_items(self):
-        return list(filter(lambda i: not i.is_scrolling_indicator
-, self._device_navigation.items))
+        return list(filter((lambda i: not i.is_scrolling_indicator), self._device_navigation.items))
 
     def _devices(self):
-        device_items = filter(lambda i: not is_drum_pad(i.item)
-, self._navigation_items())
+        device_items = filter((lambda i: not is_drum_pad(i.item)), self._navigation_items())
         return [i.item for i in device_items]
 
     def _update_listeners_and_notify(self):
         items = list(self._navigation_items())
-        chains = set(filter(liveobj_valid, map(lambda i: find_chain_or_track(i.item)
-, items)))
+        chains = set(filter(liveobj_valid, map((lambda i: find_chain_or_track(i.item)), items)))
         self._DeviceChainStateWatcher__on_is_active_changed.replace_subjects(self._devices())
         self._DeviceChainStateWatcher__on_mute_changed.subject = find_drum_pad(items)
         self._DeviceChainStateWatcher__on_chain_color_index_changed.replace_subjects(chains)
@@ -252,9 +247,8 @@ class MoveDeviceComponent(Component):
                 self._move_in(left_device, move_to_end=True)
             else:
                 self.song.move_device(self._device, parent, device_index - 1)
-        else:
-            if isinstance(parent, Live.Chain.Chain):
-                self._move_out(parent.canonical_parent)
+        elif isinstance(parent, Live.Chain.Chain):
+            self._move_out(parent.canonical_parent)
 
     def _move_out(self, rack, move_behind=False):
         parent = rack.canonical_parent
@@ -308,7 +302,7 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         return self._modes
 
     def _in_device_enabling_mode(self):
-        return self._track_list.selected_mode == 'mute'
+        return self._track_list.selected_mode == "mute"
 
     def _on_select_button_pressed(self, button):
         device_or_pad = self.items[button.index].item
@@ -339,7 +333,7 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
 
     def _on_select_button_released(self, button):
         if button.index == self._last_pressed_button_index:
-            self._modes.selected_mode = 'default'
+            self._modes.selected_mode = "default"
             self._last_pressed_button_index = -1
             self._end_move_device()
 
@@ -354,11 +348,11 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         if liveobj_valid(drum_pad):
             drum_pad.mute = not drum_pad.mute
 
-    @listens('state')
+    @listens("state")
     def __on_device_item_state_changed(self):
         self._update_button_colors()
 
-    @listens('items')
+    @listens("items")
     def __on_items_changed(self):
         new_items = [x.item for x in self.items]
         selected_item = self._flattened_chain.selected_item
@@ -366,10 +360,9 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         if lost_selection:
             if isinstance(selected_item, RackBank2Device):
                 for item in new_items:
-                    if isinstance(item, RackBank2Device):
-                        if item.rack_device == selected_item.rack_device:
-                            self._select_item(item)
-                            break
+                    if isinstance(item, RackBank2Device) and item.rack_device == selected_item.rack_device:
+                        self._select_item(item)
+                        break
 
         lost_selection_on_empty_pad = new_items and is_drum_pad(new_items[-1]) and lost_selection
         if self._should_select_drum_pad() or lost_selection_on_empty_pad:
@@ -405,15 +398,16 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
     def _color_for_button(self, button_index, is_selected):
         item = self.items[button_index]
         device_or_pad = item.item
-        is_active = liveobj_valid(device_or_pad) and is_active_element(device_or_pad)
+        is_active = (liveobj_valid(device_or_pad) and is_active_element(device_or_pad))
         chain = find_chain_or_track(device_or_pad)
-        if not is_active:
+        if (not is_active):
             return 'DefaultButton.Off'
-        if is_selected:
-            return 'ItemNavigation.ItemSelected'
-        if liveobj_valid(chain):
-            return IndexedColor.from_live_index(chain.color_index, DISPLAY_BUTTON_SHADE_LEVEL)
-        return 'ItemNavigation.ItemNotSelected'
+        else:
+            if is_selected:
+                return 'ItemNavigation.ItemSelected'
+            if liveobj_valid(chain):
+                return IndexedColor.from_live_index(chain.color_index, DISPLAY_BUTTON_SHADE_LEVEL)
+            return 'ItemNavigation.ItemNotSelected'
 
     def _begin_move_device(self, device):
         if not self.move_device.is_enabled():
@@ -452,7 +446,7 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
 
     def _current_track(self):
         return self._track_decorator.decorate((self.song.view.selected_track),
-          additional_properties={'drum_pad_selected': False})
+          additional_properties={"drum_pad_selected": False})
 
     def _should_select_drum_pad(self):
         return self._current_track().drum_pad_selected
@@ -466,7 +460,7 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         self.reset_offset()
         self._flattened_chain.set_device_parent(selected_track)
         self._device_selection_in_track_changed.subject = selected_track.view
-        self._modes.selected_mode = 'default'
+        self._modes.selected_mode = "default"
         self._end_move_device()
         self._restore_selection(selected_track)
 
@@ -484,7 +478,7 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
     @property
     def selected_object(self):
         selected_item = self.item_provider.selected_item
-        return getattr(selected_item, 'proxied_object', selected_item)
+        return getattr(selected_item, "proxied_object", selected_item)
 
     @singledispatchmethod
     def _do_select_item(self, device):
@@ -568,16 +562,16 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
     def _show_chains(self, device):
         if device.can_have_chains:
             self.chain_selection.set_parent(device)
-            self._modes.selected_mode = 'chain_selection'
+            self._modes.selected_mode = "chain_selection"
 
-    @listens('back')
+    @listens("back")
     def __on_bank_selection_closed(self):
-        self._modes.selected_mode = 'default'
+        self._modes.selected_mode = "default"
 
     def _update_device(self):
         if not self._should_select_drum_pad():
             if not self._is_drum_rack_selected():
-                self._modes.selected_mode = 'default'
+                self._modes.selected_mode = "default"
                 self._update_item_provider(self._device_component.device())
 
     def _is_drum_rack_selected(self):
@@ -586,14 +580,13 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         return liveobj_valid(selected_item) and isinstance(selected_item, Live.RackDevice.RackDevice) and selected_item.can_have_drum_pads and not liveobj_changed(selected_item, instrument)
 
     def _find_top_level_instrument(self):
-        return find_if(lambda device: device.type == Live.Device.DeviceType.instrument
-, self._current_track().devices)
+        return find_if((lambda device: device.type == Live.Device.DeviceType.instrument), self._current_track().devices)
 
-    @listens('selected_device')
+    @listens("selected_device")
     def _device_selection_in_track_changed(self):
         new_selection = self.song.view.selected_track.view.selected_device
         if self._can_update_device_selection(new_selection):
-            self._modes.selected_mode = 'default'
+            self._modes.selected_mode = "default"
             self._update_item_provider(new_selection)
 
     def _toggle(self, item):
@@ -610,14 +603,12 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         if can_update and drum_pad_selected_or_requested:
             if is_empty_rack(new_selection):
                 can_update = False
-            if not can_update or self.is_drum_pad_selected:
+            if can_update and self.is_drum_pad_selected:
                 can_update = not is_first_device_on_pad(new_selection, self._flattened_chain.selected_item)
-        else:
-            pass
-        if not can_update:
+        elif not can_update:
             if not drum_pad_selected_or_requested:
                 can_update = True
-            return can_update
+        return can_update
 
     def _update_item_provider(self, selection):
         self._flattened_chain.selected_item = selection

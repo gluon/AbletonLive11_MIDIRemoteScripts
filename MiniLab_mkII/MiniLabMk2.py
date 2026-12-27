@@ -1,13 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
 from _Framework import Task
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.Layer import Layer
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.Layer import Layer as Layer
 from _Framework.SubjectSlot import subject_slot
-from _Framework.SysexValueControl import SysexValueControl
+from _Framework.SysexValueControl import SysexValueControl as SysexValueControl
 from _Arturia.ArturiaControlSurface import COLOR_PROPERTY, LIVE_MODE_MSG_HEAD, LOAD_MEMORY_COMMAND, MEMORY_SLOT_PROPERTY, OFF_VALUE, SETUP_MSG_PREFIX, SETUP_MSG_SUFFIX, STORE_IN_MEMORY_COMMAND, WORKING_MEMORY_ID, WRITE_COMMAND, split_list
-from MiniLab.MiniLab import MiniLab
+from MiniLab.MiniLab import MiniLab as MiniLab
 from .HardwareSettingsComponent import HardwareSettingsComponent
 from .SessionComponent import SessionComponent
 ANALOG_LAB_MEMORY_SLOT_ID = 1
@@ -27,17 +25,17 @@ class MiniLabMk2(MiniLab):
 
     def _create_controls(self):
         super(MiniLabMk2, self)._create_controls()
-        self._pad_leds = ButtonMatrixElement(rows=[[SysexValueControl(message_prefix=(SETUP_MSG_PREFIX + (WRITE_COMMAND, WORKING_MEMORY_ID, COLOR_PROPERTY, column + 112 + row * 8)), default_value=(0, ), name=('Pad_LED_%d' % (column,))) for column in range(8)] for row in range(2)],
-          name='Pad_LED_Matrix')
+        self._pad_leds = ButtonMatrixElement(rows=[[SysexValueControl(message_prefix=(SETUP_MSG_PREFIX + (WRITE_COMMAND, WORKING_MEMORY_ID, COLOR_PROPERTY, column + 112 + row * 8)), default_value=(0, ), name=("Pad_LED_%d" % (column,))) for column in range(8)] for row in range(2)],
+          name="Pad_LED_Matrix")
         self._memory_slot_selection = SysexValueControl(message_prefix=(SETUP_MSG_PREFIX + (MEMORY_SLOT_PROPERTY,)),
-          name='Memory_Slot_Selection')
+          name="Memory_Slot_Selection")
         self._hardware_live_mode_switch = SysexValueControl(message_prefix=LIVE_MODE_MSG_HEAD,
           default_value=(
          OFF_VALUE,),
-          name='Hardware_Live_Mode_Switch')
+          name="Hardware_Live_Mode_Switch")
 
     def _create_hardware_settings(self):
-        self._hardware_settings = HardwareSettingsComponent(name='Hardware_Settings',
+        self._hardware_settings = HardwareSettingsComponent(name="Hardware_Settings",
           is_enabled=False,
           layer=Layer(memory_slot_selection=(self._memory_slot_selection),
           hardware_live_mode_switch=(self._hardware_live_mode_switch)))
@@ -49,7 +47,7 @@ class MiniLabMk2(MiniLab):
         self._session.set_enabled(False)
         self._session.set_clip_slot_leds(self._pad_leds)
 
-    @subject_slot('live_mode')
+    @subject_slot("live_mode")
     def _on_live_mode_changed(self, is_live_mode_on):
         self._session.set_enabled(is_live_mode_on)
 

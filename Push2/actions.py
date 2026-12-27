@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import liveobj_valid
 from pushbase.actions import CaptureAndInsertSceneComponent as CaptureAndInsertSceneComponentBase
 from .clip_decoration import ClipDecoratedPropertiesCopier
@@ -30,6 +29,6 @@ class CaptureAndInsertSceneComponent(CaptureAndInsertSceneComponentBase):
             played_clips = [get_playing_clip(track) for track in self.song.tracks]
             super(CaptureAndInsertSceneComponent, self).post_trigger_action()
             new_slots = view.selected_scene.clip_slots
-            for ix, clip in enumerate(played_clips):
+            for (ix, clip) in enumerate(played_clips):
                 if liveobj_valid(clip):
                     self._copy_decorated_properties(clip, new_slots[ix].clip)

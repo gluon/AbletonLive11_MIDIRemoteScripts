@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import product
 from _Framework.ClipSlotComponent import ClipSlotComponent as ClipSlotComponentBase
 from _Framework.SceneComponent import SceneComponent as SceneComponentBase
@@ -56,13 +54,13 @@ class SessionComponent(SessionComponentBase):
 
     def set_clip_slot_leds(self, leds):
         if leds:
-            for led, (x, y) in leds.iterbuttons():
+            for (led, (x, y)) in leds.iterbuttons():
                 scene = self.scene(y)
                 slot = scene.clip_slot(x)
                 slot.set_led(led)
 
         else:
-            for x, y in product(range(self._num_tracks), range(self._num_scenes)):
+            for (x, y) in product(range(self._num_tracks), range(self._num_scenes)):
                 scene = self.scene(y)
                 slot = scene.clip_slot(x)
                 slot.set_led(None)

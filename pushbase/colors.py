@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from past.utils import old_div
 from itertools import repeat
 from ableton.v2.control_surface.elements import Color, to_midi_value
@@ -70,7 +68,7 @@ class AnimatedColor(PushColor):
         interface.send_value((self.color2.midi_value), channel=(self.channel2))
 
     def convert_to_midi_value(self):
-        raise NotImplementedError('Animations cannot be serialized')
+        raise NotImplementedError("Animations cannot be serialized")
 
 
 class Pulse(AnimatedColor):

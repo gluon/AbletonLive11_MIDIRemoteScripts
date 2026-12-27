@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, round, str
 from past.utils import old_div
 from contextlib import contextmanager
 from itertools import chain
@@ -60,25 +58,25 @@ class LoopSetting(WrappingParameter):
         self._recording = value
         self.notify_value()
 
-    @listens('clip')
+    @listens("clip")
     def __on_clip_changed(self):
         self._LoopSetting__on_signature_numerator_changed.subject = self.canonical_parent.clip
         self._LoopSetting__on_signature_denominator_changed.subject = self.canonical_parent.clip
 
-    @listens('signature_numerator')
+    @listens("signature_numerator")
     def __on_signature_numerator_changed(self):
         self.notify_value()
 
-    @listens('signature_denominator')
+    @listens("signature_denominator")
     def __on_signature_denominator_changed(self):
         self.notify_value()
 
     @property
     def display_value(self):
         if not liveobj_valid(self.canonical_parent.clip):
-            return str('-')
+            return str("-")
         if self.recording:
-            return str('...')
+            return str("...")
         return str(self._conversion((
          self.canonical_parent.clip.signature_numerator,
          self.canonical_parent.clip.signature_denominator), self._get_property_value()))
@@ -90,30 +88,30 @@ class LoopSettingsControllerComponent(LoopSettingsControllerComponentBase):
     ZOOM_FINE_SENSITIVITY = MappedSensitivitySettingControl.FINE_SENSITIVITY
     zoom_encoder = MappedSensitivitySettingControl()
     zoom_touch_encoder = EncoderControl()
-    loop_button = ToggleButtonControl(toggled_color='Clip.Option',
-      untoggled_color='Clip.OptionDisabled')
-    crop_button = ButtonControl(color='Clip.Action')
+    loop_button = ToggleButtonControl(toggled_color="Clip.Option",
+      untoggled_color="Clip.OptionDisabled")
+    crop_button = ButtonControl(color="Clip.Action")
 
     def __init__(self, *a, **k):
         (super(LoopSettingsControllerComponent, self).__init__)(*a, **k)
         self._looping_settings = [
          LoopSetting(name=(PARAMETERS_LOOPED[0]),
            parent=(self._loop_model),
-           source_property='position'),
+           source_property="position"),
          LoopSetting(name=(PARAMETERS_LOOPED[1]),
            parent=(self._loop_model),
            use_length_conversion=True,
-           source_property='loop_length'),
+           source_property="loop_length"),
          LoopSetting(name=(PARAMETERS_LOOPED[2]),
            parent=(self._loop_model),
-           source_property='start_marker')]
+           source_property="start_marker")]
         self._non_looping_settings = [
          LoopSetting(name=(PARAMETERS_NOT_LOOPED[0]),
            parent=(self._loop_model),
-           source_property='loop_start'),
+           source_property="loop_start"),
          LoopSetting(name=(PARAMETERS_NOT_LOOPED[1]),
            parent=(self._loop_model),
-           source_property='loop_end')]
+           source_property="loop_end")]
         for setting in self._looping_settings + self._non_looping_settings:
             self.register_disconnectable(setting)
 
@@ -153,18 +151,18 @@ class LoopSettingsControllerComponent(LoopSettingsControllerComponentBase):
     @property
     def zoom(self):
         if liveobj_valid(self.clip):
-            return getattr(self.clip, 'zoom', None)
+            return getattr(self.clip, "zoom", None)
 
     @listenable_property
     def timeline_navigation(self):
         if liveobj_valid(self.clip):
-            return getattr(self.clip, 'timeline_navigation', None)
+            return getattr(self.clip, "timeline_navigation", None)
 
-    @listens('is_recording')
+    @listens("is_recording")
     def __on_is_recording_changed(self):
         self._update_recording_state()
 
-    @listens('is_overdubbing')
+    @listens("is_overdubbing")
     def __on_is_overdubbing_changed(self):
         self._update_recording_state()
 
@@ -175,7 +173,7 @@ class LoopSettingsControllerComponent(LoopSettingsControllerComponentBase):
             self._looping_settings[1].recording = recording
             self._non_looping_settings[1].recording = recording
 
-    @listens('looping')
+    @listens("looping")
     def __on_looping_changed(self):
         self._update_and_notify()
 
@@ -254,7 +252,7 @@ class GainSetting(WrappingParameter):
 
     @property
     def display_value(self):
-        return str(self._property_host.clip.gain_display_string if self._property_host.clip else '')
+        return str(self._property_host.clip.gain_display_string if self._property_host.clip else "")
 
 
 class PitchSetting(WrappingParameter):
@@ -277,7 +275,7 @@ class PitchSetting(WrappingParameter):
     @property
     def display_value(self):
         value = int(round(float(self._get_property_value())))
-        positive_indicator = '+' if value > 0 else ''
+        positive_indicator = "+" if value > 0 else ""
         return positive_indicator + str(value) + self._unit
 
 
@@ -297,8 +295,7 @@ class WarpSetting(WrappingParameter):
 
     @property
     def value_items(self):
-        return list(map(lambda x: str(WARP_MODE_NAMES[x])
-, self._property_host.available_warp_modes))
+        return list(map((lambda x: str(WARP_MODE_NAMES[x])), self._property_host.available_warp_modes))
 
     @property
     def short_value_items(self):
@@ -316,25 +313,25 @@ class AudioClipSettingsControllerComponent(AudioClipSettingsControllerComponentB
         self._audio_clip_parameters = [
          WarpSetting(name=(PARAMETERS_AUDIO[0]),
            parent=(self._audio_clip_model),
-           source_property='warp_mode'),
+           source_property="warp_mode"),
          PitchSetting(name=(PARAMETERS_AUDIO[1]),
            parent=(self._audio_clip_model),
-           source_property='pitch_coarse',
+           source_property="pitch_coarse",
            min_value=(-49.0),
            max_value=49.0,
-           unit='st'),
+           unit="st"),
          PitchSetting(name=(PARAMETERS_AUDIO[2]),
            parent=(self._audio_clip_model),
-           source_property='pitch_fine',
+           source_property="pitch_fine",
            min_value=(-51.0),
            max_value=51.0,
-           unit='ct'),
+           unit="ct"),
          GainSetting(name=(PARAMETERS_AUDIO[3]),
            parent=(self._audio_clip_model),
-           source_property='gain')]
-        self._playhead_real_time_data = RealTimeDataComponent(channel_type='playhead',
+           source_property="gain")]
+        self._playhead_real_time_data = RealTimeDataComponent(channel_type="playhead",
           parent=self)
-        self._waveform_real_time_data = RealTimeDataComponent(channel_type='waveform',
+        self._waveform_real_time_data = RealTimeDataComponent(channel_type="waveform",
           parent=self)
         for parameter in self._audio_clip_parameters:
             self.register_disconnectable(parameter)
@@ -389,15 +386,15 @@ class AudioClipSettingsControllerComponent(AudioClipSettingsControllerComponentB
     def _on_detune_encoder_value(self, value):
         self._audio_clip_model.set_clip_pitch_fine(value, False)
 
-    @listens('warping')
+    @listens("warping")
     def __on_warping_changed(self):
         self.notify_warping()
 
-    @listens('gain')
+    @listens("gain")
     def __on_gain_changed(self):
         self.notify_gain()
 
-    @listens('file_path')
+    @listens("file_path")
     def __on_file_path_changed(self):
         self._waveform_real_time_data.invalidate()
 
@@ -408,13 +405,13 @@ def register_matrix_mode(matrix_map, name, modes_component=None, parent_path=Non
         key_name, rest = path[0], path[1:]
         if key_name not in tree:
             tree[key_name] = dict(modes_component=None, children={})
-        sub_tree = tree[key_name]['children']
+        sub_tree = tree[key_name]["children"]
         if len(rest) == 0:
             return sub_tree
         return find_leaf(sub_tree, rest)
 
     matrix_map_to_edit = matrix_map if parent_path is None else find_leaf(matrix_map, parent_path)
-    children_to_add_to_map = matrix_map_to_edit[name].get('children', {}) if name in matrix_map_to_edit else {}
+    children_to_add_to_map = matrix_map_to_edit[name].get("children", {}) if name in matrix_map_to_edit else {}
     matrix_map_to_edit[name] = dict(modes_component=modes_component,
       children=children_to_add_to_map)
 
@@ -426,9 +423,9 @@ class MatrixModeWatcherComponent(Component):
         self._matrix_mode_map = matrix_mode_map
 
         def connect_listeners(dct):
-            for key, value in dct.items():
-                if key == 'modes_component':
-                    self.register_slot(value, self._MatrixModeWatcherComponent__on_matrix_mode_changed, 'selected_mode')
+            for (key, value) in dct.items():
+                if key == "modes_component":
+                    self.register_slot(value, self._MatrixModeWatcherComponent__on_matrix_mode_changed, "selected_mode")
                 else:
                     connect_listeners(value)
 
@@ -444,16 +441,16 @@ class MatrixModeWatcherComponent(Component):
             mode_entry = list(mode_map.keys())[0]
             mode_path.append(mode_entry)
             parent = mode_map[mode_entry]
-            children = parent['children']
-            modes_comp = parent['modes_component']
+            children = parent["children"]
+            modes_comp = parent["modes_component"]
             selected_mode = modes_comp.selected_mode
             if selected_mode in children:
-                if len(list(children[selected_mode]['children'].keys())) > 0:
-                    return create_mode_path_recursive({selected_mode: children[selected_mode]})
+                if len(list(children[selected_mode]["children"].keys())) > 0:
+                    return create_mode_path_recursive({selected_mode: (children[selected_mode])})
                 mode_path.append(selected_mode)
             return mode_path
 
-        return '.'.join(create_mode_path_recursive(initial_mode_map))
+        return ".".join(create_mode_path_recursive(initial_mode_map))
 
     @listenable_property
     def matrix_mode_path(self):
@@ -583,7 +580,7 @@ def get_static_view_data(matrix_mode_path):
 
 
 class MidiClipControllerComponent(Component):
-    grid_window_focus = 'grid_window_start'
+    grid_window_focus = "grid_window_start"
 
     def __init__(self, *a, **k):
         (super(MidiClipControllerComponent, self).__init__)(*a, **k)
@@ -599,7 +596,7 @@ class MidiClipControllerComponent(Component):
         self._most_recent_page_index = 0
         self._most_recent_page_length = 1.0
         self._most_recent_editing_note_regions = []
-        self._visualisation_real_time_data = RealTimeDataComponent(channel_type='visualisation',
+        self._visualisation_real_time_data = RealTimeDataComponent(channel_type="visualisation",
           parent=self)
         self._MidiClipControllerComponent__on_visualisation_channel_changed.subject = self._visualisation_real_time_data
         self._MidiClipControllerComponent__on_visualisation_attached.subject = self._visualisation_real_time_data
@@ -640,15 +637,14 @@ class MidiClipControllerComponent(Component):
         def grid_start_time():
             return self._most_recent_page_index * self._most_recent_page_length
 
-        return {'grid_window': region_of_interest_creator(start_identifier=(self.grid_window_focus),
+        return {"grid_window": (region_of_interest_creator(start_identifier=(self.grid_window_focus),
                           getter=(lambda: (
                          grid_start_time(),
-                         grid_start_time() + self._most_recent_page_length)
-))}
+                         grid_start_time() + self._most_recent_page_length))))}
 
     @property
     def external_focusable_object_descriptions(self):
-        return {self.grid_window_focus: ObjectDescription(('start_end', 'loop', 'grid_window'), self.grid_window_focus)}
+        return {(self.grid_window_focus): (ObjectDescription(('start_end', 'loop', 'grid_window'), self.grid_window_focus))}
 
     def set_note_settings_component(self, note_settings_component):
         self._note_settings_component = note_settings_component
@@ -687,117 +683,116 @@ class MidiClipControllerComponent(Component):
             self._MidiClipControllerComponent__on_matrix_mode_changed()
 
     def _on_clip_changed(self):
-        self._visualisation_real_time_data.set_data(getattr(self.clip, 'proxied_object', self.clip))
+        self._visualisation_real_time_data.set_data(getattr(self.clip, "proxied_object", self.clip))
         self._MidiClipControllerComponent__on_clip_color_changed.subject = self.clip
-        timeline_navigation = getattr(self.clip, 'timeline_navigation', None)
+        timeline_navigation = getattr(self.clip, "timeline_navigation", None)
         self._MidiClipControllerComponent__on_visible_region_changed.subject = timeline_navigation
         self._MidiClipControllerComponent__on_focus_marker_changed.subject = timeline_navigation
         self._MidiClipControllerComponent__on_show_focus_changed.subject = timeline_navigation
 
     def _focus_grid_window(self):
         if liveobj_valid(self.clip):
-            if self.get_static_view_data()['ShowGridWindow']:
+            if self.get_static_view_data()["ShowGridWindow"]:
                 self.clip.timeline_navigation.change_object(self.grid_window_focus)
 
     def _configure_visualisation_delayed(self):
         self._configure_vis_task.restart()
 
-    @listens('instrument')
+    @listens("instrument")
     def __on_drum_rack_changed(self):
         self._drum_pad_color_notifier.set_drum_group(self._drum_rack_finder.drum_group)
 
-    @listens('enabled')
+    @listens("enabled")
     def __on_note_settings_enabled_changed(self, _):
         self._configure_visualisation()
 
-    @listens('is_touched')
+    @listens("is_touched")
     def __on_note_editor_settings_touched_changed(self):
         self._configure_visualisation()
 
-    @listens_group('editing_note_regions')
+    @listens_group("editing_note_regions")
     def __on_selected_notes_changed(self, sequencer):
         self._most_recent_editing_note_regions = sequencer.editing_note_regions
         self._configure_visualisation()
 
-    @listens('channel_id')
+    @listens("channel_id")
     def __on_visualisation_channel_changed(self):
         self.notify_visualisation_real_time_channel_id()
 
-    @listens('attached')
+    @listens("attached")
     def __on_visualisation_attached(self):
         self._real_time_data_attached = True
         self._configure_visualisation()
 
-    @listens('color_index')
+    @listens("color_index")
     def __on_clip_color_changed(self):
         self._configure_visualisation()
 
-    @listens('visible_region')
+    @listens("visible_region")
     def __on_visible_region_changed(self, *a):
         self._configure_visualisation()
 
-    @listens('focus_marker')
+    @listens("focus_marker")
     def __on_focus_marker_changed(self, *a):
         self._configure_visualisation()
 
-    @listens('show_focus')
+    @listens("show_focus")
     def __on_show_focus_changed(self, *a):
         self._configure_visualisation()
 
-    @listens('matrix_mode_path')
+    @listens("matrix_mode_path")
     def __on_matrix_mode_changed(self):
         if self.is_enabled():
             if self._matrix_mode_watcher:
                 static_view_data = self.get_static_view_data()
-                if self.matrix_mode_path() == 'matrix_modes.note.instrument.sequence':
-                    num_visible_keys = static_view_data['NumDisplayKeys']
+                if self.matrix_mode_path() == "matrix_modes.note.instrument.sequence":
+                    num_visible_keys = static_view_data["NumDisplayKeys"]
                     lower = self._most_recent_editable_pitches[0]
                     upper = self._most_recent_editable_pitches[-1]
                     self._loose_follow_base_note = (lower + upper) // 2 - num_visible_keys // 2
-                if static_view_data['ShowGridWindow']:
+                if static_view_data["ShowGridWindow"]:
                     self._focus_grid_window()
-                else:
-                    if liveobj_valid(self.clip):
-                        nav = self.clip.timeline_navigation
-                        nav.set_focus_marker_without_updating_visible_region('start_marker')
+                elif liveobj_valid(self.clip):
+                    nav = self.clip.timeline_navigation
+                    nav.set_focus_marker_without_updating_visible_region("start_marker")
                 self._configure_visualisation()
                 self._update_notification_mutes()
 
-    @listens_group('position')
+    @listens_group("position")
     def __on_instrument_position_changed(self, instrument):
         self._most_recent_base_note = instrument.min_pitch
         self._most_recent_max_note = instrument.max_pitch
         self._configure_visualisation()
 
-    @listens('note_colors')
+    @listens("note_colors")
     def __on_note_colors_changed(self):
         self._configure_visualisation()
 
-    @listens_group('editable_pitches')
+    @listens_group("editable_pitches")
     def __on_editable_pitches_changed(self, sequencer):
         self._most_recent_editable_pitches = sequencer.editable_pitches
         if self.is_enabled():
             self._configure_visualisation_delayed()
 
-    @listens_group('row_start_times')
+    @listens_group("row_start_times")
     def __on_row_start_times_changed(self, sequencer):
         if sequencer.is_enabled():
             self._most_recent_row_start_times = sequencer.row_start_times
             self._configure_visualisation_delayed()
 
-    @listens_group('step_length')
+    @listens_group("step_length")
     def __on_step_length_changed(self, sequencer):
         if sequencer.is_enabled():
             self._most_recent_step_length = sequencer.step_length
             self._configure_visualisation()
 
-    @listens_group('page_index')
+    @listens_group("page_index")
     def __on_paginator_page_index_changed(self, paginator):
         self._most_recent_page_index = paginator.page_index
         self._focus_grid_window()
         self._configure_visualisation()
 
-    @listens_group('page_length')
+    @listens_group("page_length")
     def __on_paginator_page_length_changed(self, paginator):
         self._most_recent_page_length = paginator.page_length
         self._focus_grid_window()
@@ -807,7 +802,7 @@ class MidiClipControllerComponent(Component):
         return get_static_view_data(self._matrix_mode_watcher.matrix_mode_path)
 
     def _add_items_to_view_data(self, view_data):
-        for key, value in self.get_static_view_data().items():
+        for (key, value) in self.get_static_view_data().items():
             view_data[key] = value
 
     def matrix_mode_path(self):
@@ -816,8 +811,8 @@ class MidiClipControllerComponent(Component):
 
     def _update_notification_mutes(self):
         for component in chain(self._sequencers, self._instruments):
-            if old_hasattr(component, 'show_notifications'):
-                component.show_notifications = not (self.is_enabled() and self.get_static_view_data()['ShowScrollbarCursor'])
+            if old_hasattr(component, "show_notifications"):
+                component.show_notifications = not (self.is_enabled() and self.get_static_view_data()["ShowScrollbarCursor"])
 
     def mute_components_during_track_change(self, muted):
         if self.is_enabled():
@@ -832,8 +827,8 @@ class MidiClipControllerComponent(Component):
         self.mute_components_during_track_change(False)
 
     def _update_minimum_pitch(self):
-        if self.matrix_mode_path() == 'matrix_modes.note.instrument.sequence':
-            num_visible_keys = self.get_static_view_data()['NumDisplayKeys']
+        if self.matrix_mode_path() == "matrix_modes.note.instrument.sequence":
+            num_visible_keys = self.get_static_view_data()["NumDisplayKeys"]
             lower = self._most_recent_editable_pitches[0]
             upper = self._most_recent_editable_pitches[-1]
             window_size = upper - lower
@@ -850,21 +845,20 @@ class MidiClipControllerComponent(Component):
         return self._most_recent_base_note
 
     def _update_maximum_sequenceable_pitch(self):
-        if self.matrix_mode_path() == 'matrix_modes.note.instrument.sequence':
+        if self.matrix_mode_path() == "matrix_modes.note.instrument.sequence":
             return self._most_recent_editable_pitches[-1]
         return self._most_recent_max_note
 
     def _update_minimum_sequenceable_pitch(self):
-        if self.matrix_mode_path() == 'matrix_modes.note.instrument.sequence':
+        if self.matrix_mode_path() == "matrix_modes.note.instrument.sequence":
             return self._most_recent_editable_pitches[0]
         return self._most_recent_base_note
 
     def _update_note_colors(self):
         matrix_mode = self.matrix_mode_path()
-        in_correct_mode = (matrix_mode is not None) and (matrix_mode.startswith('matrix_modes.note.drums')) or (matrix_mode == 'matrix_modes.session')
-        if in_correct_mode:
-            note_colors = self._drum_pad_color_notifier.note_colors if self._drum_pad_color_notifier.has_drum_group else []
-            return make_color_vector(note_colors)
+        in_correct_mode = matrix_mode is not None and matrix_mode.startswith("matrix_modes.note.drums") or matrix_mode == "matrix_modes.session"
+        note_colors = self._drum_pad_color_notifier.note_colors if (in_correct_mode and self._drum_pad_color_notifier.has_drum_group) else ([])
+        return make_color_vector(note_colors)
 
     def _configure_visualisation(self):
         visualisation = self._visualisation_real_time_data.device_visualisation()
@@ -874,7 +868,7 @@ class MidiClipControllerComponent(Component):
                     color = COLOR_INDEX_TO_SCREEN_COLOR[self.clip.color_index]
                     visible_region = self.clip.zoom.visible_region
                     focus_marker = self.clip.timeline_navigation.focus_marker
-                    new_data = {'ClipColor':color.as_remote_script_color(), 
+                    new_data = {'ClipColor':(color.as_remote_script_color)(), 
                      'PageIndex':self._most_recent_page_index, 
                      'PageLength':float(self._most_recent_page_length), 
                      'RowStartTimes':make_vector(self._most_recent_row_start_times), 
@@ -882,13 +876,13 @@ class MidiClipControllerComponent(Component):
                      'MinGridWindowPitch':self._most_recent_editable_pitches[0], 
                      'MaxGridWindowPitch':self._most_recent_editable_pitches[-1], 
                      'GridWindowPitches':make_vector(self._most_recent_editable_pitches), 
-                     'MinPitch':self._update_minimum_pitch(), 
-                     'MaxSequenceablePitch':self._update_maximum_sequenceable_pitch(), 
-                     'MinSequenceablePitch':self._update_minimum_sequenceable_pitch(), 
-                     'NoteColors':self._update_note_colors(), 
-                     'IsRecording':liveobj_valid(self.clip) and self.clip.is_recording and not self.clip.is_overdubbing, 
-                     'NoteSettingsMode':self._note_settings_component is not None and self._note_settings_component.is_enabled(), 
-                     'NoteSettingsTouched':self._note_editor_settings_component is not None and self._note_editor_settings_component.is_enabled() and self._note_editor_settings_component.is_touched, 
+                     'MinPitch':(self._update_minimum_pitch)(), 
+                     'MaxSequenceablePitch':(self._update_maximum_sequenceable_pitch)(), 
+                     'MinSequenceablePitch':(self._update_minimum_sequenceable_pitch)(), 
+                     'NoteColors':(self._update_note_colors)(), 
+                     'IsRecording':(liveobj_valid(self.clip)) and (self.clip.is_recording and not self.clip.is_overdubbing), 
+                     'NoteSettingsMode':(self._note_settings_component is not None) and (self._note_settings_component.is_enabled()), 
+                     'NoteSettingsTouched':(self._note_editor_settings_component is not None) and (self._note_editor_settings_component.is_enabled() and self._note_editor_settings_component.is_touched), 
                      'EditingNotePitches':make_vector([pitch for pitch, (start, end) in self._most_recent_editing_note_regions]), 
                      'EditingNoteStarts':make_vector([float(start) for pitch, (start, end) in self._most_recent_editing_note_regions]), 
                      'EditingNoteEnds':make_vector([float(end) for pitch, (start, end) in self._most_recent_editing_note_regions]), 
@@ -896,11 +890,11 @@ class MidiClipControllerComponent(Component):
                      'DisplayEndTime':float(visible_region.end), 
                      'FocusMarkerName':focus_marker.name, 
                      'FocusMarkerPosition':focus_marker.position, 
-                     'ShowFocus':self.clip.timeline_navigation.show_focus}
+                     'ShowFocus':(self.clip.timeline_navigation).show_focus}
                     view_data = visualisation.get_view_data()
                     if self._matrix_mode_watcher is not None:
                         self._add_items_to_view_data(view_data)
-                    for key, value in new_data.items():
+                    for (key, value) in new_data.items():
                         view_data[key] = value
 
                     visualisation.set_view_data(view_data)
@@ -924,15 +918,15 @@ class ClipControlComponent(Component):
         self._ClipControlComponent__on_has_clip_changed.subject = self.song.view.highlighted_clip_slot
         self._update_controller()
 
-    @listens('selected_scene')
+    @listens("selected_scene")
     def __on_selected_scene_changed(self):
         self._update_controller()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_controller()
 
-    @listens('detail_clip')
+    @listens("detail_clip")
     def __on_selected_clip_changed(self):
         self._update_controller()
 
@@ -943,7 +937,7 @@ class ClipControlComponent(Component):
     def _decorate_clip(self, clip):
         return find_decorated_object(clip, self._decorator_factory) or self._decorator_factory.decorate(clip)
 
-    @listens('has_clip')
+    @listens("has_clip")
     def __on_has_clip_changed(self):
         self._update_controller()
 
@@ -977,9 +971,9 @@ class ClipControlComponent(Component):
 
     def _update_selected_mode(self, clip):
         if liveobj_valid(clip):
-            self.mode_selector.selected_mode = 'audio' if clip.is_audio_clip else 'midi'
+            self.mode_selector.selected_mode = "audio" if clip.is_audio_clip else "midi"
         else:
-            self.mode_selector.selected_mode = 'no_clip'
+            self.mode_selector.selected_mode = "no_clip"
 
     @property
     def clip(self):

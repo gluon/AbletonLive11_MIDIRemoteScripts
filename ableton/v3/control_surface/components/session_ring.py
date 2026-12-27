@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ...base import const, depends, index_if, listenable_property, listens, nop
 from .. import Component
@@ -26,10 +25,9 @@ class SessionRingModel:
 
 
 class SessionRingComponent(Component, Renderable):
-    __events__ = ('offset', )
 
     @depends(set_session_highlight=(const(nop)))
-    def __init__(self, name='Session_Ring', num_tracks=0, num_scenes=0, include_returns=False, include_master=False, right_align_non_player_tracks=False, tracks_to_use=None, always_snap_track_offset=False, set_session_highlight=nop, is_private=False, *a, **k):
+    def __init__(self, name="Session_Ring", num_tracks=0, num_scenes=0, include_returns=False, include_master=False, right_align_non_player_tracks=False, tracks_to_use=None, snap_track_offset=False, set_session_highlight=nop, is_private=False, *a, **k):
         (super().__init__)(*a, name=name, is_private=is_private, **k)
         self._session_ring = SessionRingModel(num_tracks,
           num_scenes,
@@ -45,12 +43,12 @@ class SessionRingComponent(Component, Renderable):
             self._controlled_tracks_formatter = self._pad_tracks
         self._cached_track_list = []
         self._update_track_list()
-        self._snap_track_offset = always_snap_track_offset
+        self._snap_track_offset = snap_track_offset
         self.notify_offset(0, 0)
         if self.is_enabled():
             self._update_highlight()
-        self.register_slot(self.song, self._update_track_list, 'tracks')
-        self.register_slot(self.song, self._update_track_list, 'visible_tracks')
+        self.register_slot(self.song, self._update_track_list, "tracks")
+        self.register_slot(self.song, self._update_track_list, "visible_tracks")
         self._SessionRingComponent__on_scene_list_changed.subject = self.song
 
     @property
@@ -76,6 +74,11 @@ class SessionRingComponent(Component, Renderable):
     @scene_offset.setter
     def scene_offset(self, offset):
         self.set_offsets(self.track_offset, offset)
+
+    @listenable_property
+    def offset(self):
+        return (
+         self.track_offset, self.scene_offset)
 
     def tracks_to_use(self):
         return self._cached_track_list
@@ -108,7 +111,7 @@ class SessionRingComponent(Component, Renderable):
             tracks = tracks - tracks % self.num_tracks
         self._session_ring.move(tracks, scenes)
         self._update_highlight()
-        self.notify_offset(self._session_ring.track_offset, self._session_ring.scene_offset)
+        self.notify_offset(self.track_offset, self.scene_offset)
         self.notify_tracks()
         self.notify_scenes()
 
@@ -138,8 +141,7 @@ class SessionRingComponent(Component, Renderable):
 
     def _right_align_non_player_tracks(self, tracks):
         num_tracks = self.num_tracks
-        insertion_index = index_if(lambda t: t not in self.song.tracks
-, tracks)
+        insertion_index = index_if((lambda t: t not in self.song.tracks), tracks)
         tracks[insertion_index:insertion_index] = [None] * (num_tracks - len(tracks))
         return tracks
 
@@ -151,7 +153,7 @@ class SessionRingComponent(Component, Renderable):
             tracks += (self.song.master_track,)
         return tracks
 
-    @listens('scenes')
+    @listens("scenes")
     def __on_scene_list_changed(self):
         self.notify_scenes()
         new_offset = min(self.scene_offset, len(self.song.scenes) - 1)

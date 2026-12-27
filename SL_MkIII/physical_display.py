@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 from ableton.v2.base import first
 from ableton.v2.control_surface.elements import PhysicalDisplayElement as PhysicalDisplayElementBase
@@ -35,4 +34,4 @@ class SpecialPhysicalDisplayElement(PhysicalDisplayElement):
             self.send_midi(self._message_to_send)
 
     def _is_whitespace(self, message):
-        return all([c == self.ascii_translations[' '] for c in message])
+        return all([c == self.ascii_translations[" "] for c in message])

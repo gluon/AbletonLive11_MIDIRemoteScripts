@@ -1,24 +1,23 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import duplicate_clip_loop
 from ableton.v2.control_surface.components import ClipActionsComponent as ClipActionsComponentBase
 from .blinking_button import BlinkingButtonControl
 
 class ClipActionsComponent(ClipActionsComponentBase):
-    quantize_button = BlinkingButtonControl(color='Action.Quantize',
-      blink_on_color='Action.QuantizePressed',
-      blink_off_color='Action.Quantize')
-    double_loop_button = BlinkingButtonControl(color='Action.Double',
-      blink_on_color='Action.DoublePressed',
-      blink_off_color='Action.Double')
+    quantize_button = BlinkingButtonControl(color="Action.Quantize",
+      blink_on_color="Action.QuantizePressed",
+      blink_off_color="Action.Quantize")
+    double_loop_button = BlinkingButtonControl(color="Action.Double",
+      blink_on_color="Action.DoublePressed",
+      blink_off_color="Action.Double")
     __events__ = ('can_perform_clip_actions', )
 
     def __init__(self, quantization_component=None, *a, **k):
         (super(ClipActionsComponent, self).__init__)(*a, **k)
         self._quantization_component = quantization_component
-        self.delete_button.color = 'Action.Delete'
-        self.delete_button.pressed_color = 'Action.DeletePressed'
-        self.duplicate_button.color = 'Action.Duplicate'
-        self.duplicate_button.pressed_color = 'Action.DuplicatePressed'
+        self.delete_button.color = "Action.Delete"
+        self.delete_button.pressed_color = "Action.DeletePressed"
+        self.duplicate_button.color = "Action.Duplicate"
+        self.duplicate_button.pressed_color = "Action.DuplicatePressed"
 
     @quantize_button.pressed
     def quantize_button(self, _):

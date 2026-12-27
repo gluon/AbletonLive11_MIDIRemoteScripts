@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import reduce
 from ableton.v2.base import group, in_range
 from pushbase.touch_strip_element import TouchStripModes, TouchStripStates
@@ -34,7 +32,7 @@ def to_sysex_int(number, unused_parameter_name):
      number >> 12 & 15, number >> 8 & 15, number >> 4 & 15, number & 15)
 
 
-CALIBRATION_SET = START + (87, 0, 20) + to_sysex_int(215, 'Preload Scale Factor') + to_sysex_int(1000, 'Recalibration Interval') + to_sysex_int(200, 'Stuck Pad Detection Threshold') + to_sysex_int(0, 'Stuck Pad NoteOff Threshold Adder') + to_sysex_int(200, 'Pad Ignore Time') + (247, )
+CALIBRATION_SET = START + (87, 0, 20) + to_sysex_int(215, "Preload Scale Factor") + to_sysex_int(1000, "Recalibration Interval") + to_sysex_int(200, "Stuck Pad Detection Threshold") + to_sysex_int(0, "Stuck Pad NoteOff Threshold Adder") + to_sysex_int(200, "Pad Ignore Time") + (247, )
 IDENTITY_ENQUIRY = (240, 126, 0, 6, 1, 247)
 IDENTITY_PREFIX = (240, 126, 0, 6, 2, 71, 21, 0, 25)
 DONGLE_ENQUIRY_PREFIX = START + (80, )
@@ -68,15 +66,14 @@ def make_touch_strip_mode_message(mode):
     return START + (99, 0, 1, TOUCHSTRIP_MODE_TO_VALUE.index(mode), 247)
 
 
-TOUCHSTRIP_STATE_TO_VALUE = {TouchStripStates.STATE_OFF: 0, 
- TouchStripStates.STATE_HALF: 1, 
- TouchStripStates.STATE_FULL: 3}
+TOUCHSTRIP_STATE_TO_VALUE = {(TouchStripStates.STATE_OFF): 0, 
+ (TouchStripStates.STATE_HALF): 1, 
+ (TouchStripStates.STATE_FULL): 3}
 
 def make_touch_strip_light_message(state):
     state = [TOUCHSTRIP_STATE_TO_VALUE[s] for s in state]
     group_size = 3
-    bytes = [reduce(lambda byte, idx_state: byte | idx_state[1] << 2 * idx_state[0]
-, enumerate(state_group), 0) for state_group in group(state, group_size)]
+    bytes = [reduce((lambda byte, idx_state: byte | idx_state[1] << 2 * idx_state[0]), enumerate(state_group), 0) for state_group in group(state, group_size)]
     return START + (100, 0, 8) + tuple(bytes) + (247, )
 
 

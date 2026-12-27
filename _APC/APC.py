@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 import Live
-from _Framework.ControlSurface import ControlSurface
+from _Framework.ControlSurface import ControlSurface as ControlSurface
 MANUFACTURER_ID = 71
 ABLETON_MODE = 65
 DO_COMBINE = Live.Application.combine_apcs()
@@ -28,8 +26,8 @@ class APC(ControlSurface):
         (super(APC, self).__init__)(*a, **k)
         self._suppress_session_highlight = True
         self._suppress_send_midi = True
-        self._suggested_input_port = 'Akai ' + self.__class__.__name__
-        self._suggested_output_port = 'Akai ' + self.__class__.__name__
+        self._suggested_input_port = "Akai " + self.__class__.__name__
+        self._suggested_output_port = "Akai " + self.__class__.__name__
         self._device_id = 0
         self._common_channel = 0
         self._dongle_challenge = (
@@ -49,11 +47,10 @@ class APC(ControlSurface):
         self._suppress_send_midi = False
         if midi_bytes[3] == 6 and midi_bytes[4] == 2:
             self._on_identity_response(midi_bytes)
+        elif midi_bytes[4] == 81:
+            self._on_dongle_response(midi_bytes)
         else:
-            if midi_bytes[4] == 81:
-                self._on_dongle_response(midi_bytes)
-            else:
-                pass
+            pass
 
     def _on_identity_response(self, midi_bytes):
         if midi_bytes[5] == MANUFACTURER_ID:
@@ -147,7 +144,7 @@ class APC(ControlSurface):
         self._send_midi(dongle_message)
 
     def _log_version(self, version_bytes):
-        message = self.__class__.__name__ + ': Got response from controller, version ' + str((version_bytes[0] << 4) + version_bytes[1]) + '.' + str((version_bytes[2] << 4) + version_bytes[3])
+        message = self.__class__.__name__ + ": Got response from controller, version " + str((version_bytes[0] << 4) + version_bytes[1]) + "." + str((version_bytes[2] << 4) + version_bytes[3])
         self.log_message(message)
 
     def _activate_combination_mode(self, track_offset, support_devices):
@@ -160,8 +157,7 @@ class APC(ControlSurface):
         if self._should_combine():
             if self not in APC._active_instances:
                 APC._active_instances = sorted((APC._active_instances + [self]),
-                  key=(lambda x: x.instance_identifier()
-))
+                  key=(lambda x: x.instance_identifier()))
                 APC._combine_active_instances()
 
     def _do_uncombine(self):
@@ -171,4 +167,4 @@ class APC(ControlSurface):
             APC._combine_active_instances()
 
     def _product_model_id_byte(self):
-        raise AssertionError('Function _product_model_id_byte must be overridden by subclass')
+        raise AssertionError("Function _product_model_id_byte must be overridden by subclass")

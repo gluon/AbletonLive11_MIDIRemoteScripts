@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import re
 from collections import namedtuple
 from functools import partial
@@ -24,7 +23,7 @@ def make_vector(items):
 def parameter_sensitivities(device_class, parameter):
     sensitivities = {}
     try:
-        param_name = parameter.name if liveobj_valid(parameter) else ''
+        param_name = parameter.name if liveobj_valid(parameter) else ""
         sensitivities = PARAMETER_SENSITIVITIES[device_class][param_name]
     except KeyError:
         pass
@@ -40,7 +39,7 @@ def parameter_sensitivities(device_class, parameter):
     return sensitivities
 
 
-ButtonRange = namedtuple('ButtonRange', ['left_index', 'right_index'])
+ButtonRange = namedtuple("ButtonRange", ["left_index", "right_index"])
 
 class Push2DeviceProvider(DeviceProviderBase):
     allow_update_callback = const(True)
@@ -144,11 +143,11 @@ class GenericDeviceComponent(DeviceComponentBase):
 
     @listenable_property
     def options(self):
-        return getattr(self._bank, 'options', [None] * OPTIONS_PER_BANK)
+        return getattr(self._bank, "options", [None] * OPTIONS_PER_BANK)
 
     @property
     def bank_view_description(self):
-        return getattr(self._bank, 'bank_view_description', '')
+        return getattr(self._bank, "bank_view_description", "")
 
     @listenable_property
     def visualisation_visible(self):
@@ -164,10 +163,9 @@ class GenericDeviceComponent(DeviceComponentBase):
 
     @property
     def _shrink_parameters(self):
-        return [
-         False] * 8
+        return [False] * 8
 
-    @listens('options')
+    @listens("options")
     def __on_options_changed(self):
         self.notify_options()
 
@@ -191,10 +189,10 @@ class DeviceComponentWithTrackColorViewData(GenericDeviceComponent):
         self._DeviceComponentWithTrackColorViewData__on_track_or_chain_color_changed.subject = device.canonical_parent if liveobj_valid(device) else None
 
     def _initial_visualisation_view_data(self):
-        view_data = {'IsActive': self._is_active_for_visualisation()}
+        view_data = {"IsActive": (self._is_active_for_visualisation())}
         track_color = self._track_color_for_visualisation()
         if track_color is not None:
-            view_data['TrackColor'] = track_color
+            view_data["TrackColor"] = track_color
         return view_data
 
     def _is_active_for_visualisation(self):
@@ -215,49 +213,49 @@ class DeviceComponentWithTrackColorViewData(GenericDeviceComponent):
                 color = COLOR_INDEX_TO_SCREEN_COLOR[canonical_parent.color_index]
                 return color.as_remote_script_color()
 
-    @listens('is_active')
+    @listens("is_active")
     def __on_device_active_changed(self):
         self._update_is_active()
 
-    @listens('mute')
+    @listens("mute")
     def __on_track_mute_changed(self):
         self._update_is_active()
 
-    @listens('muted_via_solo')
+    @listens("muted_via_solo")
     def __on_track_muted_via_solo_changed(self):
         self._update_is_active()
 
     def _update_is_active(self):
         if self.is_enabled():
-            self._update_visualisation_view_data({'IsActive': self._is_active_for_visualisation()})
+            self._update_visualisation_view_data({"IsActive": (self._is_active_for_visualisation())})
 
-    @listens('color_index')
+    @listens("color_index")
     def __on_track_or_chain_color_changed(self):
         if self.is_enabled():
             track_color = self._track_color_for_visualisation()
             if track_color is not None:
-                self._update_visualisation_view_data({'TrackColor': track_color})
+                self._update_visualisation_view_data({"TrackColor": track_color})
 
 
-ENVELOPE_FEATURES_FOR_PARAMETER = {'Attack':set(['AttackLine', 'AttackNode', 'DecayLine']), 
- 'Decay':set(['DecayLine', 'DecayNode', 'SustainLine']), 
+ENVELOPE_FEATURES_FOR_PARAMETER = {'Attack':set(["AttackLine", "AttackNode", "DecayLine"]), 
+ 'Decay':set(["DecayLine", "DecayNode", "SustainLine"]), 
  'Sustain':set([
-  'DecayLine','DecayNode','SustainLine','SustainNode','ReleaseLine']), 
- 'Release':set(['ReleaseLine', 'ReleaseNode']), 
- 'Init':set(['InitNode', 'AttackLine']), 
- 'Initial':set(['InitNode', 'AttackLine']), 
- 'Peak':set(['AttackLine', 'AttackNode', 'DecayLine']), 
- 'End':set(['ReleaseLine', 'ReleaseNode']), 
- 'Final':set(['ReleaseLine', 'ReleaseNode']), 
- 'A Slope':set(['AttackLine']), 
- 'D Slope':set(['DecayLine']), 
- 'R Slope':set(['ReleaseLine']), 
- 'Fade In':set(['FadeInLine', 'FadeInNode', 'SustainLine']), 
- 'Fade Out':set(['FadeOutLine', 'FadeOutNode'])}
+  'DecayLine', 'DecayNode', 'SustainLine', 'SustainNode', 'ReleaseLine']), 
+ 'Release':set(["ReleaseLine", "ReleaseNode"]), 
+ 'Init':set(["InitNode", "AttackLine"]), 
+ 'Initial':set(["InitNode", "AttackLine"]), 
+ 'Peak':set(["AttackLine", "AttackNode", "DecayLine"]), 
+ 'End':set(["ReleaseLine", "ReleaseNode"]), 
+ 'Final':set(["ReleaseLine", "ReleaseNode"]), 
+ 'A Slope':set(["AttackLine"]), 
+ 'D Slope':set(["DecayLine"]), 
+ 'R Slope':set(["ReleaseLine"]), 
+ 'Fade In':set(["FadeInLine", "FadeInNode", "SustainLine"]), 
+ 'Fade Out':set(["FadeOutLine", "FadeOutNode"])}
 
 def normalize_envelope_parameter_name(parameter_name, envelope_prefixes):
-    find_envelope_prefix = re.compile('^({}) '.format('|'.join(envelope_prefixes)))
-    return re.sub(find_envelope_prefix, '', parameter_name)
+    find_envelope_prefix = re.compile("^({}) ".format("|".join(envelope_prefixes)))
+    return re.sub(find_envelope_prefix, "", parameter_name)
 
 
 def extend_with_envelope_features_for_parameter(features, parameter, envelope_prefixes):

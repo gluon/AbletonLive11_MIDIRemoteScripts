@@ -1,17 +1,16 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from weakref import ref
 import Live
 from ableton.v2.base import listenable_property, nop
 from ableton.v2.control_surface import Component, ControlElement
 from pushbase.message_box_component import Notification, strip_restriction_markup_and_format
-from model.repr import strip_formatted_string
+from .model.repr import strip_formatted_string
 
 class NotificationComponent(Component):
 
     def __init__(self, default_notification_time=2.5, *a, **k):
         (super(NotificationComponent, self).__init__)(*a, **k)
         self._visible = False
-        self._message = ''
+        self._message = ""
         self.show_notification = self._show_notification
         self._notification_timer = None
         self._default_notification_time = default_notification_time

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map
 from itertools import chain
 from ...base import EventObject, SlotGroup, first, index_if, listens, liveobj_changed, liveobj_valid
 from ...control_surface import device_to_appoint
@@ -39,12 +37,12 @@ class FlattenedDeviceChain(ItemProvider):
             slot_group = SlotGroup(self._update_devices, event)
             return self.register_disconnectable(slot_group)
 
-        self._devices_changed = make_slot_group('devices')
-        self._selected_chain_changed = make_slot_group('selected_chain')
-        self._selected_pad_changed = make_slot_group('selected_drum_pad')
-        self._collapsed_state_changed = make_slot_group('is_collapsed')
-        self._macros_mapped_changed = make_slot_group('macros_mapped')
-        self._chain_devices_visibility_changed = make_slot_group('is_showing_chain_devices')
+        self._devices_changed = make_slot_group("devices")
+        self._selected_chain_changed = make_slot_group("selected_chain")
+        self._selected_pad_changed = make_slot_group("selected_drum_pad")
+        self._collapsed_state_changed = make_slot_group("is_collapsed")
+        self._macros_mapped_changed = make_slot_group("macros_mapped")
+        self._chain_devices_visibility_changed = make_slot_group("is_showing_chain_devices")
 
     @property
     def items(self):
@@ -76,13 +74,11 @@ class FlattenedDeviceChain(ItemProvider):
     def _update_listeners(self):
 
         def get_rack_views(racks):
-            return list(map(lambda rack: rack.view
-, racks))
+            return list(map((lambda rack: rack.view), racks))
 
-        racks = [rack for rack, nesting_level in self._devices if getattr(rack, 'can_have_chains', False)]
+        racks = [rack for rack, nesting_level in self._devices if getattr(rack, "can_have_chains", False)]
         rack_views = get_rack_views(racks)
-        device_parents = chain(map(lambda x: x.selected_chain
-, rack_views), [self._device_parent])
+        device_parents = chain(map((lambda x: x.selected_chain), rack_views), [self._device_parent])
 
         def is_empty_pad_drum_rack(rack):
             return rack.can_have_drum_pads and rack.view.selected_drum_pad and len(rack.view.selected_drum_pad.chains) == 0
@@ -123,19 +119,17 @@ class DeviceNavigationComponent(ItemListerComponent):
         if selected_item is not None:
             items = self.item_provider.items
             if len(items) > self._num_visible_items:
-                selected_index = index_if(lambda i: i[0] == selected_item
-, items)
+                selected_index = index_if((lambda i: i[0] == selected_item), items)
                 if selected_index >= self._num_visible_items + self.item_offset - 1 and selected_index < len(items) - 1:
                     self.item_offset = selected_index - self._num_visible_items + 2
-                else:
-                    if selected_index > 0:
-                        if selected_index <= self.item_offset:
-                            self.item_offset = selected_index - 1
+                elif selected_index > 0:
+                    if selected_index <= self.item_offset:
+                        self.item_offset = selected_index - 1
 
     def _current_track(self):
         return self.song.view.selected_track
 
-    @listens('selected_track')
+    @listens("selected_track")
     def _on_selected_track_changed(self):
         self._update_selected_track()
 
@@ -165,14 +159,14 @@ class DeviceNavigationComponent(ItemListerComponent):
     def _appoint_device(self, device):
         self._device_component.set_device(device)
 
-    @listens('device')
+    @listens("device")
     def __on_device_changed(self):
         self._update_device()
 
     def _update_device(self):
         self._update_item_provider(self._device_component.device())
 
-    @listens('selected_device')
+    @listens("selected_device")
     def _device_selection_in_track_changed(self):
         new_selection = self.song.view.selected_track.view.selected_device
         self._update_item_provider(new_selection)

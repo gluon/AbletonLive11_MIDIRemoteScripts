@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import NamedTuple, has_event, listenable_property, listens, listens_group, liveobj_valid, nop
 from ableton.v2.control_surface import BANK_MAIN_KEY, Component
 from ableton.v2.control_surface.components import ItemProvider
@@ -19,7 +18,7 @@ class BankProvider(ItemProvider):
         if self._device != device:
             self._device = device
             self._on_device_parameters_changed.subject = self._device
-            self._on_bank_names_changed.subject = self._device if has_event(self._device, 'bank_parameters_changed') else None
+            self._on_bank_names_changed.subject = self._device if has_event(self._device, "bank_parameters_changed") else None
             self._items = self._create_items()
             self.notify_items()
             self.notify_selected_item()
@@ -50,16 +49,16 @@ class BankProvider(ItemProvider):
         bank_index = self.items.index((item, nesting_level))
         self._bank_registry.set_device_bank(self._device, bank_index)
 
-    @listens('device_bank')
+    @listens("device_bank")
     def _on_device_bank_changed(self, device, _):
         if device == self._device:
             self.notify_selected_item()
 
-    @listens('bank_parameters_changed')
+    @listens("bank_parameters_changed")
     def _on_bank_names_changed(self):
         self._update_and_notify_items()
 
-    @listens('parameters')
+    @listens("parameters")
     def _on_device_parameters_changed(self):
         self._update_and_notify_items()
 
@@ -78,9 +77,9 @@ class BankProvider(ItemProvider):
 
 
 class EditModeOptionsComponent(Component):
-    color_class_name = 'EditModeOptions'
+    color_class_name = "EditModeOptions"
     option_buttons = control_list(ButtonControl,
-      color=(color_class_name + '.ItemSelected'), control_count=8)
+      color=(color_class_name + ".ItemSelected"), control_count=8)
 
     def __init__(self, back_callback=nop, device_options_provider=None, *a, **k):
         (super(EditModeOptionsComponent, self).__init__)(*a, **k)
@@ -122,17 +121,17 @@ class EditModeOptionsComponent(Component):
             return self._device_options_provider.options
         return []
 
-    @listens('device')
+    @listens("device")
     def __on_device_changed(self):
         self._update_device()
 
-    @listens('options')
+    @listens("options")
     def __on_options_changed(self):
         self._EditModeOptionsComponent__on_active_options_changed.replace_subjects(self.options)
         self._update_button_feedback()
         self.notify_options()
 
-    @listens_group('active')
+    @listens_group("active")
     def __on_active_options_changed(self, _):
         self._update_button_feedback()
 
@@ -141,7 +140,7 @@ class EditModeOptionsComponent(Component):
             if button.index > 0:
                 option = self._option_for_button(button)
                 has_active_option = option and option.active
-                button.color = self.color_class_name + '.' + ('ItemNotSelected' if has_active_option else 'NoItem')
+                button.color = self.color_class_name + "." + ("ItemNotSelected" if has_active_option else "NoItem")
 
     def _update_device(self):
         self._set_device(self._device_options_provider.device())
@@ -153,7 +152,7 @@ class EditModeOptionsComponent(Component):
 
 
 class BankSelectionComponent(ItemListerComponent):
-    color_class_name = 'BankSelection'
+    color_class_name = "BankSelection"
     __events__ = ('back', )
 
     def __init__(self, bank_registry=None, banking_info=None, device_options_provider=None, *a, **k):

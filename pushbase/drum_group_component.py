@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from functools import partial
 from ableton.v2.base import NamedTuple, find_if, listenable_property, listens, liveobj_valid, nop
 from ableton.v2.control_surface.components import DrumGroupComponent
@@ -80,7 +78,7 @@ class DrumGroupComponent(SlideableTouchStripComponent, DrumGroupComponent, Messe
         self.notify_contents()
 
     def quantize_pitch(self, note):
-        self._quantizer.quantize_pitch(note, 'pad')
+        self._quantizer.quantize_pitch(note, "pad")
 
     def _update_selected_drum_pad(self):
         super(DrumGroupComponent, self)._update_selected_drum_pad()
@@ -133,7 +131,7 @@ class DrumGroupComponent(SlideableTouchStripComponent, DrumGroupComponent, Messe
         if self._notification_reference() is not None:
             self._notification_reference().hide()
 
-    @listens('chains')
+    @listens("chains")
     def _on_chains_changed(self):
         self.notify_contents()
 
@@ -170,7 +168,7 @@ class DrumGroupComponent(SlideableTouchStripComponent, DrumGroupComponent, Messe
         self._update_sensitivity_profile()
 
     def _update_sensitivity_profile(self):
-        profile = 'default' if (self._takeover_pads or self.pressed_pads) else 'drums'
+        profile = "default" if (self._takeover_pads or self.pressed_pads) else "drums"
         for button in self.matrix:
             button.sensitivity_profile = profile
 
@@ -183,7 +181,9 @@ class DrumGroupComponent(SlideableTouchStripComponent, DrumGroupComponent, Messe
                     predicate = lambda b: self._pad_for_button(b) == self._selected_drum_pad
                     button = find_if(predicate, self.matrix)
                     if button != None and None not in (button.identifier, button.channel):
-                        note_and_channel = (button.identifier, button.channel)
+                        note_and_channel = (
+                         button.identifier, button.channel)
                 else:
-                    note_and_channel = (self._selected_drum_pad.note, NON_FEEDBACK_CHANNEL)
-        return NamedTuple(note=note_and_channel[0], channel=note_and_channel[1])
+                    note_and_channel = (
+                     self._selected_drum_pad.note, NON_FEEDBACK_CHANNEL)
+        return NamedTuple(note=(note_and_channel[0]), channel=(note_and_channel[1]))

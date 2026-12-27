@@ -1,9 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE
-from _Framework.SliderElement import SliderElement
+from _Framework.SliderElement import SliderElement as SliderElement
 
 def make_encoder(identifier, channel, name):
     return EncoderElement(MIDI_CC_TYPE,

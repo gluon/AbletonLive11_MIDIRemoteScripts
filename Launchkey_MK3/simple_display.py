@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import task
 from ableton.v2.control_surface import NotifyingControlElement
@@ -6,7 +5,7 @@ from ableton.v3.base import as_ascii, get_default_ascii_translations
 NON_ASCII_ENCODING = 17
 TRANSLATED_DEGREE_SYMBOL = 48
 ascii_translations = get_default_ascii_translations()
-ascii_translations['°'] = (NON_ASCII_ENCODING, TRANSLATED_DEGREE_SYMBOL)
+ascii_translations["°"] = (NON_ASCII_ENCODING, TRANSLATED_DEGREE_SYMBOL)
 as_ascii = partial(as_ascii, ascii_translations=ascii_translations)
 
 class SimpleDisplayElement(NotifyingControlElement):
@@ -41,7 +40,7 @@ class SimpleDisplayElement(NotifyingControlElement):
         self._request_send_message()
 
     def reset(self):
-        self.display_message(' ')
+        self.display_message(" ")
 
     def send_midi(self, message):
         if message != self._last_sent_message:

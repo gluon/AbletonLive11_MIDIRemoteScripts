@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, range
 from past.utils import old_div
 from contextlib import contextmanager
 from functools import partial
@@ -13,10 +11,11 @@ from .step_duplicator import NullStepDuplicator, set_loop
 
 def create_clip_in_selected_slot(creator, song, clip_length=None):
     selected_slot = song.view.highlighted_clip_slot
-    if creator and selected_slot:
-        if not selected_slot.has_clip:
-            creator.create(selected_slot, clip_length, legato_launch=True)
-            song.view.detail_clip = selected_slot.clip
+    if creator:
+        if selected_slot:
+            if not selected_slot.has_clip:
+                creator.create(selected_slot, clip_length, legato_launch=True)
+                song.view.detail_clip = selected_slot.clip
     return selected_slot.clip
 
 
@@ -49,7 +48,7 @@ class LoopSelectorComponent(Component, Messenger):
     delete_button = ButtonControl()
     select_button = ButtonControl()
     loop_selector_matrix = control_matrix(PadControl,
-      sensitivity_profile='loop', mode=(PlayableControl.Mode.listenable))
+      sensitivity_profile="loop", mode=(PlayableControl.Mode.listenable))
     short_loop_selector_matrix = control_matrix(ButtonControl)
     is_following = listenable_property.managed(False)
 
@@ -89,11 +88,11 @@ class LoopSelectorComponent(Component, Messenger):
         self._on_page_length_changed.subject = paginator
         self._update_page_colors()
 
-    @listens('page_index')
+    @listens("page_index")
     def _on_page_index_changed(self):
         self._update_page_colors()
 
-    @listens('page_length')
+    @listens("page_length")
     def _on_page_length_changed(self):
         self._update_page_colors()
         self._select_start_page()
@@ -102,7 +101,7 @@ class LoopSelectorComponent(Component, Messenger):
         self._step_duplicator = duplicator or NullStepDuplicator()
         self._step_duplicator.set_clip(self._sequencer_clip)
 
-    @listens('detail_clip')
+    @listens("detail_clip")
     def _on_detail_clip_changed(self):
         self.set_detail_clip(self.song.view.detail_clip)
 
@@ -129,11 +128,11 @@ class LoopSelectorComponent(Component, Messenger):
                     to_select = max(self._sequencer_clip.loop_end - self._paginator.page_length, self._sequencer_clip.loop_start)
             self._paginator.select_page_in_point(to_select)
 
-    @listens('loop_start')
+    @listens("loop_start")
     def _on_loop_start_changed(self):
         self._on_loop_changed()
 
-    @listens('loop_end')
+    @listens("loop_end")
     def _on_loop_end_changed(self):
         self._on_loop_changed()
 
@@ -161,24 +160,24 @@ class LoopSelectorComponent(Component, Messenger):
         super(LoopSelectorComponent, self).update()
         self._update_page_and_playhead_leds()
 
-    @listens('is_recording')
+    @listens("is_recording")
     def _on_is_recording_changed(self):
         self.is_following = self.is_following or clip_is_new_recording(self._sequencer_clip)
 
-    @listens('playing_position')
+    @listens("playing_position")
     def _on_playing_position_changed(self):
         self._update_page_and_playhead_leds()
         self._update_page_selection()
 
-    @listens('playing_status')
+    @listens("playing_status")
     def _on_playing_status_changed(self):
         self._update_page_and_playhead_leds()
 
-    @listens('session_record')
+    @listens("session_record")
     def _on_session_record_changed(self):
         self._update_page_and_playhead_leds()
 
-    @listens('is_playing')
+    @listens("is_playing")
     def _on_song_playback_status_changed(self):
         self._update_page_and_playhead_leds()
 
@@ -233,8 +232,7 @@ class LoopSelectorComponent(Component, Messenger):
         loop_start = int(old_div(self._loop_start, page_length))
         loop_end = int(old_div(self._loop_end, page_length))
         loop_length = loop_end - loop_start + int(self._loop_end % page_length != 0)
-        return (
-         loop_start, loop_length)
+        return (loop_start, loop_length)
 
     def _selected_pages_range(self):
         size = self._get_size()
@@ -242,33 +240,28 @@ class LoopSelectorComponent(Component, Messenger):
         seq_page_length = max(old_div(self._paginator.page_length, page_length), 1)
         seq_page_start = int(old_div(self._paginator.page_index * self._paginator.page_length, page_length))
         seq_page_end = int(min(seq_page_start + seq_page_length, self.page_offset + size))
-        return (
-         seq_page_start, seq_page_end)
+        return (seq_page_start, seq_page_end)
 
     def _update_page_colors(self):
         page_length = self._page_length_in_beats
         size = self._get_size()
-
         def calculate_page_colors():
-            l_start, l_length = self._get_loop_in_pages()
+            (l_start, l_length) = self._get_loop_in_pages()
             page_offset = self.page_offset
             pages_per_measure = int(old_div(self._one_measure_in_beats, page_length))
-
             def color_for_page(absolute_page):
-                if l_start<= absolute_page < l_start + l_length:
-                    if absolute_page % pages_per_measure == 0:
+                if (l_start <= absolute_page < (l_start + l_length)):
+                    if ((absolute_page % pages_per_measure) == 0):
                         return 'LoopSelector.InsideLoopStartBar'
                     return 'LoopSelector.InsideLoop'
-                return 'LoopSelector.OutsideLoop'
-
-            return list(map(color_for_page, range(page_offset, page_offset + size)))
-
+                else:
+                    return 'LoopSelector.OutsideLoop'
+            return list(map(color_for_page, range(page_offset, (page_offset + size))))
         def mark_selected_pages(page_colors):
             for page_index in range(*self._selected_pages_range()):
-                button_index = page_index - self.page_offset
+                button_index = (page_index - self.page_offset)
                 if page_colors[button_index].startswith('LoopSelector.InsideLoop'):
                     page_colors[button_index] = 'LoopSelector.SelectedPage'
-
         page_colors = calculate_page_colors()
         mark_selected_pages(page_colors)
         self._page_colors = page_colors
@@ -374,8 +367,7 @@ class LoopSelectorComponent(Component, Messenger):
         else:
             page_start = page * page_length
             page_end = page_start + page_length
-        return (
-         page_start, page_end)
+        return (page_start, page_end)
 
     def _add_page_to_duplicator(self, page):
         page_start, page_end = self._selected_pages_time_range(page)
@@ -394,9 +386,8 @@ class LoopSelectorComponent(Component, Messenger):
             buttons_pressed = len(self._pressed_pages)
             if buttons_pressed == 1 and page_in_loop:
                 self._try_select_page(page)
-            else:
-                if not (buttons_pressed > 1 or page_in_loop):
-                    self._try_set_loop()
+            elif buttons_pressed > 1 or not page_in_loop:
+                self._try_set_loop()
             if self._step_duplicator.is_duplicating:
                 self._add_page_to_duplicator(page)
             if self.delete_button.is_pressed:
@@ -405,15 +396,12 @@ class LoopSelectorComponent(Component, Messenger):
         self._pressed_pages.append(page)
         absolute_page = page + self.page_offset
         if not self.select_button.is_pressed:
-            if not liveobj_valid(self._sequencer_clip):
-                self.song.view.highlighted_clip_slot.has_clip or create_clip(absolute_page)
-            else:
-                pass
-            if liveobj_valid(self._sequencer_clip):
+            if not liveobj_valid(self._sequencer_clip) and not self.song.view.highlighted_clip_slot.has_clip:
+                create_clip(absolute_page)
+            elif liveobj_valid(self._sequencer_clip):
                 handle_page_press_on_clip(absolute_page)
-        else:
-            if not self.is_following:
-                self._try_select_page(absolute_page)
+        elif not self.is_following:
+            self._try_select_page(absolute_page)
 
     def _try_select_page(self, page):
         step_time = page * self._page_length_in_beats

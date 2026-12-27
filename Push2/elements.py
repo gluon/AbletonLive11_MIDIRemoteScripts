@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface.elements import SysexElement
 from pushbase.control_element_factory import create_button, create_note_button
 from pushbase.elements import Elements as ElementsBase
@@ -38,8 +37,8 @@ class Elements(ElementsBase):
     def _create_touch_strip(self):
         touch_strip_mode_element = SysexElement(send_message_generator=(sysex.make_touch_strip_mode_message))
         touch_strip_light_element = SysexElement(send_message_generator=(sysex.make_touch_strip_light_message))
-        self.touch_strip_tap = create_note_button(12, 'Touch_Strip_Tap')
-        self.touch_strip_control = TouchStripElement(name='Touch_Strip_Control',
+        self.touch_strip_tap = create_note_button(12, "Touch_Strip_Tap")
+        self.touch_strip_control = TouchStripElement(name="Touch_Strip_Control",
           touch_button=(self.touch_strip_tap),
           mode_element=touch_strip_mode_element,
           light_element=touch_strip_light_element)

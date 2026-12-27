@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import clamp, index_if, listens, liveobj_changed, liveobj_valid
 from ableton.v2.control_surface import SessionRingSelectionLinking as SessionRingSelectionLinkingBase
 
@@ -12,11 +11,11 @@ class SessionRingSelectionLinking(SessionRingSelectionLinkingBase):
         self._SessionRingSelectionLinking__on_selected_track_changed()
         self._SessionRingSelectionLinking__on_selection_paged.subject = selection_changed_notifier
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._ensure_track_selection_history_is_synced()
 
-    @listens('selection_paged')
+    @listens("selection_paged")
     def __on_selection_paged(self):
         self._link_session_ring_by_paging()
 
@@ -36,8 +35,7 @@ class SessionRingSelectionLinking(SessionRingSelectionLinkingBase):
 
         def is_track_in_session_ring(track):
             controlled_tracks = self._session_ring.controlled_tracks()
-            return index_if(lambda t: t == track
-, controlled_tracks) < len(controlled_tracks)
+            return index_if((lambda t: t == track), controlled_tracks) < len(controlled_tracks)
 
         self._ensure_track_selection_history_is_synced()
         return is_track_in_session_ring(self._previously_selected_track) and not is_track_in_session_ring(self._song.view.selected_track)
@@ -55,5 +53,4 @@ class SessionRingSelectionLinking(SessionRingSelectionLinkingBase):
         return delta
 
     def _track_index(self, track):
-        return index_if(lambda t: t == track
-, self._session_ring.tracks_to_use())
+        return index_if((lambda t: t == track), self._session_ring.tracks_to_use())

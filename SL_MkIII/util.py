@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 from ableton.v2.base import clamp, liveobj_valid
 from ableton.v2.control_surface.components import find_nearest_color
@@ -28,4 +27,5 @@ def color_for_track(track):
             color_value = CLIP_COLOR_TABLE[track.color]
         except (KeyError, IndexError):
             color_value = find_nearest_color(RGB_COLOR_TABLE, track.color)
+
     return Color(color_value)

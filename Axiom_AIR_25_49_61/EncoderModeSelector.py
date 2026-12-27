@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import *
 
 class EncoderModeSelector(ModeSelectorComponent):
@@ -70,11 +68,10 @@ class EncoderModeSelector(ModeSelectorComponent):
             self._mixer.set_allow_update(True)
 
     def _mode_value(self, value, sender):
-        if self.is_enabled():
-            if value is not 0 or not sender.is_momentary():
-                if self._modes_buttons.index(sender) == 0:
-                    if self._mode_index != self.number_of_modes() - 1:
-                        self._submode_index = (self._submode_index + 1) % (self.number_of_modes() - 1)
-                    self.set_mode(self._submode_index)
+        if self.is_enabled() and value != 0 or not sender.is_momentary():
+            if self._modes_buttons.index(sender) == 0:
+                if self._mode_index != self.number_of_modes() - 1:
+                    self._submode_index = (self._submode_index + 1) % (self.number_of_modes() - 1)
+                self.set_mode(self._submode_index)
             else:
                 self.set_mode(self.number_of_modes() - 1)

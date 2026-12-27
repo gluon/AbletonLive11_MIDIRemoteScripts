@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from .ButtonElement import ButtonElement
 from .ControlSurfaceComponent import ControlSurfaceComponent
 from .MomentaryModeObserver import MomentaryModeObserver
@@ -74,7 +72,7 @@ class ModeSelectorComponent(ControlSurfaceComponent):
             self.update()
 
     def _clean_heap(self):
-        for _, _, observer in self._modes_heap:
+        for (_, _, observer) in self._modes_heap:
             if observer != None:
                 observer.disconnect()
 
@@ -100,16 +98,15 @@ class ModeSelectorComponent(ControlSurfaceComponent):
                 mode_observer.set_mode_details(new_mode, self._controls_for_mode(new_mode), self._get_public_mode_index)
                 self._modes_heap.append((new_mode, sender, mode_observer))
                 self._update_mode()
+            elif self._modes_heap[-1][1] == sender and not self._modes_heap[-1][2].is_mode_momentary():
+                self.set_mode(new_mode)
             else:
-                if self._modes_heap[-1][1] == sender and not self._modes_heap[-1][2].is_mode_momentary():
-                    self.set_mode(new_mode)
-                else:
-                    for mode, button, observer in self._modes_heap:
-                        if button == sender:
-                            self._modes_heap.remove((mode, button, observer))
-                            break
+                for (mode, button, observer) in self._modes_heap:
+                    if button == sender:
+                        self._modes_heap.remove((mode, button, observer))
+                        break
 
-                    self._update_mode()
+                self._update_mode()
         else:
             self.set_mode(new_mode)
 
@@ -121,6 +118,6 @@ class ModeSelectorComponent(ControlSurfaceComponent):
         pass
 
     def _on_timer(self):
-        for _, _, mode_observer in self._modes_heap:
+        for (_, _, mode_observer) in self._modes_heap:
             if mode_observer != None:
                 mode_observer.on_timer()

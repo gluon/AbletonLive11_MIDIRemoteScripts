@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .sysex import NUM_SET_PROPERTY_HEADER_BYTES
 
 class MidiMessageCache:
@@ -8,8 +7,7 @@ class MidiMessageCache:
         self._messages = []
 
     def __call__(self, message):
-        self._messages = list(filter(lambda m: m[:NUM_SET_PROPERTY_HEADER_BYTES] != message[:NUM_SET_PROPERTY_HEADER_BYTES]
-, self._messages))
+        self._messages = list(filter((lambda m: m[:NUM_SET_PROPERTY_HEADER_BYTES] != message[:NUM_SET_PROPERTY_HEADER_BYTES]), self._messages))
         self._messages.append(message)
 
     @property

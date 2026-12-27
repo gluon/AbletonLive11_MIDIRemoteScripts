@@ -1,21 +1,19 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
 from functools import partial
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.ChannelTranslationSelector import ChannelTranslationSelector
-from _Framework.ComboElement import ComboElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ChannelTranslationSelector import ChannelTranslationSelector as ChannelTranslationSelector
+from _Framework.ComboElement import ComboElement as ComboElement
 from _Framework.ControlSurface import OptimizedControlSurface
 from _Framework.Layer import Layer, SimpleLayerOwner
-from _Framework.ModesComponent import ModesComponent
+from _Framework.ModesComponent import ModesComponent as ModesComponent
 from _Framework.Resource import PrioritizedResource
-from _Framework.SessionZoomingComponent import SessionZoomingComponent
+from _Framework.SessionZoomingComponent import SessionZoomingComponent as SessionZoomingComponent
 from _Framework.Util import nop, recursive_map
-from _APC.APC import APC
+from _APC.APC import APC as APC
 from _APC.ControlElementUtils import make_button, make_encoder, make_pedal_button, make_ring_encoder, make_slider
-from _APC.DetailViewCntrlComponent import DetailViewCntrlComponent
-from _APC.DeviceBankButtonElement import DeviceBankButtonElement
-from _APC.DeviceComponent import DeviceComponent
-from _APC.MixerComponent import MixerComponent
+from _APC.DetailViewCntrlComponent import DetailViewCntrlComponent as DetailViewCntrlComponent
+from _APC.DeviceBankButtonElement import DeviceBankButtonElement as DeviceBankButtonElement
+from _APC.DeviceComponent import DeviceComponent as DeviceComponent
+from _APC.MixerComponent import MixerComponent as MixerComponent
 from _APC.SkinDefault import make_biled_skin, make_default_skin
 from .SessionComponent import SessionComponent
 from .TransportComponent import TransportComponent
@@ -52,40 +50,40 @@ class APC40(APC, OptimizedControlSurface):
         make_on_off_button = partial(make_button, skin=(self._default_skin))
         make_color_button = partial(make_button, skin=(self._color_skin))
         self._shift_button = make_button(0,
-          98, resource_type=PrioritizedResource, name='Shift_Button')
-        self._right_button = make_button(0, 96, name='Bank_Select_Right_Button')
-        self._left_button = make_button(0, 97, name='Bank_Select_Left_Button')
-        self._up_button = make_button(0, 94, name='Bank_Select_Up_Button')
-        self._down_button = make_button(0, 95, name='Bank_Select_Down_Button')
-        self._session_matrix = ButtonMatrixElement(name='Button_Matrix')
-        self._scene_launch_buttons_raw = [make_color_button(0, (index + 82), name=('Scene_%d_Launch_Button' % index)) for index in range(SESSION_HEIGHT)]
-        self._track_stop_buttons = [make_color_button(index, 52, name=('Track_%d_Stop_Button' % index)) for index in range(SESSION_WIDTH)]
-        self._stop_all_button = make_color_button(0, 81, name='Stop_All_Clips_Button')
-        self._matrix_rows_raw = [[make_color_button(track_index, (scene_index + 53), name=('%d_Clip_%d_Button' % (track_index, scene_index))) for track_index in range(SESSION_WIDTH)] for scene_index in range(SESSION_HEIGHT)]
+          98, resource_type=PrioritizedResource, name="Shift_Button")
+        self._right_button = make_button(0, 96, name="Bank_Select_Right_Button")
+        self._left_button = make_button(0, 97, name="Bank_Select_Left_Button")
+        self._up_button = make_button(0, 94, name="Bank_Select_Up_Button")
+        self._down_button = make_button(0, 95, name="Bank_Select_Down_Button")
+        self._session_matrix = ButtonMatrixElement(name="Button_Matrix")
+        self._scene_launch_buttons_raw = [make_color_button(0, (index + 82), name=("Scene_%d_Launch_Button" % index)) for index in range(SESSION_HEIGHT)]
+        self._track_stop_buttons = [make_color_button(index, 52, name=("Track_%d_Stop_Button" % index)) for index in range(SESSION_WIDTH)]
+        self._stop_all_button = make_color_button(0, 81, name="Stop_All_Clips_Button")
+        self._matrix_rows_raw = [[make_color_button(track_index, (scene_index + 53), name=("%d_Clip_%d_Button" % (track_index, scene_index))) for track_index in range(SESSION_WIDTH)] for scene_index in range(SESSION_HEIGHT)]
         for row in self._matrix_rows_raw:
             self._session_matrix.add_row(row)
 
         self._selected_slot_launch_button = make_pedal_button(67,
-          name='Selected_Slot_Launch_Button')
+          name="Selected_Slot_Launch_Button")
         self._selected_scene_launch_button = make_pedal_button(64,
-          name='Selected_Scene_Launch_Button')
+          name="Selected_Scene_Launch_Button")
         self._volume_controls = []
         self._arm_buttons = []
         self._solo_buttons = []
         self._mute_buttons = []
         self._select_buttons = []
         for index in range(MIXER_SIZE):
-            self._volume_controls.append(make_slider(index, 7, name=('%d_Volume_Control' % index)))
-            self._arm_buttons.append(make_on_off_button(index, 48, name=('%d_Arm_Button' % index)))
-            self._solo_buttons.append(make_on_off_button(index, 49, name=('%d_Solo_Button' % index)))
-            self._mute_buttons.append(make_on_off_button(index, 50, name=('%d_Mute_Button' % index)))
-            self._select_buttons.append(make_on_off_button(index, 51, name=('%d_Select_Button' % index)))
+            self._volume_controls.append(make_slider(index, 7, name=("%d_Volume_Control" % index)))
+            self._arm_buttons.append(make_on_off_button(index, 48, name=("%d_Arm_Button" % index)))
+            self._solo_buttons.append(make_on_off_button(index, 49, name=("%d_Solo_Button" % index)))
+            self._mute_buttons.append(make_on_off_button(index, 50, name=("%d_Mute_Button" % index)))
+            self._select_buttons.append(make_on_off_button(index, 51, name=("%d_Select_Button" % index)))
 
-        self._crossfader_control = make_slider(0, 15, name='Crossfader')
-        self._master_volume_control = make_slider(0, 14, name='Master_Volume_Control')
+        self._crossfader_control = make_slider(0, 15, name="Crossfader")
+        self._master_volume_control = make_slider(0, 14, name="Master_Volume_Control")
         self._master_select_button = make_on_off_button(0,
-          80, name='Master_Select_Button')
-        self._prehear_control = make_encoder(0, 47, name='Prehear_Volume_Control')
+          80, name="Master_Select_Button")
+        self._prehear_control = make_encoder(0, 47, name="Prehear_Volume_Control")
         self._device_bank_buttons = []
         self._device_param_controls_raw = []
         bank_button_labels = ('Clip_Track_Button', 'Device_On_Off_Button', 'Previous_Device_Button',
@@ -93,20 +91,20 @@ class APC40(APC, OptimizedControlSurface):
                               'Midi_Overdub_Button', 'Metronome_Button')
         for index in range(8):
             self._device_bank_buttons.append(make_on_off_button(0, (58 + index), name=(bank_button_labels[index])))
-            encoder_name = 'Device_Control_%d' % index
+            encoder_name = "Device_Control_%d" % index
             ringed_encoder = make_ring_encoder((16 + index), (24 + index), name=encoder_name)
             self._device_param_controls_raw.append(ringed_encoder)
 
-        self._play_button = make_button(0, 91, name='Play_Button')
-        self._stop_button = make_button(0, 92, name='Stop_Button')
-        self._record_button = make_button(0, 93, name='Record_Button')
-        self._nudge_up_button = make_button(0, 100, name='Nudge_Up_Button')
-        self._nudge_down_button = make_button(0, 101, name='Nudge_Down_Button')
-        self._tap_tempo_button = make_button(0, 99, name='Tap_Tempo_Button')
+        self._play_button = make_button(0, 91, name="Play_Button")
+        self._stop_button = make_button(0, 92, name="Stop_Button")
+        self._record_button = make_button(0, 93, name="Record_Button")
+        self._nudge_up_button = make_button(0, 100, name="Nudge_Up_Button")
+        self._nudge_down_button = make_button(0, 101, name="Nudge_Down_Button")
+        self._tap_tempo_button = make_button(0, 99, name="Tap_Tempo_Button")
         self._global_bank_buttons = []
         self._global_param_controls = []
         for index in range(8):
-            encoder_name = 'Track_Control_%d' % index
+            encoder_name = "Track_Control_%d" % index
             ringed_encoder = make_ring_encoder((48 + index), (56 + index), name=encoder_name)
             self._global_param_controls.append(ringed_encoder)
 
@@ -156,7 +154,7 @@ class APC40(APC, OptimizedControlSurface):
           slot_launch_button=(self._selected_slot_launch_button),
           selected_scene_launch_button=(self._selected_scene_launch_button)))
         self._session_zoom = SessionZoomingComponent((self._session),
-          name='Session_Overview',
+          name="Session_Overview",
           enable_skinning=True,
           is_enabled=False,
           layer=Layer(button_matrix=(self._shifted_matrix),
@@ -183,17 +181,17 @@ class APC40(APC, OptimizedControlSurface):
           select_button=(self._master_select_button))
 
     def _create_device(self):
-        self._device = DeviceComponent(name='Device_Component',
+        self._device = DeviceComponent(name="Device_Component",
           is_enabled=False,
           layer=Layer(bank_buttons=(self._device_bank_buttons),
           on_off_button=(self._device_on_off_button)),
           use_fake_banks=True,
           device_selection_follows_track_selection=True)
-        ChannelTranslationSelector(8, name='Control_Translations')
+        ChannelTranslationSelector(8, name="Control_Translations")
         self._device.set_parameter_controls(tuple(self._device_param_controls_raw))
 
     def _create_detail_view_control(self):
-        self._detail_view_toggler = DetailViewCntrlComponent(name='Detail_View_Control',
+        self._detail_view_toggler = DetailViewCntrlComponent(name="Detail_View_Control",
           is_enabled=False,
           layer=Layer(device_clip_toggle_button=(self._device_clip_toggle_button),
           detail_toggle_button=(self._detail_toggle_button),
@@ -201,7 +199,7 @@ class APC40(APC, OptimizedControlSurface):
           device_nav_right_button=(self._detail_right_button)))
 
     def _create_transport(self):
-        self._transport = TransportComponent(name='Transport',
+        self._transport = TransportComponent(name="Transport",
           is_enabled=False,
           layer=Layer(play_button=(self._play_button),
           stop_button=(self._stop_button),
@@ -212,36 +210,36 @@ class APC40(APC, OptimizedControlSurface):
           quant_toggle_button=(self._rec_quantization_button),
           overdub_button=(self._overdub_button),
           metronome_button=(self._metronome_button)))
-        self._bank_button_translator = ChannelTranslationSelector(name='Bank_Button_Translations',
+        self._bank_button_translator = ChannelTranslationSelector(name="Bank_Button_Translations",
           is_enabled=False)
 
     def _create_global_control(self):
 
         def set_pan_controls():
-            for index, control in enumerate(self._global_param_controls):
+            for (index, control) in enumerate(self._global_param_controls):
                 self._mixer.channel_strip(index).set_pan_control(control)
                 self._mixer.channel_strip(index).set_send_controls((None, None, None))
                 control.set_channel(0)
 
         def set_send_controls(send_index):
-            for index, control in enumerate(self._global_param_controls):
+            for (index, control) in enumerate(self._global_param_controls):
                 self._mixer.channel_strip(index).set_pan_control(None)
                 send_controls = [None] * 3
                 send_controls[send_index] = control
                 self._mixer.channel_strip(index).set_send_controls(send_controls)
                 control.set_channel(send_index + 1)
 
-        encoder_modes = ModesComponent(name='Track_Control_Modes', is_enabled=False)
-        encoder_modes.add_mode('pan', [set_pan_controls])
-        encoder_modes.add_mode('send_a', [partial(set_send_controls, 0)])
-        encoder_modes.add_mode('send_b', [partial(set_send_controls, 1)])
-        encoder_modes.add_mode('send_c', [partial(set_send_controls, 2)])
-        encoder_modes.selected_mode = 'pan'
+        encoder_modes = ModesComponent(name="Track_Control_Modes", is_enabled=False)
+        encoder_modes.add_mode("pan", [set_pan_controls])
+        encoder_modes.add_mode("send_a", [partial(set_send_controls, 0)])
+        encoder_modes.add_mode("send_b", [partial(set_send_controls, 1)])
+        encoder_modes.add_mode("send_c", [partial(set_send_controls, 2)])
+        encoder_modes.selected_mode = "pan"
         encoder_modes.layer = Layer(pan_button=(self._global_bank_buttons[0]),
           send_a_button=(self._global_bank_buttons[1]),
           send_b_button=(self._global_bank_buttons[2]),
           send_c_button=(self._global_bank_buttons[3]))
-        self._translation_selector = ChannelTranslationSelector(name='Global_Translations')
+        self._translation_selector = ChannelTranslationSelector(name="Global_Translations")
 
     def _create_fallback_control_owner(self):
         self.register_disconnectable(SimpleLayerOwner(layer=Layer(_matrix=(self._session_matrix),

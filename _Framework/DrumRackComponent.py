@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map, range
 from .ControlSurfaceComponent import ControlSurfaceComponent
 from .Dependency import depends
 from .Util import product
@@ -8,7 +6,7 @@ NUM_PADS_Y = 4
 
 def _validate_matrix(matrix):
     if matrix.width() > NUM_PADS_X or matrix.height() > NUM_PADS_Y:
-        raise RuntimeError('The provided button matrix should not be bigger than %dx%d' % (
+        raise RuntimeError("The provided button matrix should not be bigger than %dx%d" % (
          NUM_PADS_X, NUM_PADS_Y))
 
 

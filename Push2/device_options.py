@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from Live import DeviceParameter
 from ableton.v2.base import EventObject, Slot, clamp, const, listenable_property, listens, liveobj_valid
 
@@ -8,7 +7,7 @@ class DeviceTriggerOption(EventObject):
     def __init__(self, name=None, default_label=None, callback=None, is_active=None, *a, **k):
         (super(DeviceTriggerOption, self).__init__)(*a, **k)
         self.trigger = callback
-        self._name = name or 'Option'
+        self._name = name or "Option"
         self._default_label = default_label or self._name
         self._is_active_callback = is_active or const(True)
 
@@ -47,7 +46,7 @@ class DeviceSwitchOption(DeviceTriggerOption):
         self._num_items = 2
         if liveobj_valid(parameter):
             if parameter.is_quantized:
-                self._parameter_labels = [item.replace(' ', '') for item in parameter.value_items]
+                self._parameter_labels = [item.replace(" ", "") for item in parameter.value_items]
                 self._num_items = max(len(parameter.value_items), 1)
         self.notify_active_index()
         self.notify_active()
@@ -61,7 +60,7 @@ class DeviceSwitchOption(DeviceTriggerOption):
             return clamp(int(self._parameter.value), 0, self._num_items - 1)
         return 0
 
-    @listens('value')
+    @listens("value")
     def __on_value_changed(self):
         self.notify_active_index()
 
@@ -77,8 +76,8 @@ class DeviceSwitchOption(DeviceTriggerOption):
 
 
 class DeviceOnOffOption(DeviceTriggerOption):
-    ON_LABEL = 'On'
-    OFF_LABEL = 'Off'
+    ON_LABEL = "On"
+    OFF_LABEL = "Off"
 
     def __init__(self, name=None, property_host=None, value_property_name='value', state_property_name='state', *a, **k):
         (super(DeviceOnOffOption, self).__init__)(*a, callback=self.cycle_index, name=name, **k)
@@ -117,6 +116,6 @@ class DeviceOnOffOption(DeviceTriggerOption):
 
     @property
     def default_label(self):
-        return '%s %s' % (
+        return "%s %s" % (
          self._default_label,
          self.ON_LABEL if self._property_value() else self.OFF_LABEL)

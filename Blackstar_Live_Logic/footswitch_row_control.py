@@ -1,9 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 import weakref, Live
 from ableton.v2.base import const, depends, listens, mixin
 from ableton.v2.control_surface.control import ButtonControl, ControlList, control_list
-PULSE_COLORS = set(['Beat_Pulse', 'Subdivision_Pulse'])
+PULSE_COLORS = set(["Beat_Pulse", "Subdivision_Pulse"])
 PULSE_LENGTH_FRACTION = 0.2
 
 def footswitch_row_control(*a, **k):
@@ -43,17 +42,17 @@ class FootswitchRowControl(ControlList):
         def update_time(self, time):
             beat = time.beats
             if beat != self._last_beat:
-                self._update_led_pulse('Beat_Pulse', True)
+                self._update_led_pulse("Beat_Pulse", True)
                 self._beat_pulse_end_pulse_timer.start()
             self._last_beat = beat
             sub_division = time.sub_division
             if sub_division != self._last_sub_division:
                 if sub_division % 2 != 0:
-                    self._update_led_pulse('Subdivision_Pulse', True)
+                    self._update_led_pulse("Subdivision_Pulse", True)
                     self._subdivision_pulse_end_pulse_timer.start()
             self._last_sub_division = sub_division
 
-        @listens('tempo')
+        @listens("tempo")
         def __on_tempo_changed(self):
             self._init_led_flashing(self.song.tempo)
 
@@ -74,11 +73,10 @@ class FootswitchRowControl(ControlList):
             seconds_per_beat = old_div(60.0, tempo)
             subdivision_pulse_pulse_length = PULSE_LENGTH_FRACTION * old_div(seconds_per_beat, 2.0)
             beat_pulse_pulse_length = PULSE_LENGTH_FRACTION * seconds_per_beat
-            self._subdivision_pulse_end_pulse_timer = make_led_end_pulse_timer('Subdivision_Pulse', subdivision_pulse_pulse_length)
-            self._beat_pulse_end_pulse_timer = make_led_end_pulse_timer('Beat_Pulse', beat_pulse_pulse_length)
+            self._subdivision_pulse_end_pulse_timer = make_led_end_pulse_timer("Subdivision_Pulse", subdivision_pulse_pulse_length)
+            self._beat_pulse_end_pulse_timer = make_led_end_pulse_timer("Beat_Pulse", beat_pulse_pulse_length)
 
         def _update_led_pulse(self, pulse_type, on):
-            for control in filter(lambda c: c._control_element
-, self):
+            for control in filter((lambda c: c._control_element), self):
                 if control.color == pulse_type:
-                    control._control_element.set_light('DefaultButton.On' if on else 'DefaultButton.Off')
+                    control._control_element.set_light("DefaultButton.On" if on else "DefaultButton.Off")

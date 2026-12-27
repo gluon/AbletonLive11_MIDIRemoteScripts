@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 from ableton.v2.base import clamp, listens, liveobj_valid
 from ableton.v2.control_surface.control import InputControl, MappedControl, MappedSensitivitySettingControl, SendValueMixin, is_internal_parameter
@@ -35,7 +34,7 @@ class MappedAbsoluteControl(MappedControl):
                 else:
                     self._control_element.release_parameter()
 
-        @listens('value')
+        @listens("value")
         def _control_value(self, value):
             mapped_parameter = self.mapped_parameter
             if mapped_parameter.is_quantized:

@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from _Framework import Task
-from _Framework.CompoundComponent import CompoundComponent
-from _Framework.ScrollComponent import ScrollComponent
+from _Framework.CompoundComponent import CompoundComponent as CompoundComponent
+from _Framework.ScrollComponent import ScrollComponent as ScrollComponent
 from _Framework.ViewControlComponent import BasicSceneScroller, TrackScroller
 
 def is_recording_clip(tracks, check_arrangement):
@@ -61,8 +59,9 @@ class ArmingTrackScrollComponent(ScrollComponent):
             if not is_recording_clip(tracks, check_arrangement):
                 if song.exclusive_arm:
                     for track in tracks:
-                        if track.can_be_armed and track != track_to_arm:
-                            track.arm = False
+                        if track.can_be_armed:
+                            if track != track_to_arm:
+                                track.arm = False
 
                 track_to_arm.arm = True
                 track_to_arm.view.select_instrument()
@@ -81,7 +80,7 @@ class SessionNavigationComponent(CompoundComponent):
 
     def __init__(self, *a, **k):
         (super(SessionNavigationComponent, self).__init__)(*a, **k)
-        self._scroll_tracks, self._scroll_scenes = self.register_components(ArmingTrackScrollComponent(TrackScroller()), ScrollComponent(BasicSceneScroller()))
+        (self._scroll_tracks, self._scroll_scenes) = self.register_components(ArmingTrackScrollComponent(TrackScroller()), ScrollComponent(BasicSceneScroller()))
         song = self.song()
         view = song.view
         self.register_slot(song, self._scroll_tracks.update, "visible_tracks")

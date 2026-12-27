@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens
 from ableton.v2.control_surface import Component
 from . import sysex
@@ -35,11 +34,11 @@ class HardwareSettingsComponent(Component):
                 self._memory_preset_switch.send_value(preset_index)
                 self._selected_preset = preset_index
 
-    @listens('value')
+    @listens("value")
     def _on_memory_preset_changed(self, preset_info):
         self._selected_preset = preset_info[0]
 
-    @listens('value')
+    @listens("value")
     def _on_memory_preset_select_mode_enabled(self, enabled_info):
         enabled = enabled_info[0]
         self.notify_daw_preset(not enabled and self._selected_preset == sysex.DAW_MEMORY_PRESET_INDEX)

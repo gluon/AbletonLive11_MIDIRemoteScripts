@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 NavDirection = Live.Application.Application.View.NavDirection
 from .CompoundComponent import CompoundComponent
@@ -105,16 +104,16 @@ class ViewControlComponent(CompoundComponent):
 
     def __init__(self, *a, **k):
         (super(ViewControlComponent, self).__init__)(*a, **k)
-        self._scroll_tracks, self._scroll_scene_list, self._scroll_scenes = self.register_components(ScrollComponent(TrackScroller()), ScrollComponent(SceneListScroller()), ScrollComponent(SceneScroller()))
+        (self._scroll_tracks, self._scroll_scene_list, self._scroll_scenes) = self.register_components(ScrollComponent(TrackScroller()), ScrollComponent(SceneListScroller()), ScrollComponent(SceneScroller()))
         song = self.song()
         view = song.view
-        self.register_slot(song, self._scroll_tracks.update, 'visible_tracks')
-        self.register_slot(song, self._scroll_tracks.update, 'return_tracks')
-        self.register_slot(song, self._scroll_scenes.update, 'scenes')
-        self.register_slot(song, self._scroll_scene_list.update, 'scenes')
-        self.register_slot(view, self._scroll_tracks.update, 'selected_track')
-        self.register_slot(view, self._scroll_scenes.update, 'selected_scene')
-        self.register_slot(view, self._scroll_scene_list.update, 'selected_scene')
+        self.register_slot(song, self._scroll_tracks.update, "visible_tracks")
+        self.register_slot(song, self._scroll_tracks.update, "return_tracks")
+        self.register_slot(song, self._scroll_scenes.update, "scenes")
+        self.register_slot(song, self._scroll_scene_list.update, "scenes")
+        self.register_slot(view, self._scroll_tracks.update, "selected_track")
+        self.register_slot(view, self._scroll_scenes.update, "selected_scene")
+        self.register_slot(view, self._scroll_scene_list.update, "selected_scene")
 
     def set_next_track_button(self, button):
         self._scroll_tracks.set_scroll_down_button(button)
@@ -137,10 +136,9 @@ class ViewControlComponent(CompoundComponent):
     def show_view(self, view):
         app_view = self.application().view
         try:
-            if not view == 'Detail/DeviceChain':
-                pass
-            if not app_view.is_view_visible('Detail'):
-                app_view.show_view('Detail')
+            if view == "Detail/DeviceChain" or "Detail/Clip":
+                if not app_view.is_view_visible("Detail"):
+                    app_view.show_view("Detail")
             if not app_view.is_view_visible(view):
                 app_view.show_view(view)
         except RuntimeError:
@@ -148,9 +146,8 @@ class ViewControlComponent(CompoundComponent):
 
     def focus_view(self, view):
         app_view = self.application().view
-        if not view == 'Detail/DeviceChain':
-            pass
-        if not app_view.is_view_visible('Detail'):
-            app_view.show_view('Detail')
+        if view == "Detail/DeviceChain" or "Detail/Clip":
+            if not app_view.is_view_visible("Detail"):
+                app_view.show_view("Detail")
         if not app_view.is_view_visible(view):
             app_view.focus_view(view)

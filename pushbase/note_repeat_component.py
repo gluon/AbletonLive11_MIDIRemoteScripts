@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object, range
 from past.utils import old_div
 from ableton.v2.base import listens, task
 from ableton.v2.control_surface import Component
@@ -39,8 +37,8 @@ class NoteRepeatComponent(Component):
         self._last_record_quantization = None
         self._note_repeat = None
         self._options = OptionsComponent(parent=self)
-        self._options.selected_color = 'NoteRepeat.RateSelected'
-        self._options.unselected_color = 'NoteRepeat.RateUnselected'
+        self._options.selected_color = "NoteRepeat.RateSelected"
+        self._options.unselected_color = "NoteRepeat.RateUnselected"
         self._options.option_names = list(map(str, list(range(8))))
         self._options.selected_option = DEFAULT_INDEX
         self._on_selected_option_changed.subject = self._options
@@ -58,7 +56,7 @@ class NoteRepeatComponent(Component):
     def _update_aftertouch(self):
         if self._aftertouch:
             if self.is_enabled():
-                self._aftertouch.send_value('polyphonic')
+                self._aftertouch.send_value("polyphonic")
 
     def set_aftertouch_control(self, control):
         self._aftertouch = control
@@ -79,9 +77,9 @@ class NoteRepeatComponent(Component):
             element.reset()
 
     def _get_repeat_rate(self):
-        return self.song.view.selected_track.get_data('push-note-repeat-rate', DEFAULT_RATE)
+        return self.song.view.selected_track.get_data("push-note-repeat-rate", DEFAULT_RATE)
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._options.selected_option = self._get_repeat_rate_index()
         self._on_selected_option_changed(self._options.selected_option)
@@ -110,11 +108,11 @@ class NoteRepeatComponent(Component):
 
         self._tasks.parent_task.add(task.run(doit))
 
-    @listens('selected_option')
+    @listens("selected_option")
     def _on_selected_option_changed(self, option):
         self._note_repeat.repeat_rate = NOTE_REPEAT_RATES[option]
         self._options.selected_option = option
-        self.song.view.selected_track.set_data('push-note-repeat-rate', NOTE_REPEAT_RATES[option])
+        self.song.view.selected_track.set_data("push-note-repeat-rate", NOTE_REPEAT_RATES[option])
 
     def _update_note_repeat(self, enabled=False):
         self._on_selected_option_changed(self._get_repeat_rate_index())
@@ -127,7 +125,7 @@ class NoteRepeatEnabler(Component):
     def __init__(self, note_repeat=None, *a, **k):
         (super(NoteRepeatEnabler, self).__init__)(*a, **k)
         self.note_repeat_component = NoteRepeatComponent(note_repeat=note_repeat,
-          name='Note_Repeat',
+          name="Note_Repeat",
           parent=self,
           is_enabled=False)
         self._NoteRepeatEnabler__on_selected_track_changed.subject = self.song.view
@@ -144,7 +142,7 @@ class NoteRepeatEnabler(Component):
     def repeat_button(self, button):
         self._toggle_note_repeat()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._restore_note_repeat_enabled_state()
         self.repeat_button.enabled = not self.song.view.selected_track.has_audio_input
@@ -155,11 +153,11 @@ class NoteRepeatEnabler(Component):
 
     def _set_note_repeat_enabled(self, is_enabled):
         self.note_repeat_component.set_enabled(is_enabled)
-        self.song.view.selected_track.set_data('push-note-repeat-enabled', is_enabled)
-        self.repeat_button.color = 'DefaultButton.Alert' if is_enabled else 'DefaultButton.On'
+        self.song.view.selected_track.set_data("push-note-repeat-enabled", is_enabled)
+        self.repeat_button.color = "DefaultButton.Alert" if is_enabled else "DefaultButton.On"
 
     def _restore_note_repeat_enabled_state(self):
         self._set_note_repeat_enabled(self._get_note_repeat_enabled())
 
     def _get_note_repeat_enabled(self):
-        return self.song.view.selected_track.get_data('push-note-repeat-enabled', False)
+        return self.song.view.selected_track.get_data("push-note-repeat-enabled", False)

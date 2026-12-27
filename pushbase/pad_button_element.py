@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import const
 from ableton.v2.control_surface.elements import ButtonElement
 
@@ -9,7 +8,7 @@ class PadButtonElement(ButtonElement):
 
     def __init__(self, pad_id=None, pad_sensitivity_update=None, *a, **k):
         (super(PadButtonElement, self).__init__)(*a, **k)
-        self._sensitivity_profile = 'default'
+        self._sensitivity_profile = "default"
         self._pad_id = pad_id
         self._pad_sensitivity_update = pad_sensitivity_update
 
@@ -25,5 +24,5 @@ class PadButtonElement(ButtonElement):
     sensitivity_profile = property(_get_sensitivity_profile, _set_sensitivity_profile)
 
     def reset(self):
-        self.sensitivity_profile = 'default'
+        self.sensitivity_profile = "default"
         super(PadButtonElement, self).reset()

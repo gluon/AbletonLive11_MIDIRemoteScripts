@@ -1,13 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ClipSlotComponent import ClipSlotComponent
+from _Framework.ClipSlotComponent import ClipSlotComponent as ClipSlotComponent
 from _Framework.Control import ButtonControl
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.Dependency import depends
-from _Framework.SceneComponent import SceneComponent
-from _Framework.SessionComponent import SessionComponent
-from _Framework.SessionZoomingComponent import SessionZoomingComponent
+from _Framework.SceneComponent import SceneComponent as SceneComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SessionZoomingComponent import SessionZoomingComponent as SessionZoomingComponent
 from _Framework.SubjectSlot import subject_slot, subject_slot_group
 from _Framework.Util import find_if, in_range
 from .ClipActionsComponent import double_clip, duplicate_clip
@@ -32,12 +30,12 @@ class SpecialClipSlotComponent(ClipSlotComponent):
     def _do_select_clip(self, clip_slot):
         super(SpecialClipSlotComponent, self)._do_select_clip(clip_slot)
         if self._clip_slot is not None:
-            if not self.application().view.is_view_visible('Detail'):
-                self.application().view.show_view('Detail')
-            if not self.application().view.is_view_visible('Detail/Clip'):
-                self.application().view.show_view('Detail/Clip')
+            if not self.application().view.is_view_visible("Detail"):
+                self.application().view.show_view("Detail")
+            if not self.application().view.is_view_visible("Detail/Clip"):
+                self.application().view.show_view("Detail/Clip")
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _launch_button_value(self, value):
         if self.is_enabled():
             if self._clip_slot is not None:
@@ -88,9 +86,9 @@ class SpecialClipSlotComponent(ClipSlotComponent):
                 if not track.arm:
                     if self.song().exclusive_arm:
                         for t in self.song().tracks:
-                            if t.can_be_armed:
-                                if t.arm:
-                                    t.arm = False
+                            if t.can_be_armed and t.arm:
+                                t.arm = False
+
                     track.arm = True
                     if self.song().view.selected_track != track:
                         self.song().view.selected_track = track
@@ -109,20 +107,18 @@ class SpecialSceneComponent(SceneComponent):
     def set_duplicate_button(self, button):
         self._duplicate_button = button
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _launch_value(self, value):
         if self.is_enabled():
             if self._scene != None:
                 if self._select_button and self._select_button.is_pressed() and value:
                     self._do_select_scene(self._scene)
+                elif self._delete_button and self._delete_button.is_pressed() and value:
+                    self._do_delete_scene(self._scene)
+                elif self._duplicate_button and self._duplicate_button.is_pressed() and value:
+                    self._do_duplicate_scene()
                 else:
-                    if self._delete_button and self._delete_button.is_pressed() and value:
-                        self._do_delete_scene(self._scene)
-                    else:
-                        if self._duplicate_button and self._duplicate_button.is_pressed() and value:
-                            self._do_duplicate_scene()
-                        else:
-                            self._do_launch_scene(value)
+                    self._do_launch_scene(value)
 
     def _do_duplicate_scene(self):
         try:
@@ -138,14 +134,14 @@ class SpecialSceneComponent(SceneComponent):
 
 class SpecialSessionComponent(SessionComponent):
     scene_component_type = SpecialSceneComponent
-    delete_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
-    quantize_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
-    double_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
-    duplicate_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
+    delete_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
+    quantize_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
+    double_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
+    duplicate_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
 
     def __init__(self, *a, **k):
         self._stop_scene_clip_buttons = None
@@ -178,17 +174,15 @@ class SpecialSessionComponent(SessionComponent):
             button.reset()
         super(SpecialSessionComponent, self).set_stop_all_clips_button(button)
 
-    @subject_slot_group('value')
+    @subject_slot_group("value")
     def _on_stop_scene_value(self, value, button):
         if self.is_enabled():
-            if not (value is not 0 or button.is_momentary()):
+            if value != 0 or not button.is_momentary():
                 scene_index = list(self._stop_scene_clip_buttons).index(button) + self.scene_offset()
                 for track in self.tracks_to_use():
                     if in_range(scene_index, 0, len(track.clip_slots)):
-                        if not track.playing_slot_index == scene_index:
-                            if track.fired_slot_index == scene_index:
-                                pass
-                        track.stop_all_clips()
+                        if track.playing_slot_index == scene_index or track.fired_slot_index == scene_index:
+                            track.stop_all_clips()
 
     def update_navigation_buttons(self):
         self._vertical_banking.update()
@@ -258,28 +252,25 @@ class SpecialSessionComponent(SessionComponent):
     def _update_stop_all_clips_button(self):
         button = self._stop_all_button
         if button:
-            value_to_send = 'Session.StoppedClip'
+            value_to_send = "Session.StoppedClip"
             tracks = self.tracks_to_use()
-            if find_if(lambda x: x.playing_slot_index >= 0 and x.fired_slot_index != -2
-, tracks):
+            if find_if((lambda x: x.playing_slot_index >= 0 and x.fired_slot_index != -2), tracks):
                 value_to_send = self._stop_clip_value
-            else:
-                if find_if(lambda x: x.fired_slot_index == -2
-, tracks):
-                    value_to_send = self._stop_clip_triggered_value
+            elif find_if((lambda x: x.fired_slot_index == -2), tracks):
+                value_to_send = self._stop_clip_triggered_value
             if value_to_send is None:
                 button.turn_off()
             else:
                 button.set_light(value_to_send)
 
-    @subject_slot_group('fired_slot_index')
+    @subject_slot_group("fired_slot_index")
     def _on_fired_slot_index_changed(self, track_index):
         button_index = track_index - self.track_offset()
         self._update_stop_clips_led(button_index)
         self._update_stop_scene_clip_buttons()
         self._update_stop_all_clips_button()
 
-    @subject_slot_group('playing_slot_index')
+    @subject_slot_group("playing_slot_index")
     def _on_playing_slot_index_changed(self, track_index):
         button_index = track_index - self.track_offset()
         self._update_stop_clips_led(button_index)
@@ -310,7 +301,7 @@ class SpecialSessionZoomingComponent(SessionZoomingComponent):
 
 
 class SessionZoomingManagerComponent(ControlSurfaceComponent):
-    session_zooming_button = ButtonControl(color='Session.Enabled')
+    session_zooming_button = ButtonControl(color="Session.Enabled")
 
     def __init__(self, modes, *a, **k):
         self._modes = modes
@@ -323,11 +314,11 @@ class SessionZoomingManagerComponent(ControlSurfaceComponent):
 
     @session_zooming_button.pressed_delayed
     def session_zooming_button(self, button):
-        self._modes.selected_mode = 'prioritized_session_zooming_mode'
+        self._modes.selected_mode = "prioritized_session_zooming_mode"
 
     @session_zooming_button.released_immediately
     def session_zooming_button(self, button):
-        self._modes.selected_mode = 'session_mode'
+        self._modes.selected_mode = "session_mode"
 
     @session_zooming_button.released_delayed
     def session_zooming_button(self, button):

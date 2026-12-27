@@ -1,4 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
 import Live
 from ableton.v2.base import clamp, listens, liveobj_valid, old_round
@@ -18,16 +17,16 @@ def hex_to_channels(color_in_hex):
 
 
 monitoring_states = Live.Track.Track.monitoring_states
-MONITORING_STATES_TO_STR = {monitoring_states.IN: 'In', 
- monitoring_states.AUTO: 'Auto', 
- monitoring_states.OFF: 'Off'}
+MONITORING_STATES_TO_STR = {(monitoring_states.IN): "In", 
+ (monitoring_states.AUTO): "Auto", 
+ (monitoring_states.OFF): "Off"}
 
 def has_monitoring_state(track):
     return liveobj_valid(track) and track.can_be_armed
 
 
 class ChannelStripComponent(ChannelStripComponentBase, Messenger):
-    empty_color = 'DefaultButton.Disabled'
+    empty_color = "DefaultButton.Disabled"
     monitoring_state_button = ButtonControl()
     pan_encoder_color_field = ColorSysexControl()
     track_color_field = ColorSysexControl()
@@ -73,15 +72,15 @@ class ChannelStripComponent(ChannelStripComponentBase, Messenger):
 
     def _message_monitoring_state(self):
         track = self.track
-        self.message(track.name, 'Monitor {}'.format(MONITORING_STATES_TO_STR[track.current_monitoring_state]))
+        self.message(track.name, "Monitor {}".format(MONITORING_STATES_TO_STR[track.current_monitoring_state]))
 
     def _update_monitoring_state_button(self):
         color = self.empty_color
         if liveobj_valid(self.track):
             if has_monitoring_state(self.track):
-                color = 'Monitor.{}'.format(MONITORING_STATES_TO_STR[self.track.current_monitoring_state])
+                color = "Monitor.{}".format(MONITORING_STATES_TO_STR[self.track.current_monitoring_state])
             else:
-                color = 'Monitor.Disabled'
+                color = "Monitor.Disabled"
         self.monitoring_state_button.color = color
 
     def _update_volume_led(self):
@@ -97,52 +96,52 @@ class ChannelStripComponent(ChannelStripComponentBase, Messenger):
             self.message(track.name, str(track.mixer_device.volume))
 
     def _update_pan_encoder_color_field(self):
-        self.pan_encoder_color_field.color = 'Mixer.Pan' if liveobj_valid(self.track) else 'DefaultButton.Disabled'
+        self.pan_encoder_color_field.color = "Mixer.Pan" if liveobj_valid(self.track) else "DefaultButton.Disabled"
 
     def _update_pan_value_display(self):
         track = self.track
-        self.pan_value_display_data_source.set_display_string(str(track.mixer_device.panning) if liveobj_valid(track) else '')
+        self.pan_value_display_data_source.set_display_string(str(track.mixer_device.panning) if liveobj_valid(track) else "")
 
     def _update_track_color_field(self):
         self.track_color_field.color = color_for_track(self.track)
 
     def _update_select_button(self):
         track = self.track
-        color = 'DefaultButton.Disabled'
+        color = "DefaultButton.Disabled"
         if liveobj_valid(track):
             if track == self.song.view.selected_track:
                 color = color_for_track(track)
             else:
-                color = 'Mixer.TrackSelect'
+                color = "Mixer.TrackSelect"
         self.select_button.color = color
 
     def _update_track_selection_field(self):
         self.track_selection_field.is_on = self.track == self.song.view.selected_track
 
-    @listens('current_monitoring_state')
+    @listens("current_monitoring_state")
     def __on_track_monitoring_state_changed(self):
         self._update_monitoring_state_button()
 
-    @listens('value')
+    @listens("value")
     def __on_volume_changed(self):
         self._update_volume_led()
 
-    @listens('value')
+    @listens("value")
     def __on_pan_changed(self):
         self._update_pan_value_display()
 
-    @listens('color')
+    @listens("color")
     def __on_track_color_changed(self):
         self._update_track_color_field()
         self._update_select_button()
         self._update_volume_led()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_select_button()
         self._update_track_selection_field()
 
-    @listens('value')
+    @listens("value")
     def __on_volume_control_value_received(self, _):
         self._message_volume_value()
 

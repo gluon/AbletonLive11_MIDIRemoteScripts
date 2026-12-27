@@ -1,12 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import listenable_property
 from ..component import Component
 from ..control import ToggleButtonControl
 from ..elements import NullFullVelocity
 
 class AccentComponent(Component):
-    accent_button = ToggleButtonControl(toggled_color='Accent.On',
-      untoggled_color='Accent.Off')
+    accent_button = ToggleButtonControl(toggled_color="Accent.On",
+      untoggled_color="Accent.Off")
 
     def __init__(self, *a, **k):
         (super(AccentComponent, self).__init__)(*a, **k)

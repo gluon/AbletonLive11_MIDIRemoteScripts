@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from . import Defaults, Task
 from .Control import ButtonControl
 from .ControlSurfaceComponent import ControlSurfaceComponent
@@ -26,8 +24,8 @@ class ScrollComponent(ControlSurfaceComponent, Scrollable):
     default_scrollable = Scrollable()
     default_pager = Scrollable()
     _scrollable = default_scrollable
-    default_scroll_skin = dict(color='Enabled',
-      pressed_color='Pressed',
+    default_scroll_skin = dict(color="Enabled",
+      pressed_color="Pressed",
       disabled_color=False)
     scroll_up_button = ButtonControl(**default_scroll_skin)
     scroll_down_button = ButtonControl(**default_scroll_skin)

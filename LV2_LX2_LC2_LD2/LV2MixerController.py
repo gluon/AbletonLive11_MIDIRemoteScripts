@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import old_hasattr
 from .consts import *
@@ -8,8 +6,8 @@ from .ParamMap import ParamMap
 
 class LV2MixerController(FaderfoxMixerController):
     __module__ = __name__
-    __doc__ = 'Mixer parameters of LX2'
-    __filter_funcs__ = ['update_display', 'log']
+    __doc__ = "Mixer parameters of LX2"
+    __filter_funcs__ = ["update_display", "log"]
 
     def __init__(self, parent):
         LV2MixerController.realinit(self, parent)
@@ -42,8 +40,9 @@ class LV2MixerController(FaderfoxMixerController):
                     track.remove_arm_listener(self.on_track_arm_changed)
                 track.remove_mute_listener(self.on_track_mute_changed)
                 track.remove_solo_listener(self.on_track_solo_changed)
-                if old_hasattr(track, 'current_monitoring_state'):
+                if old_hasattr(track, "current_monitoring_state"):
                     track.remove_current_monitoring_state_listener(self.on_track_monitoring_changed)
+
         self.tracks_with_listener = []
 
     def disconnect(self):
@@ -80,13 +79,12 @@ class LV2MixerController(FaderfoxMixerController):
                 track = tracks[idx]
                 if track.can_be_armed:
                     track.add_arm_listener(self.on_track_arm_changed)
-                else:
-                    track.add_mute_listener(self.on_track_mute_changed)
-                    track.add_solo_listener(self.on_track_solo_changed)
-                    if old_hasattr(track, 'current_monitoring_state'):
-                        track.add_current_monitoring_state_listener(self.on_track_monitoring_changed)
-                        self.log('added track %s to monitoring')
-                    self.tracks_with_listener += [track]
+                track.add_mute_listener(self.on_track_mute_changed)
+                track.add_solo_listener(self.on_track_solo_changed)
+                if old_hasattr(track, "current_monitoring_state"):
+                    track.add_current_monitoring_state_listener(self.on_track_monitoring_changed)
+                    self.log("added track %s to monitoring")
+                self.tracks_with_listener += [track]
 
         FaderfoxMixerController.map_track_params(self, script_handle, midi_map_handle)
         self.reset_status_cache()
@@ -107,30 +105,30 @@ class LV2MixerController(FaderfoxMixerController):
                 if not old_hasattr(track, attr):
                     continue
                 if not track.can_be_armed:
-                    if attr == 'arm':
+                    if attr == "arm":
                         continue
                 status = track.__getattribute__(attr)
-                if attr == 'mute':
+                if attr == "mute":
                     status = not status
-                if attr == 'current_monitoring_state':
-                    self.log('current monitoring state of %s : %s' % (track, status))
+                if attr == "current_monitoring_state":
+                    self.log("current monitoring state of %s : %s" % (track, status))
                     status = status != 2
-                    self.log('status is now %s' % track.monitoring_states.OFF)
+                    self.log("status is now %s" % track.monitoring_states.OFF)
             if self.status_cache[attr][idx] != status:
                 self.send_track_status_midi(status, notes[idx])
                 self.status_cache[attr][idx] = status
 
     def set_tracks_mute_status(self):
-        self.set_tracks_status('mute', MUTE_NOTES)
+        self.set_tracks_status("mute", MUTE_NOTES)
 
     def set_tracks_arm_status(self):
-        self.set_tracks_status('arm', ARM_NOTES)
+        self.set_tracks_status("arm", ARM_NOTES)
 
     def set_tracks_solo_status(self):
-        self.set_tracks_status('solo', SOLO_NOTES)
+        self.set_tracks_status("solo", SOLO_NOTES)
 
     def set_tracks_monitoring_status(self):
-        self.set_tracks_status('current_monitoring_state', MONITOR_NOTES)
+        self.set_tracks_status("current_monitoring_state", MONITOR_NOTES)
 
     def on_track_arm_changed(self):
         self.set_tracks_arm_status()
@@ -142,5 +140,5 @@ class LV2MixerController(FaderfoxMixerController):
         self.set_tracks_solo_status()
 
     def on_track_monitoring_changed(self):
-        self.log('monitoring state changed')
+        self.log("monitoring state changed")
         self.set_tracks_monitoring_status()

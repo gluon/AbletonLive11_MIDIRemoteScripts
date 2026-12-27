@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, round
 from past.utils import old_div
 from contextlib import contextmanager
 from ableton.v2.base import EventObject, find_if, index_if, listenable_property, listens, liveobj_valid, task
@@ -21,10 +19,10 @@ class NoteLayout(EventObject):
         self._song = song
         self._scale = self._get_scale_from_name(self._song.scale_name)
         self._preferences = preferences
-        self._is_in_key = self._preferences.setdefault('is_in_key', True)
-        self._is_fixed = self._preferences.setdefault('is_fixed', False)
-        self._interval = self._song.get_data('push-note-layout-interval', 3)
-        self._is_horizontal = self._song.get_data('push-note-layout-horizontal', True)
+        self._is_in_key = self._preferences.setdefault("is_in_key", True)
+        self._is_fixed = self._preferences.setdefault("is_fixed", False)
+        self._interval = self._song.get_data("push-note-layout-interval", 3)
+        self._is_horizontal = self._song.get_data("push-note-layout-horizontal", True)
         self._NoteLayout__on_root_note_changed.subject = self._song
         self._NoteLayout__on_scale_name_changed.subject = self._song
 
@@ -57,7 +55,7 @@ class NoteLayout(EventObject):
     @is_in_key.setter
     def is_in_key(self, is_in_key):
         self._is_in_key = is_in_key
-        self._preferences['is_in_key'] = self._is_in_key
+        self._preferences["is_in_key"] = self._is_in_key
         self.notify_is_in_key(self._is_in_key)
 
     @listenable_property
@@ -67,7 +65,7 @@ class NoteLayout(EventObject):
     @is_fixed.setter
     def is_fixed(self, is_fixed):
         self._is_fixed = is_fixed
-        self._preferences['is_fixed'] = self._is_fixed
+        self._preferences["is_fixed"] = self._is_fixed
         self.notify_is_fixed(self._is_fixed)
 
     @listenable_property
@@ -78,7 +76,7 @@ class NoteLayout(EventObject):
     def interval(self, interval):
         if interval != self._interval:
             self._interval = interval
-            self._song.set_data('push-note-layout-interval', interval)
+            self._song.set_data("push-note-layout-interval", interval)
             self.notify_interval(interval)
 
     @listenable_property
@@ -89,18 +87,17 @@ class NoteLayout(EventObject):
     def is_horizontal(self, is_horizontal):
         if is_horizontal != self._is_horizontal:
             self._is_horizontal = is_horizontal
-            self._song.set_data('push-note-layout-horizontal', is_horizontal)
+            self._song.set_data("push-note-layout-horizontal", is_horizontal)
             self.notify_is_horizontal(is_horizontal)
 
     def _get_scale_from_name(self, name):
-        return find_if(lambda scale: scale.name == name
-, SCALES) or DEFAULT_SCALE
+        return find_if((lambda scale: scale.name == name), SCALES) or DEFAULT_SCALE
 
-    @listens('root_note')
+    @listens("root_note")
     def __on_root_note_changed(self):
         self.notify_root_note(self._song.root_note)
 
-    @listens('scale_name')
+    @listens("scale_name")
     def __on_scale_name_changed(self):
         self._scale = self._get_scale_from_name(self._song.scale_name)
         self.notify_scale(self._scale)
@@ -121,7 +118,7 @@ class InstrumentComponent(PlayableComponent, Slideable, Messenger):
         self._has_notes = [False] * 128
         self._has_notes_pattern = self._get_pattern(0)
         self._aftertouch_control = None
-        self._aftertouch_mode = 'mono'
+        self._aftertouch_mode = "mono"
         self._show_notifications = True
         self._InstrumentComponent__on_detail_clip_changed.subject = self.song.view
         self._InstrumentComponent__on_detail_clip_changed()
@@ -134,10 +131,10 @@ class InstrumentComponent(PlayableComponent, Slideable, Messenger):
 
         self._update_pattern()
 
-    @listens('detail_clip')
+    @listens("detail_clip")
     def __on_detail_clip_changed(self):
         clip = self.song.view.detail_clip
-        self.set_detail_clip(clip if (liveobj_valid(clip)) and (clip.is_midi_clip) else None)
+        self.set_detail_clip(clip if (liveobj_valid(clip) and clip.is_midi_clip) else None)
 
     def set_detail_clip(self, clip):
         if clip != self._detail_clip:
@@ -147,7 +144,7 @@ class InstrumentComponent(PlayableComponent, Slideable, Messenger):
             self._on_loop_end_changed.subject = clip
             self._on_clip_notes_changed()
 
-    @listens('notes')
+    @listens("notes")
     def _on_clip_notes_changed(self):
         if self._detail_clip:
             self._has_notes = [
@@ -163,11 +160,11 @@ class InstrumentComponent(PlayableComponent, Slideable, Messenger):
 
         self.notify_contents()
 
-    @listens('loop_start')
+    @listens("loop_start")
     def _on_loop_start_changed(self):
         self._on_loop_selection_changed()
 
-    @listens('loop_end')
+    @listens("loop_end")
     def _on_loop_end_changed(self):
         self._on_loop_selection_changed()
 
@@ -198,19 +195,20 @@ class InstrumentComponent(PlayableComponent, Slideable, Messenger):
 
     @property
     def position_count(self):
-        if not self._note_layout.is_in_key:
+        if (not self._note_layout.is_in_key):
             return 139
-        offset = self.page_offset
-        octaves = 11 if self._note_layout.notes[0] < 8 else 10
-        return offset + len(self._note_layout.notes) * octaves
+        else:
+            offset = self.page_offset
+            octaves = (11 if (self._note_layout.notes[0] < 8) else 10)
+            return (offset + (len(self._note_layout.notes) * octaves))
 
     def _first_scale_note_offset(self):
-        if not self._note_layout.is_in_key:
+        if (not self._note_layout.is_in_key):
             return self._note_layout.notes[0]
-        if self._note_layout.notes[0] == 0:
-            return 0
-        return len(self._note_layout.notes) - index_if(lambda n: n >= 12
-, self._note_layout.notes)
+        else:
+            if (self._note_layout.notes[0] == 0):
+                return 0
+            return (len(self._note_layout.notes) - index_if((lambda n: (n >= 12)), self._note_layout.notes))
 
     @property
     def page_offset(self):
@@ -321,7 +319,7 @@ class InstrumentComponent(PlayableComponent, Slideable, Messenger):
     def show_pitch_range_notification(self):
         if self.is_enabled():
             if self.show_notifications:
-                self.show_notification('Play {start_note} to {end_note}'.format(start_note=(pitch_index_to_string(self.pattern.note(0, 0).index)),
+                self.show_notification("Play {start_note} to {end_note}".format(start_note=(pitch_index_to_string(self.pattern.note(0, 0).index)),
                   end_note=(pitch_index_to_string(self.pattern.note(self.width - 1, self.height - 1).index))))
 
     def _update_scale(self):
@@ -353,19 +351,18 @@ class InstrumentComponent(PlayableComponent, Slideable, Messenger):
 
     def _update_button_color(self, button):
         note_info = self._get_note_info_for_coordinate(button.coordinate)
-        button.color = 'Instrument.' + note_info.color
+        button.color = "Instrument." + note_info.color
 
     def _button_should_be_enabled(self, button):
         return self._get_note_info_for_coordinate(button.coordinate).index != None
 
     def _note_translation_for_button(self, button):
         note_info = self._get_note_info_for_coordinate(button.coordinate)
-        return (
-         note_info.index, note_info.channel)
+        return (note_info.index, note_info.channel)
 
     def _set_button_control_properties(self, button):
         super(InstrumentComponent, self)._set_button_control_properties(button)
-        button.sensitivity_profile = 'default' if self._takeover_pads else 'instrument'
+        button.sensitivity_profile = "default" if self._takeover_pads else "instrument"
 
     def _update_matrix(self):
         self._update_control_from_script()
@@ -451,7 +448,7 @@ class SelectedNotesInstrumentComponent(InstrumentComponent):
         (super(SelectedNotesInstrumentComponent, self).__init__)(*a, **k)
         self.selected_notes_provider = self.register_disconnectable(SelectedNotesProvider())
         with self._updating_selected_notes_model():
-            self.selected_notes_provider.selected_notes = self.song.view.selected_track.get_data('push-instrument-selected-notes', [DEFAULT_START_NOTE])
+            self.selected_notes_provider.selected_notes = self.song.view.selected_track.get_data("push-instrument-selected-notes", [DEFAULT_START_NOTE])
         self._note_editor_component = note_editor_component
         self._SelectedNotesInstrumentComponent__on_pressed_step_changed.subject = self._note_editor_component
         self._pitches = []
@@ -468,8 +465,7 @@ class SelectedNotesInstrumentComponent(InstrumentComponent):
 
     def _commit_pressed_notes(self):
         with self._updating_selected_notes_model():
-            held_notes = list(map(lambda button: self._get_note_info_for_coordinate(button.coordinate).index
-, [button for button in self.matrix if button.is_pressed]))
+            held_notes = list(map((lambda button: self._get_note_info_for_coordinate(button.coordinate).index), [button for button in self.matrix if button.is_pressed]))
             if len(held_notes) > 0:
                 self.selected_notes_provider.selected_notes = held_notes
                 self._pitches = held_notes
@@ -502,8 +498,8 @@ class SelectedNotesInstrumentComponent(InstrumentComponent):
 
     def _get_color_for_button_in_selected_step(self, button):
         if button.identifier in self._note_editor_component.notes_in_selected_step:
-            return 'Instrument.SelectedNote'
-        return 'Instrument.' + self._get_note_info_for_coordinate(button.coordinate).color
+            return "Instrument.SelectedNote"
+        return "Instrument." + self._get_note_info_for_coordinate(button.coordinate).color
 
     def _show_notes_in_selected_step(self):
         for button in self.matrix:
@@ -516,11 +512,11 @@ class SelectedNotesInstrumentComponent(InstrumentComponent):
             with self._updating_selected_notes_model():
                 self.selected_notes_provider.toggle_note(pitch)
         else:
-            pass
             if self._is_note_editor_step_active():
                 self._toggle_pitch_in_note_editor(pitch)
-            elif not self.delete_button.is_pressed:
-                self._add_pitch(pitch)
+            else:
+                if not self.delete_button.is_pressed:
+                    self._add_pitch(pitch)
 
     def _on_matrix_released(self, button):
         if not self.delete_button.is_pressed:
@@ -532,7 +528,7 @@ class SelectedNotesInstrumentComponent(InstrumentComponent):
     def _is_note_editor_step_active(self):
         return len(list(self._note_editor_component.active_steps)) > 0
 
-    @listens('active_steps')
+    @listens("active_steps")
     def __on_pressed_step_changed(self):
         if self._is_note_editor_step_active():
             if self._show_notes_in_selected_step_task.is_killed:
@@ -546,23 +542,23 @@ class SelectedNotesInstrumentComponent(InstrumentComponent):
             button.color = self._get_color_for_button_in_selected_step(button)
         else:
             note_info = self._get_note_info_for_coordinate(button.coordinate)
-            button.color = 'Instrument.SelectedNote' if note_info.index in self.selected_notes_provider.selected_notes else 'Instrument.' + note_info.color
+            button.color = "Instrument.SelectedNote" if note_info.index in self.selected_notes_provider.selected_notes else "Instrument." + note_info.color
 
     def _set_button_control_properties(self, button):
         super(SelectedNotesInstrumentComponent, self)._set_button_control_properties(button)
         button.set_mode(PlayableControl.Mode.listenable if self.select_button.is_pressed else PlayableControl.Mode.playable_and_listenable)
 
-    @listens('position')
+    @listens("position")
     def __on_position_changed(self):
         self.show_pitch_range_notification()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         with self._updating_selected_notes_model():
-            self.selected_notes_provider.selected_notes = self.song.view.selected_track.get_data('push-instrument-selected-notes', [DEFAULT_START_NOTE])
+            self.selected_notes_provider.selected_notes = self.song.view.selected_track.get_data("push-instrument-selected-notes", [DEFAULT_START_NOTE])
 
     @contextmanager
     def _updating_selected_notes_model(self):
         yield
-        self.song.view.selected_track.set_data('push-instrument-selected-notes', self.selected_notes_provider.selected_notes)
+        self.song.view.selected_track.set_data("push-instrument-selected-notes", self.selected_notes_provider.selected_notes)
         self._update_led_feedback()

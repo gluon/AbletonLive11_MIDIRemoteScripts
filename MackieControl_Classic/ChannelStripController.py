@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import chr, range
 from past.utils import old_div
 from itertools import chain
 from _Generic.Devices import *
@@ -231,7 +229,7 @@ class ChannelStripController(MackieControlComponent):
         self._ChannelStripController__reassign_channel_strip_parameters(for_display_only=True)
 
     def handle_pressed_v_pot(self, strip_index, stack_offset):
-        if (self._ChannelStripController__assignment_mode == CSM_VOLPAN or self._ChannelStripController__assignment_mode == CSM_SENDS or self._ChannelStripController__assignment_mode) == CSM_PLUGINS and self._ChannelStripController__plugin_mode == PCM_PARAMETERS:
+        if self._ChannelStripController__assignment_mode == CSM_VOLPAN or self._ChannelStripController__assignment_mode == CSM_SENDS or self._ChannelStripController__assignment_mode == CSM_PLUGINS and self._ChannelStripController__plugin_mode == PCM_PARAMETERS:
             if stack_offset + strip_index in range(0, len(self._ChannelStripController__channel_strips)):
                 param = self._ChannelStripController__channel_strips[stack_offset + strip_index].v_pot_parameter()
             if param:
@@ -264,12 +262,14 @@ class ChannelStripController(MackieControlComponent):
     def __strip_offset(self):
         if self._ChannelStripController__view_returns:
             return self._ChannelStripController__bank_cha_offset_returns
-        return self._ChannelStripController__bank_cha_offset
+        else:
+            return self._ChannelStripController__bank_cha_offset
 
     def __controlled_num_of_tracks(self):
         if self._ChannelStripController__view_returns:
             return len(self.song().return_tracks)
-        return len(self.song().visible_tracks)
+        else:
+            return len(self.song().visible_tracks)
 
     def __send_parameter(self, strip_index, stack_index):
         send_index = strip_index + stack_index + self._ChannelStripController__send_mode_offset
@@ -282,13 +282,13 @@ class ChannelStripController(MackieControlComponent):
     def __plugin_parameter(self, strip_index, stack_index):
         if self._ChannelStripController__plugin_mode == PCM_DEVICES:
             return (None, None)
-        if self._ChannelStripController__plugin_mode == PCM_PARAMETERS:
+        elif self._ChannelStripController__plugin_mode == PCM_PARAMETERS:
             parameters = self._ChannelStripController__ordered_plugin_parameters
             parameter_index = strip_index + stack_index + self._ChannelStripController__plugin_mode_offsets[PCM_PARAMETERS]
-            if parameter_index >= 0:
-                if parameter_index < len(parameters):
-                    return parameters[parameter_index]
-            return (None, None)
+            if parameter_index >= 0 and parameter_index < len(parameters):
+                return parameters[parameter_index]
+            else:
+                return (None, None)
         else:
             pass
 
@@ -308,11 +308,12 @@ class ChannelStripController(MackieControlComponent):
         return True
 
     def __can_switch_to_prev_page(self):
-        if self._ChannelStripController__assignment_mode == CSM_PLUGINS:
-            return self._ChannelStripController__plugin_mode_offsets[self._ChannelStripController__plugin_mode] > 0
-        if self._ChannelStripController__assignment_mode == CSM_SENDS:
-            return self._ChannelStripController__send_mode_offset > 0
-        return False
+        if (self._ChannelStripController__assignment_mode == CSM_PLUGINS):
+            return (self._ChannelStripController__plugin_mode_offsets[self._ChannelStripController__plugin_mode] > 0)
+        else:
+            if (self._ChannelStripController__assignment_mode == CSM_SENDS):
+                return (self._ChannelStripController__send_mode_offset > 0)
+            return False
 
     def __can_switch_to_next_page(self):
         if self._ChannelStripController__assignment_mode == CSM_PLUGINS:
@@ -360,14 +361,14 @@ class ChannelStripController(MackieControlComponent):
         if t:
             if self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_MAIN:
                 t.input_routing_type = target_by_name(t.available_input_routing_types, target_string)
+            elif self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_SUB:
+                t.input_routing_channel = target_by_name(t.available_input_routing_channels, target_string)
+            elif self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_MAIN:
+                t.output_routing_type = target_by_name(t.available_output_routing_types, target_string)
+            elif self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
+                t.output_routing_channel = target_by_name(t.available_output_routing_channels, target_string)
             else:
                 pass
-                if self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_SUB:
-                    t.input_routing_channel = target_by_name(t.available_input_routing_channels, target_string)
-                elif self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_MAIN:
-                    t.output_routing_type = target_by_name(t.available_output_routing_types, target_string)
-                elif self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
-                    t.output_routing_channel = target_by_name(t.available_output_routing_channels, target_string)
 
     def __set_channel_offset(self, new_offset):
         if new_offset < 0:
@@ -452,11 +453,11 @@ class ChannelStripController(MackieControlComponent):
 
     def __switch_to_next_page(self):
         if self._ChannelStripController__can_switch_to_next_page():
-            if self._ChannelStripController__assignment_mode == CSM_PLUGINS:
+            if (self._ChannelStripController__assignment_mode == CSM_PLUGINS):
                 self._ChannelStripController__plugin_mode_offsets[self._ChannelStripController__plugin_mode] += len(self._ChannelStripController__channel_strips)
+            elif (self._ChannelStripController__assignment_mode == CSM_SENDS):
+                self._ChannelStripController__send_mode_offset += len(self._ChannelStripController__channel_strips)
             else:
-                if self._ChannelStripController__assignment_mode == CSM_SENDS:
-                    self._ChannelStripController__send_mode_offset += len(self._ChannelStripController__channel_strips)
                 pass
             self._ChannelStripController__reassign_channel_strip_parameters(for_display_only=False)
             self._ChannelStripController__update_channel_strip_strings()
@@ -587,9 +588,7 @@ class ChannelStripController(MackieControlComponent):
         if self._ChannelStripController__assignment_mode == CSM_VOLPAN:
             ass_string = [
              'P', 'N']
-        else:
-            pass
-        if self._ChannelStripController__assignment_mode == CSM_PLUGINS or self._ChannelStripController__assignment_mode == CSM_SENDS:
+        elif self._ChannelStripController__assignment_mode == CSM_PLUGINS or self._ChannelStripController__assignment_mode == CSM_SENDS:
             if self._ChannelStripController__last_attached_selected_track == self.song().master_track:
                 ass_string = [
                  'M', 'A']

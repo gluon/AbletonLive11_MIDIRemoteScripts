@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .consts import *
 TRANSPORT_CONTROLS = {
   'STOP': GENERIC_STOP,
@@ -55,8 +54,8 @@ BANK_CONTROLS = {
   'BANK6': 85,
   'BANK7': 86,
   'BANK8': 87}
-CONTROLLER_DESCRIPTION = {'INPUTPORT':'ZERO8 MIDI IN 2', 
- 'OUTPUTPORT':'ZERO8 MIDI OUT 2', 
+CONTROLLER_DESCRIPTION = {'INPUTPORT':"ZERO8 MIDI IN 2", 
+ 'OUTPUTPORT':"ZERO8 MIDI OUT 2", 
  'CHANNEL':0}
 MIXER_OPTIONS = {
   'NUMSENDS': 2,

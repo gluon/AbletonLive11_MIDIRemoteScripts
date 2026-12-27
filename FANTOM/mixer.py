@@ -1,7 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import listens_group, liveobj_valid
+from ableton.v3.base import listens_group
 from ableton.v3.control_surface.components import MixerComponent as MixerComponentBase
 from ableton.v3.control_surface.controls import InputControl
+from ableton.v3.live import liveobj_valid
 from .control import DisplayControl
 
 class MixerComponent(MixerComponentBase):
@@ -38,18 +38,18 @@ class MixerComponent(MixerComponentBase):
         tracks = self._provider.tracks
         self.track_info_display.data = [t for t in tracks if liveobj_valid(t)]
 
-    @listens_group('name')
+    @listens_group("name")
     def __on_track_name_changed(self, _):
         self._update_track_info_display()
 
-    @listens_group('color_index')
+    @listens_group("color_index")
     def __on_track_color_index_changed(self, _):
         self._update_track_info_display()
 
-    @listens_group('available_output_routing_types')
+    @listens_group("available_output_routing_types")
     def __on_track_output_options_changed(self, _):
         self._update_track_info_display()
 
-    @listens_group('panning_mode')
+    @listens_group("panning_mode")
     def __on_track_panning_mode_changed(self, _):
         self._update_track_info_display()

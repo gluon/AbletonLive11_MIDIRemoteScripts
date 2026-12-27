@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listenable_property, listens
 from ableton.v2.control_surface import Component
 from .real_time_channel import RealTimeDataComponent
@@ -12,7 +11,7 @@ class TransportState(Component):
         self._song = song
         self._TransportState__on_is_playing_changed.subject = song
         self._count_in_time_real_time_data = RealTimeDataComponent(parent=self,
-          channel_type='count-in')
+          channel_type="count-in")
         self._TransportState__on_count_in_duration_changed.subject = song
         self._TransportState__on_is_counting_in_changed.subject = song
         self._TransportState__on_signature_numerator_changed.subject = song
@@ -39,22 +38,22 @@ class TransportState(Component):
     def _update_count_in_duration(self):
         self.count_in_duration = COUNT_IN_DURATION_IN_BARS[self._song.count_in_duration]
 
-    @listens('count_in_duration')
+    @listens("count_in_duration")
     def __on_count_in_duration_changed(self):
         if not self.is_counting_in:
             self._update_count_in_duration()
 
-    @listens('is_counting_in')
+    @listens("is_counting_in")
     def __on_is_counting_in_changed(self):
         self._count_in_time_real_time_data.set_data(self._song if self.is_counting_in else None)
         self.notify_is_counting_in()
         self._update_count_in_duration()
 
-    @listens('signature_numerator')
+    @listens("signature_numerator")
     def __on_signature_numerator_changed(self):
         self.notify_signature_numerator()
 
-    @listens('signature_denominator')
+    @listens("signature_denominator")
     def __on_signature_denominator_changed(self):
         self.notify_signature_denominator()
 
@@ -62,10 +61,10 @@ class TransportState(Component):
     def is_playing(self):
         return self._song.is_playing
 
-    @listens('is_playing')
+    @listens("is_playing")
     def __on_is_playing_changed(self):
         self.notify_is_playing()
 
-    @listens('channel_id')
+    @listens("channel_id")
     def __on_count_in_channel_changed(self):
         self.notify_count_in_real_time_channel_id()

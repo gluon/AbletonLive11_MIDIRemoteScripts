@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 
 class EncoderModeSelector(ModeSelectorComponent):
 
@@ -70,14 +68,13 @@ class EncoderModeSelector(ModeSelectorComponent):
                     strip = self._mixer.channel_strip(index)
                     if self._mode_index == 0:
                         strip.set_pan_control(self._encoders[index])
+                    elif self._mode_index < 5:
+                        sends = [
+                         None, None, None, None]
+                        sends[self._mode_index - 1] = self._encoders[index]
+                        strip.set_send_controls(tuple(sends))
                     else:
-                        if self._mode_index < 5:
-                            sends = [
-                             None, None, None, None]
-                            sends[self._mode_index - 1] = self._encoders[index]
-                            strip.set_send_controls(tuple(sends))
-                        else:
-                            strip.set_volume_control(self._encoders[index])
+                        strip.set_volume_control(self._encoders[index])
 
             self._device.set_allow_update(True)
             self._mixer.set_allow_update(True)

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, round, str
 from past.utils import old_div
 import sys, Live
 from ableton.v2.base import old_hasattr
@@ -11,19 +9,19 @@ from .ParamMap import ParamMap
 
 class FaderfoxDeviceController(FaderfoxComponent):
     __module__ = __name__
-    __doc__ = 'Class representing the device controller section of Faderfox controllers'
-    __filter_funcs__ = ['update_display', 'log']
+    __doc__ = "Class representing the device controller section of Faderfox controllers"
+    __filter_funcs__ = ["update_display", "log"]
 
     def __init__(self, parent):
         FaderfoxDeviceController.realinit(self, parent)
 
     def realinit(self, parent):
         FaderfoxComponent.realinit(self, parent)
-        self.log('device controller %s' % parent)
+        self.log("device controller %s" % parent)
         self.device = None
-        if old_hasattr(self.parent.song(), 'appointed_device'):
+        if old_hasattr(self.parent.song(), "appointed_device"):
             self.device = self.parent.song().appointed_device
-        self.log('device %s' % self.device)
+        self.log("device %s" % self.device)
         self.device_locked = False
         self.bank = 0
         self.show_bank = False
@@ -113,25 +111,24 @@ class FaderfoxDeviceController(FaderfoxComponent):
                 channel = CHANNEL_SETUP2
             for encoder in range(8):
                 if len(params) >= encoder:
-                    if param_bank[encoder] == '':
+                    if param_bank[encoder] == "":
                         continue
-                    else:
-                        param_name = param_bank[encoder]
-                        parameter = None
-                        parameter = self.helper.get_parameter_by_name(self.device, param_bank[encoder])
+                    param_name = param_bank[encoder]
+                    parameter = None
+                    parameter = self.helper.get_parameter_by_name(self.device, param_bank[encoder])
                     if parameter:
                         mode2 = mode
-                        fullname = self.helper.device_name(device) + '.' + parameter.name
+                        fullname = self.helper.device_name(device) + "." + parameter.name
                         if parameter.is_quantized:
                             if not self.parent.is_lv1:
                                 if fullname not in INVERT_QUANT_PARAM:
                                     mode2 = Live.MidiMap.MapMode.relative_binary_offset
-                        self.logfmt('parameter %s %s to %s (quant %s)', parameter, parameter.name, ccs[encoder], parameter.is_quantized)
+                        self.logfmt("parameter %s %s to %s (quant %s)", parameter, parameter.name, ccs[encoder], parameter.is_quantized)
                         ParamMap.map_with_feedback(midi_map_handle, channel, ccs[encoder], parameter, mode2)
                     else:
-                        self.log('Could not find parameter %s' % param_bank[encoder])
+                        self.log("Could not find parameter %s" % param_bank[encoder])
 
-        self.log('map device params %s' % self.device)
+        self.log("map device params %s" % self.device)
         if self.device:
             params = self.device.parameters
             device_bank = 0
@@ -168,18 +165,18 @@ class FaderfoxDeviceController(FaderfoxComponent):
                     ParamMap.map_with_feedback(midi_map_handle, channel, ccy, param2, Live.MidiMap.MapMode.absolute)
             if device_name in list(DEVICE_BOB_DICT.keys()):
                 param_bank = DEVICE_BOB_DICT[device_name]
-                if device_name == 'Compressor2':
-                    if self.helper.get_parameter_by_name(self.device, 'S/C Gain'):
+                if device_name == "Compressor2":
+                    if self.helper.get_parameter_by_name(self.device, "S/C Gain"):
                         param_bank = CP2_BANK1_LIVE7
-                self.log('class %s bank: %s' % (device_name, param_bank))
-                self.show_bank_select('Best of parameters')
+                self.log("class %s bank: %s" % (device_name, param_bank))
+                self.show_bank_select("Best of parameters")
                 map_params_by_name(self.device, param_bank)
             else:
                 if self.helper.device_is_plugin(self.device):
-                    self.show_bank_select('First eight parameters')
+                    self.show_bank_select("First eight parameters")
                     map_params_by_number(self.device)
                 else:
-                    self.log('Could not find %s in %s' % (
+                    self.log("Could not find %s in %s" % (
                      device_name, list(DEVICE_BOB_DICT.keys())))
                     return
 
@@ -187,7 +184,7 @@ class FaderfoxDeviceController(FaderfoxComponent):
         if self.show_bank:
             self.show_bank = False
             if self.device:
-                self.parent.show_message(str(self.device.name + ' Bank: ' + bank_name))
+                self.parent.show_message(str(self.device.name + " Bank: " + bank_name))
 
     def receive_midi_note(self, channel, status, note_no, note_vel):
 
@@ -209,12 +206,11 @@ class FaderfoxDeviceController(FaderfoxComponent):
                 if device_name in list(DEVICE_BOB_DICT.keys()):
                     param_bank = DEVICE_BOB_DICT[device_name]
                     parameter = self.helper.get_parameter_by_name(self.device, param_bank[idx])
+                elif self.helper.device_is_plugin(self.device):
+                    if len(self.device.parameters) >= idx + 1:
+                        parameter = self.device.parameters[idx + 1]
                 else:
-                    if self.helper.device_is_plugin(self.device):
-                        if len(self.device.parameters) >= idx + 1:
-                            parameter = self.device.parameters[idx + 1]
-                    else:
-                        return
+                    return
                 if parameter:
                     if parameter.is_quantized:
                         if parameter.value + 1 > parameter.max:
@@ -223,40 +219,36 @@ class FaderfoxDeviceController(FaderfoxComponent):
                             parameter.value += 1
                     else:
                         parameter.value = parameter.default_value
-                self.log('device %s, index %s, parameter %s' % (self.device, idx, parameter.name))
+                self.log("device %s, index %s, parameter %s" % (self.device, idx, parameter.name))
 
     def receive_midi_cc(self, chan, cc_no, cc_value):
-
         def rel_to_offs(cc_value):
-            if cc_value >= 64:
-                return cc_value - 128
-            return cc_value
-
+            if (cc_value >= 64):
+                return (cc_value - 128)
+            else:
+                return cc_value
         def round_to(x, step):
-            return step * round(old_div(x, step))
-
-        if chan == CHANNEL_SETUP2:
+            return (step * round(old_div(x, step)))
+        if (chan == CHANNEL_SETUP2):
             if self.selected_clip:
-                if cc_no == CLIP_TRANSPOSE_CC and self.selected_clip.is_audio_clip:
-                    self.selected_clip.pitch_coarse = max(-48, min(self.selected_clip.pitch_coarse + rel_to_offs(cc_value), 48))
-                else:
-                    if cc_no == CLIP_LOOP_START_CC:
-                        new_start = self.selected_clip.loop_start + rel_to_offs(cc_value) * self.helper.current_q_step()
-                        new_start = round_to(new_start, self.helper.current_q_step())
-                        if new_start >= self.selected_clip.length or new_start >= self.selected_clip.loop_end:
-                            new_start = self.selected_clip.loop_start
-                        if new_start < 0.0:
-                            new_start = 0.0
-                        self.selected_clip.loop_start = new_start
-                    else:
-                        if cc_no == CLIP_LOOP_END_CC:
-                            new_end = self.selected_clip.loop_end + rel_to_offs(cc_value) * self.helper.current_q_step()
-                            new_end = round_to(new_end, self.helper.current_q_step())
-                            if new_end >= self.selected_clip.length:
-                                new_end = self.selected_clip.length
-                            if new_end <= 0.0 or new_end <= self.selected_clip.loop_start:
-                                new_end = self.selected_clip.loop_end
-                            self.selected_clip.loop_end = new_end
+                if ((cc_no == CLIP_TRANSPOSE_CC) and self.selected_clip.is_audio_clip):
+                    self.selected_clip.pitch_coarse = max((- 48), min((self.selected_clip.pitch_coarse + rel_to_offs(cc_value)), 48))
+                elif (cc_no == CLIP_LOOP_START_CC):
+                    new_start = (self.selected_clip.loop_start + (rel_to_offs(cc_value) * self.helper.current_q_step()))
+                    new_start = round_to(new_start, self.helper.current_q_step())
+                    if ((new_start >= self.selected_clip.length) or (new_start >= self.selected_clip.loop_end)):
+                        new_start = self.selected_clip.loop_start
+                    if (new_start < 0.0):
+                        new_start = 0.0
+                    self.selected_clip.loop_start = new_start
+                elif (cc_no == CLIP_LOOP_END_CC):
+                    new_end = (self.selected_clip.loop_end + (rel_to_offs(cc_value) * self.helper.current_q_step()))
+                    new_end = round_to(new_end, self.helper.current_q_step())
+                    if (new_end >= self.selected_clip.length):
+                        new_end = self.selected_clip.length
+                    if ((new_end <= 0.0) or (new_end <= self.selected_clip.loop_start)):
+                        new_end = self.selected_clip.loop_end
+                    self.selected_clip.loop_end = new_end
 
     def lock_to_device(self, device):
         if device:
@@ -271,7 +263,7 @@ class FaderfoxDeviceController(FaderfoxComponent):
         if device:
             if device == self.device:
                 self.device_locked = False
-        if old_hasattr(self.parent.song(), 'appointed_device'):
+        if old_hasattr(self.parent.song(), "appointed_device"):
             if not self.parent.song().appointed_device == self.device:
                 self.parent.request_rebuild_midi_map()
 
@@ -294,11 +286,11 @@ class FaderfoxDeviceController(FaderfoxComponent):
         self.parent.song().view.remove_detail_clip_listener(self.on_selected_clip)
 
     def on_device_selected(self):
-        self.log('selected device %s' % self.selected_track.view.selected_device)
+        self.log("selected device %s" % self.selected_track.view.selected_device)
         self.set_appointed_device(self.selected_track.view.selected_device)
 
     def on_track_selected(self):
         if self.parent.is_live_5():
-            self.log('add a listener to selected device on track %s' % self.parent.song().view.selected_track)
+            self.log("add a listener to selected device on track %s" % self.parent.song().view.selected_track)
             self.selected_track = self.parent.song().view.selected_track
         self.parent.request_rebuild_midi_map()

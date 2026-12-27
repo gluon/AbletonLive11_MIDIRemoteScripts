@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.Layer import Layer
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.Layer import Layer as Layer
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import ABLETON_MODE, NOTE_MODE
 
 class ShiftableSelectorComponent(ModeSelectorComponent):
@@ -70,27 +68,31 @@ class ShiftableSelectorComponent(ModeSelectorComponent):
                 for index in range(len(self._select_buttons)):
                     strip = self._mixer.channel_strip(index)
                     strip.set_select_button(None)
+
                 self._mixer.master_strip().set_select_button(None)
                 self._set_transport_controls(self._select_buttons[0], self._select_buttons[1], self._select_buttons[2], self._select_buttons[3])
                 if not self._note_mode_active:
                     self._set_session_navigation_controls(self._select_buttons[4], self._select_buttons[5], self._select_buttons[6], self._select_buttons[7])
                 self._on_note_mode_changed()
+            elif self._mode_index == 1:
+                self._set_transport_controls(None, None, None, None)
+                self._set_session_navigation_controls(None, None, None, None)
+                for index in range(len(self._select_buttons)):
+                    strip = self._mixer.channel_strip(index)
+                    strip.set_select_button(self._select_buttons[index])
+
+                self._mixer.master_strip().set_select_button(self._master_button)
             else:
-                if self._mode_index == 1:
-                    self._set_transport_controls(None, None, None, None)
-                    self._set_session_navigation_controls(None, None, None, None)
-                    for index in range(len(self._select_buttons)):
-                        strip = self._mixer.channel_strip(index)
-                        strip.set_select_button(self._select_buttons[index])
-                    self._mixer.master_strip().set_select_button(self._master_button)
                 pass
             if self._mode_index == int(self._invert_assignment):
                 self._slider_modes.set_mode_buttons(None)
                 for index in range(len(self._select_buttons)):
                     self._mixer.channel_strip(index).set_arm_button(self._arm_buttons[index])
+
             else:
                 for index in range(len(self._select_buttons)):
                     self._mixer.channel_strip(index).set_arm_button(None)
+
                 self._slider_modes.set_mode_buttons(self._arm_buttons)
 
     def _toggle_value(self, value):

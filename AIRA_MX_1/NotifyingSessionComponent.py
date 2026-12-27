@@ -1,9 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
-from itertools import count
+from itertools import count, zip_longest
+from _Framework.SessionComponent import SceneComponent, SessionComponent
 from _Framework.SubjectSlot import subject_slot, subject_slot_group
-from _Framework.SessionComponent import SessionComponent, SceneComponent
 
 class SpecialSceneComponent(SceneComponent):
 
@@ -39,11 +36,10 @@ class SpecialSceneComponent(SceneComponent):
                 if self._scene:
                     if self._has_fired_slots():
                         value_to_send = self._triggered_value
+                    elif self._has_playing_slots():
+                        value_to_send = self._playing_value
                     else:
-                        if self._has_playing_slots():
-                            value_to_send = self._playing_value
-                        else:
-                            value_to_send = self._scene_value
+                        value_to_send = self._scene_value
                 if value_to_send is None:
                     self._launch_button.turn_off()
                 else:
@@ -74,7 +70,7 @@ class NotifyingSessionComponent(SessionComponent):
 
     def set_clip_launch_buttons(self, buttons):
         first_scene = self.scene(0)
-        for track_index, button in zip_longest(range(self._num_tracks), buttons or []):
+        for (track_index, button) in zip_longest(range(self._num_tracks), buttons or []):
             slot = first_scene.clip_slot(track_index)
             slot.set_launch_button(button)
 
@@ -82,7 +78,7 @@ class NotifyingSessionComponent(SessionComponent):
         super(NotifyingSessionComponent, self)._enable_skinning()
         for scene_index in range(self._num_scenes):
             scene = self.scene(scene_index)
-            scene.set_playing_value('Session.ScenePlaying')
+            scene.set_playing_value("Session.ScenePlaying")
 
     def _reassign_tracks(self):
         tracks_to_use = self.song().tracks
@@ -91,12 +87,12 @@ class NotifyingSessionComponent(SessionComponent):
         self._update_stop_track_clip_buttons()
         self._update_scene_launch_buttons()
 
-    @subject_slot_group('fired_slot_index')
+    @subject_slot_group("fired_slot_index")
     def _on_fired_slot_index_changed(self, track_index):
         super(NotifyingSessionComponent, self)._on_fired_slot_index_changed(track_index)
         self._update_scene_launch_buttons()
 
-    @subject_slot_group('playing_slot_index')
+    @subject_slot_group("playing_slot_index")
     def _on_playing_slot_index_changed(self, track_index):
         super(NotifyingSessionComponent, self)._on_playing_slot_index_changed(track_index)
         self._update_scene_launch_buttons()
@@ -105,11 +101,11 @@ class NotifyingSessionComponent(SessionComponent):
         for scene in self._scenes:
             scene.update_light()
 
-    @subject_slot('offset')
+    @subject_slot("offset")
     def _on_offset_changed(self):
         if self._last_scene_offset != self._scene_offset:
             name = self._scenes[0].scene_name()
             if not name:
                 name = self._scene_offset + 1
-            self._show_msg_callback('Controlling Scene %s' % name)
+            self._show_msg_callback("Controlling Scene %s" % name)
             self._last_scene_offset = self._scene_offset

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface.components import PlayableComponent, ScrollComponent
 from .note_pad import NotePadMixin
 MAX_START_NOTE = 108
@@ -30,10 +29,10 @@ class KeyboardComponent(NotePadMixin, PlayableComponent, ScrollComponent):
         self._update_note_translations()
 
     def _update_button_color(self, button):
-        button.color = 'Keyboard.{}'.format('Sharp' if button.index in SHARP_INDICES else 'Natural')
+        button.color = "Keyboard.{}".format("Sharp" if button.index in SHARP_INDICES else "Natural")
 
     def _note_translation_for_button(self, button):
-        row, column = button.coordinate
+        (row, column) = button.coordinate
         inverted_row = self.matrix.height - row - 1
         return (
          inverted_row * self.matrix.width + column + self._start_note,

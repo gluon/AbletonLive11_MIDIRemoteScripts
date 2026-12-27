@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import chain
 from ableton.v2.base import liveobj_valid
 from .MackieControlComponent import *
@@ -165,17 +163,18 @@ class ChannelStrip(MackieControlComponent):
             self.unlight_vpot_leds()
 
     def on_update_display_timer(self):
-        if not self.main_script().is_pro_version and self._ChannelStrip__meters_enabled or self._ChannelStrip__channel_strip_controller.assignment_mode() == CSM_VOLPAN and self._ChannelStrip__assigned_track:
-            if self._ChannelStrip__assigned_track.can_be_armed and self._ChannelStrip__assigned_track.arm:
-                meter_value = self._ChannelStrip__assigned_track.input_meter_level
+        if not self.main_script().is_pro_version or (self._ChannelStrip__meters_enabled and self._ChannelStrip__channel_strip_controller.assignment_mode() == CSM_VOLPAN):
+            if self._ChannelStrip__assigned_track:
+                if self._ChannelStrip__assigned_track.can_be_armed and self._ChannelStrip__assigned_track.arm:
+                    meter_value = self._ChannelStrip__assigned_track.input_meter_level
+                else:
+                    meter_value = self._ChannelStrip__assigned_track.output_meter_level
             else:
-                meter_value = self._ChannelStrip__assigned_track.output_meter_level
-        else:
-            meter_value = 0.0
-        meter_byte = int(meter_value * 12.0) + (self._ChannelStrip__strip_index << 4)
-        if self._ChannelStrip__last_meter_value != meter_value or meter_value != 0.0:
-            self._ChannelStrip__last_meter_value = meter_value
-            self.send_midi((208, meter_byte))
+                meter_value = 0.0
+            meter_byte = int(meter_value * 12.0) + (self._ChannelStrip__strip_index << 4)
+            if self._ChannelStrip__last_meter_value != meter_value or meter_value != 0.0:
+                self._ChannelStrip__last_meter_value = meter_value
+                self.send_midi((208, meter_byte))
 
     def build_midi_map(self, midi_map_handle):
         needs_takeover = False
@@ -211,8 +210,7 @@ class ChannelStrip(MackieControlComponent):
         for t in chain(self.song().visible_tracks, self.song().return_tracks):
             if t == self._ChannelStrip__assigned_track:
                 return index
-            else:
-                index += 1
+            index += 1
 
         if self._ChannelStrip__assigned_track:
             pass
@@ -231,16 +229,16 @@ class ChannelStrip(MackieControlComponent):
     def __remove_listeners(self):
         if liveobj_valid(self._ChannelStrip__assigned_track):
             if self._ChannelStrip__assigned_track in self.song().tracks:
-                self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, 'input_routing_type', self._ChannelStrip__update_arm_led)
+                self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, "input_routing_type", self._ChannelStrip__update_arm_led)
                 if self._ChannelStrip__assigned_track.can_be_armed:
-                    self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, 'arm', self._ChannelStrip__update_arm_led)
-            self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, 'mute', self._ChannelStrip__update_mute_led)
-            self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, 'solo', self._ChannelStrip__update_solo_led)
-            self._ChannelStrip__remove_listener(self.song().view, 'selected_track', self._ChannelStrip__update_track_is_selected_led)
+                    self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, "arm", self._ChannelStrip__update_arm_led)
+            self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, "mute", self._ChannelStrip__update_mute_led)
+            self._ChannelStrip__remove_listener(self._ChannelStrip__assigned_track, "solo", self._ChannelStrip__update_solo_led)
+            self._ChannelStrip__remove_listener(self.song().view, "selected_track", self._ChannelStrip__update_track_is_selected_led)
 
     def __remove_listener(self, object, property, listener):
-        if getattr(object, '{}_has_listener'.format(property))(listener):
-            getattr(object, 'remove_{}_listener'.format(property))(listener)
+        if getattr(object, "{}_has_listener".format(property))(listener):
+            getattr(object, "remove_{}_listener".format(property))(listener)
 
     def __send_meter_mode(self):
         on_mode = 1
@@ -264,9 +262,8 @@ class ChannelStrip(MackieControlComponent):
                 self._ChannelStrip__assigned_track.arm = not self._ChannelStrip__assigned_track.arm
                 if exclusive:
                     for t in self.song().tracks:
-                        if t != self._ChannelStrip__assigned_track:
-                            if t.can_be_armed:
-                                t.arm = False
+                        if t != self._ChannelStrip__assigned_track and t.can_be_armed:
+                            t.arm = False
 
     def __toggle_mute_track(self):
         if self._ChannelStrip__assigned_track:
@@ -286,7 +283,7 @@ class ChannelStrip(MackieControlComponent):
             if self.song().view.selected_track != all_tracks[self._ChannelStrip__assigned_track_index()]:
                 self.song().view.selected_track = all_tracks[self._ChannelStrip__assigned_track_index()]
             else:
-                if self.application().view.is_view_visible('Arranger'):
+                if self.application().view.is_view_visible("Arranger"):
                     if self._ChannelStrip__assigned_track:
                         self._ChannelStrip__assigned_track.view.is_collapsed = not self._ChannelStrip__assigned_track.view.is_collapsed
 

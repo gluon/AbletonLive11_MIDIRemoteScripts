@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import recursive_map
 from ableton.v2.control_surface.elements import ButtonMatrixElement, ComboElement, SysexElement
@@ -49,6 +48,6 @@ class Elements(ElementsBase):
         line = SpecialPhysicalDisplay(consts.DISPLAY_LENGTH, 1)
         line.set_clear_all_message(clear_cmd)
         line.set_message_parts(write_cmd, (247, ))
-        line.name = 'Display_Line_%d' % index
+        line.name = "Display_Line_%d" % index
         line.reset()
         return line

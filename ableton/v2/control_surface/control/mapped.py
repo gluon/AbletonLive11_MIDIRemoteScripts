@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import clamp, listens, liveobj_valid, old_hasattr
-from control_surface.internal_parameter import InternalParameterBase
+from ...control_surface.internal_parameter import InternalParameterBase
 from .control import InputControl
 from .encoder import ValueStepper
 
@@ -37,7 +36,7 @@ class MappedControl(InputControl):
                 self._control_element.connect_to(self._direct_mapping)
 
         def _update_value_slot(self):
-            self._value_slot.subject = None if liveobj_valid(self._direct_mapping) else self._control_element
+            self._value_slot.subject = None if (liveobj_valid(self._direct_mapping)) and (self._direct_mapping.is_enabled) else (self._control_element)
 
         def _notifications_enabled(self):
             return super(MappedControl.State, self)._notifications_enabled() and self._direct_mapping is None
@@ -51,7 +50,7 @@ def is_internal_parameter(parameter):
 
 
 def is_zoom_parameter(parameter):
-    return old_hasattr(parameter, 'zoom')
+    return old_hasattr(parameter, "zoom")
 
 
 class MappedSensitivitySettingControl(MappedControl):
@@ -91,12 +90,12 @@ class MappedSensitivitySettingControl(MappedControl):
             self._quantized_stepper.reset()
 
         def _update_control_sensitivity(self):
-            if old_hasattr(self._control_element, 'set_sensitivities'):
+            if old_hasattr(self._control_element, "set_sensitivities"):
                 self._control_element.set_sensitivities(self.default_sensitivity, self.fine_sensitivity)
             else:
                 self._control_element.mapping_sensitivity = self.default_sensitivity
 
-        @listens('normalized_value')
+        @listens("normalized_value")
         def _control_value(self, value):
             if is_zoom_parameter(self.mapped_parameter):
                 self.mapped_parameter.zoom(value * self._control_element.mapping_sensitivity)

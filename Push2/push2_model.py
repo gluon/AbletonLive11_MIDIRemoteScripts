@@ -1,10 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 import json, logging
 from pprint import pformat
 from ableton.v2.base import PY2
 from .model import RootModel
-from model.generation import ModelUpdateNotifier, generate_mrs_model
+from .model.generation import ModelUpdateNotifier, generate_mrs_model
 logger = logging.getLogger(__name__)
 
 class Sender(object):
@@ -29,25 +27,23 @@ class Sender(object):
     def send(self, root_model, send_all=False):
 
         def send_data(data):
-            if data['command'] == 'full-model-update':
-                data['fingerprint'] = root_model.__fingerprint__
+            if data["command"] == "full-model-update":
+                data["fingerprint"] = root_model.__fingerprint__
             raw = json.dumps(data, ensure_ascii=True)
             self._message_sink(raw)
             if logger.isEnabledFor(logging.DEBUG):
-                logger.debug('Model sent: %s', pformat(data))
+                logger.debug("Model sent: %s", pformat(data))
 
         if send_all:
-            send_data(dict(command='full-model-update', payload=(root_model.to_json())))
-        else:
-            if self._structural_change:
-                root_keys = set((path[0][0] for path in self._attribute_paths))
-                data = dict(command='full-model-update',
-                  payload=(root_model.to_json(root_keys)))
-                send_data(data)
-            else:
-                if self._attribute_paths:
-                    data = dict(command='path-model-update', payload=(self._attribute_paths))
-                    send_data(data)
+            send_data(dict(command="full-model-update", payload=(root_model.to_json())))
+        elif self._structural_change:
+            root_keys = set((path[0][0] for path in self._attribute_paths))
+            data = dict(command="full-model-update",
+              payload=(root_model.to_json(root_keys)))
+            send_data(data)
+        elif self._attribute_paths:
+            data = dict(command="path-model-update", payload=(self._attribute_paths))
+            send_data(data)
         self._attribute_paths = []
         self._structural_change = False
 
@@ -57,7 +53,7 @@ class Root(generate_mrs_model(RootModel)):
     def __init__(self, sender=None, *a, **k):
         self._sender = sender
         if sender is not None:
-            k['notifier'] = sender.notifier
+            k["notifier"] = sender.notifier
         (super(Root, self).__init__)(*a, **k)
 
     def commit_changes(self, send_all=False):
@@ -65,10 +61,10 @@ class Root(generate_mrs_model(RootModel)):
             self._sender.send(self, send_all)
 
     def to_json(self, root_keys=None):
-        if root_keys is None:
+        if (root_keys is None):
             return super(Root, self).to_json()
-        res = {}
-        for key in root_keys:
-            res[key] = self.data[key].to_json()
-
-        return res
+        else:
+            res = {}
+            for key in root_keys:
+                res[key] = self.data[key].to_json()
+            return res

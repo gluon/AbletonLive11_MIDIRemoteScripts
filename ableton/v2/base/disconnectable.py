@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .util import find_if
 
 class Disconnectable(object):

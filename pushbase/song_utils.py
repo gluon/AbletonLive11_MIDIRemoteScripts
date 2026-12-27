@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import liveobj_valid
 
@@ -18,8 +17,7 @@ def delete_track_or_return_track(song, track):
 
 def find_parent_track(live_object):
     track = live_object
-    while liveobj_valid(track):
-        if not isinstance(track, Live.Track.Track):
-            track = getattr(track, 'canonical_parent', None)
+    while liveobj_valid(track) and not isinstance(track, Live.Track.Track):
+        track = getattr(track, "canonical_parent", None)
 
     return track

@@ -1,49 +1,41 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import count, zip_longest
-from ...base import clip_slot_display_name, const, depends, inject, listens, listens_group, liveobj_valid
+from ...base import const, depends, inject, listenable_property, listens, listens_group
+from ...live import liveobj_valid
 from .. import Component
 from ..controls import ButtonControl, control_list
-from . import SceneComponent
-COPY_FROM_GROUP_SLOT_ERROR = 'Cannot copy from Group Slot'
-COPY_FROM_EMPTY_SLOT_ERROR = 'Cannot copy from empty Clip Slot'
-COPY_RECORDING_CLIP_ERROR = 'Cannot copy recording Clip'
-COPY_SUCCESS = '{} copied. Press destination Clip Slot to paste'
-PASTE_TO_GROUP_SLOT_ERROR = 'Cannot paste into Group Slot'
-PASTE_AUDIO_TO_MIDI_ERROR = 'Cannot paste an audio Clip into a MIDI Track'
-PASTE_MIDI_TO_AUDIO_ERROR = 'Cannot paste a MIDI Clip into an audio Track'
-PASTE_SUCCESS = '{} copied to: {}'
+from ..display import Renderable
+from . import ClipboardComponent, SceneComponent
 
-class SessionComponent(Component):
-    copy_button = ButtonControl(color=None)
-    stop_all_clips_button = ButtonControl(color='Session.StopAllClips',
-      pressed_color='Session.StopAllClipsPressed')
+class SessionComponent(Component, Renderable):
+    stop_all_clips_button = ButtonControl(color="Session.StopAllClips",
+      pressed_color="Session.StopAllClipsPressed")
     stop_track_clip_buttons = control_list(ButtonControl)
     _session_component_ends_initialisation = True
 
     @depends(session_ring=None)
-    def __init__(self, name='Session', session_ring=None, scene_component_type=None, clip_slot_component_type=None, clip_slot_copy_handler_type=None, *a, **k):
+    def __init__(self, name='Session', session_ring=None, scene_component_type=None, clip_slot_component_type=None, clipboard_component_type=None, *a, **k):
         (super().__init__)(*a, name=name, **k)
         self._session_ring = session_ring
         scene_component_type = scene_component_type or SceneComponent
         create_scene = lambda: scene_component_type(parent=self,
           session_ring=(self._session_ring),
           clip_slot_component_type=clip_slot_component_type)
-        clip_slot_copy_handler_type = clip_slot_copy_handler_type or ClipSlotCopyHandler
-        self._clip_slot_copy_handler = clip_slot_copy_handler_type()
-        with inject(copy_handler=(const(self._clip_slot_copy_handler))).everywhere():
+        clipboard_component_type = clipboard_component_type or ClipSlotClipboardComponent
+        self._clipboard = clipboard_component_type(parent=self)
+        with inject(clipboard=(const(self._clipboard))).everywhere():
             self._selected_scene = create_scene()
             self._scenes = [create_scene() for _ in range(self._session_ring.num_scenes)]
-        self.register_slot(self._session_ring, self._reassign_scenes, 'scenes')
-        self.register_slot(self._session_ring, self._reassign_tracks, 'tracks')
+        self.register_slot(self._session_ring, self._reassign_scenes, "scenes")
+        self.register_slot(self._session_ring, self._reassign_tracks, "tracks")
         self._SessionComponent__on_offsets_changed.subject = self._session_ring
         self._SessionComponent__on_selected_scene_changed.subject = self.song.view
         self.stop_track_clip_buttons.control_count = session_ring.num_tracks
         if self._session_component_ends_initialisation:
             self._end_initialisation()
 
-    @property
-    def clip_slot_copy_handler(self):
-        return self._clip_slot_copy_handler
+    @listenable_property
+    def clipboard(self):
+        return self._clipboard
 
     def scene(self, index):
         return self._scenes[index]
@@ -52,14 +44,14 @@ class SessionComponent(Component):
         return self._selected_scene
 
     def set_clip_launch_buttons(self, buttons):
-        for y, scene in enumerate(self._scenes):
+        for (y, scene) in enumerate(self._scenes):
             for x in range(self._session_ring.num_tracks):
                 button = buttons.get_button(y, x) if buttons else None
                 scene.clip_slot(x).set_launch_button(button)
 
     def set_scene_launch_buttons(self, buttons):
         num_scenes = self._session_ring.num_scenes
-        for scene, button in zip_longest(self._scenes, buttons or []):
+        for (scene, button) in zip_longest(self._scenes, buttons or []):
             scene.set_launch_button(button)
 
     def set_stop_track_clip_buttons(self, buttons):
@@ -67,41 +59,34 @@ class SessionComponent(Component):
         self._update_stop_track_clip_buttons()
 
     def set_clip_slot_select_button(self, button):
-        self.set_modifier_button(button, 'select_button', clip_slots_only=True)
+        self.set_modifier_button(button, "select_button", clip_slots_only=True)
 
     def set_select_button(self, button):
-        self.set_modifier_button(button, 'select_button')
+        self.set_modifier_button(button, "select_button")
 
     def set_delete_button(self, button):
-        self.set_modifier_button(button, 'delete_button')
+        self.set_modifier_button(button, "delete_button")
 
     def set_duplicate_button(self, button):
-        self.set_modifier_button(button, 'duplicate_button')
+        self.set_modifier_button(button, "duplicate_button")
 
     def set_copy_button(self, button):
-        self.copy_button.set_control_element(button)
-        self.set_modifier_button(button, 'copy_button', clip_slots_only=True)
+        self._clipboard.set_copy_button(button)
 
     def set_modifier_button(self, button, name, clip_slots_only=False):
-        for y in range(self._session_ring.num_scenes):
-            scene = self.scene(y)
+        for scene in self._scenes:
             if not clip_slots_only:
                 getattr(scene, name).set_control_element(button)
-            else:
-                for x in range(self._session_ring.num_tracks):
-                    getattr(scene.clip_slot(x), name).set_control_element(button)
+            for x in range(self._session_ring.num_tracks):
+                getattr(scene.clip_slot(x), name).set_control_element(button)
 
     def __getattr__(self, name):
-        if name.startswith('set_selected_scene_launch_button'):
+        if name.startswith("set_selected_scene_launch_button"):
             return self.selected_scene().set_launch_button
-        if name.startswith('set_scene_'):
-            if name.endswith('_launch_button'):
-                return self.scene(int(name.split('_')[-3])).set_launch_button
+        if name.startswith("set_scene_"):
+            if name.endswith("_launch_button"):
+                return self.scene(int(name.split("_")[-3])).set_launch_button
         raise AttributeError
-
-    @copy_button.released
-    def copy_button(self, _):
-        self._clip_slot_copy_handler.stop_copying()
 
     @stop_all_clips_button.pressed
     def stop_all_clips_button(self, _):
@@ -127,7 +112,7 @@ class SessionComponent(Component):
 
     def _reassign_scenes(self):
         scenes = self.song.scenes
-        for index, scene in enumerate(self._scenes):
+        for (index, scene) in enumerate(self._scenes):
             scene_index = self._session_ring.scene_offset + index
             scene.set_scene(scenes[scene_index] if len(scenes) > scene_index else None)
 
@@ -150,97 +135,65 @@ class SessionComponent(Component):
             if liveobj_valid(track) and track.clip_slots:
                 button.enabled = True
                 if track.fired_slot_index == -2:
-                    button.color = 'Session.StopClipTriggered'
+                    button.color = "Session.StopClipTriggered"
+                elif track.playing_slot_index >= 0:
+                    button.color = "Session.StopClip"
                 else:
-                    if track.playing_slot_index >= 0:
-                        button.color = 'Session.StopClip'
-                    else:
-                        button.color = 'Session.StopClipDisabled'
+                    button.color = "Session.StopClipDisabled"
             else:
                 button.enabled = False
 
-    @listens('offset')
+    @listens("offset")
     def __on_offsets_changed(self, *_):
         if self.is_enabled():
             self._reassign_tracks_and_scenes()
 
-    @listens('selected_scene')
+    @listens("selected_scene")
     def __on_selected_scene_changed(self):
         if self._selected_scene is not None:
             self._selected_scene.set_scene(self.song.view.selected_scene)
 
-    @listens_group('fired_slot_index')
+    @listens_group("fired_slot_index")
     def __on_fired_slot_index_changed(self, track_index):
         self._update_stop_clips_led(track_index)
 
-    @listens_group('playing_slot_index')
+    @listens_group("playing_slot_index")
     def __on_playing_slot_index_changed(self, track_index):
         self._update_stop_clips_led(track_index)
 
 
-class ClipSlotCopyHandler:
+class ClipSlotClipboardComponent(ClipboardComponent):
 
-    @depends(show_message=None)
-    def __init__(self, show_message=None, *a, **k):
-        (super().__init__)(*a, **k)
-        self._show_message = show_message
-        self._is_copying = False
-        self._source_clip_slot = None
-
-    @property
-    def is_copying(self):
-        return self._is_copying
-
-    def copy_or_paste(self, slot):
-        status_msg = None
-        if self._is_copying:
-            status_msg = self._paste_clip_slot(slot)
+    def _do_copy(self, obj):
+        if not liveobj_valid(obj):
+            return
+        if obj.is_group_slot:
+            self.notify(self.notifications.Clip.CopyPaste.error_copy_from_group_slot)
+        elif not liveobj_valid(obj.clip):
+            self.notify(self.notifications.Clip.CopyPaste.error_copy_from_empty_slot)
+        elif obj.clip.is_recording:
+            self.notify(self.notifications.Clip.CopyPaste.error_copy_recording_clip)
         else:
-            status_msg = self._copy_clip_slot(slot)
-        if status_msg:
-            self._show_message(status_msg)
+            self.notify(self.notifications.Clip.CopyPaste.copy, obj)
+            return obj
 
-    def stop_copying(self):
-        self._reset_copying_state()
+    def _do_paste(self, obj):
+        if (not liveobj_valid(obj)):
+            return False
+        if obj.is_group_slot:
+            self.notify(self.notifications.Clip.CopyPaste.error_paste_to_group_slot)
+            return False
+        source_is_audio = self._source_obj.clip.is_audio_clip
+        destination_track = obj.canonical_parent
+        if (source_is_audio and (not destination_track.has_audio_input)):
+            self.notify(self.notifications.Clip.CopyPaste.error_paste_audio_to_midi)
+        elif ((not source_is_audio) and destination_track.has_audio_input):
+            self.notify(self.notifications.Clip.CopyPaste.error_paste_midi_to_audio)
+        else:
+            self._source_obj.duplicate_clip_to(obj)
+            self.notify(self.notifications.Clip.CopyPaste.paste, self._source_obj)
+            return True
+        return False
 
-    def _copy_clip_slot(self, source_slot):
-        if not liveobj_valid(source_slot):
-            return
-        if source_slot.is_group_slot:
-            return COPY_FROM_GROUP_SLOT_ERROR
-        if not liveobj_valid(source_slot.clip):
-            return COPY_FROM_EMPTY_SLOT_ERROR
-        if source_slot.clip.is_recording:
-            return COPY_RECORDING_CLIP_ERROR
-        return self._perform_copy(source_slot)
-
-    def _perform_copy(self, source_slot):
-        self._is_copying = True
-        self._source_clip_slot = source_slot
-        clip_name = clip_slot_display_name(source_slot)
-        return COPY_SUCCESS.format(clip_name)
-
-    def _paste_clip_slot(self, destination_slot):
-        if not liveobj_valid(destination_slot):
-            return
-        if destination_slot.is_group_slot:
-            return PASTE_TO_GROUP_SLOT_ERROR
-        source_is_audio = self._source_clip_slot.clip.is_audio_clip
-        destination_track = destination_slot.canonical_parent
-        if source_is_audio:
-            if not destination_track.has_audio_input:
-                return PASTE_AUDIO_TO_MIDI_ERROR
-            if not source_is_audio:
-                if destination_track.has_audio_input:
-                    return PASTE_MIDI_TO_AUDIO_ERROR
-            return self._perform_paste(destination_track, destination_slot)
-
-    def _perform_paste(self, destination_track, destination_slot):
-        self._source_clip_slot.duplicate_clip_to(destination_slot)
-        clip_name = clip_slot_display_name(self._source_clip_slot)
-        self._reset_copying_state()
-        return PASTE_SUCCESS.format(clip_name, destination_track.name)
-
-    def _reset_copying_state(self):
-        self._source_clip_slot = None
-        self._is_copying = False
+    def _is_source_valid(self):
+        return liveobj_valid(self._source_obj) and self._source_obj.has_clip

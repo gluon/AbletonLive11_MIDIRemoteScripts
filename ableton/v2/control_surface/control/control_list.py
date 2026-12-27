@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
 from past.utils import old_div
 from functools import partial
+from itertools import zip_longest
 from ...base import clamp, find_if, first, flatten, is_matrix, mixin, old_hasattr, product, second
 from .control import Connectable, Control
 from .radio_button import RadioButtonControl

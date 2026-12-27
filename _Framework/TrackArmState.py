@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .SubjectSlot import SlotManager, Subject, subject_slot
 
 class TrackArmState(Subject, SlotManager):
@@ -15,11 +14,11 @@ class TrackArmState(Subject, SlotManager):
         self._on_explicit_arm_changed.subject = subject
         self._on_implicit_arm_changed.subject = subject
 
-    @subject_slot('arm')
+    @subject_slot("arm")
     def _on_explicit_arm_changed(self):
         self._on_arm_changed()
 
-    @subject_slot('implicit_arm')
+    @subject_slot("implicit_arm")
     def _on_implicit_arm_changed(self):
         self._on_arm_changed()
 

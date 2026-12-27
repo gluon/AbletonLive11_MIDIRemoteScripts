@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.SubjectSlot import subject_slot
 
 class CuePointControlComponent(ControlSurfaceComponent):
@@ -16,7 +15,7 @@ class CuePointControlComponent(ControlSurfaceComponent):
         self._toggle_cue_button = button
         self._on_toggle_cue.subject = button
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_toggle_cue(self, value):
         if value or not self._toggle_cue_button.is_momentary():
             self.song().set_or_delete_cue()
@@ -26,12 +25,12 @@ class CuePointControlComponent(ControlSurfaceComponent):
         self._on_jump_to_prev_cue.subject = button
         self._on_can_jump_to_prev_cue_changed()
 
-    @subject_slot('can_jump_to_prev_cue')
+    @subject_slot("can_jump_to_prev_cue")
     def _on_can_jump_to_prev_cue_changed(self):
         if self._prev_cue_button != None:
             self._prev_cue_button.set_light(self.song().can_jump_to_prev_cue)
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_jump_to_prev_cue(self, value):
         if value or not self._prev_cue_button.is_momentary():
             if self.song().can_jump_to_prev_cue:
@@ -42,12 +41,12 @@ class CuePointControlComponent(ControlSurfaceComponent):
         self._on_jump_to_next_cue.subject = button
         self._on_can_jump_to_next_cue_changed()
 
-    @subject_slot('can_jump_to_next_cue')
+    @subject_slot("can_jump_to_next_cue")
     def _on_can_jump_to_next_cue_changed(self):
         if self._next_cue_button != None:
             self._next_cue_button.set_light(self.song().can_jump_to_next_cue)
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_jump_to_next_cue(self, value):
         if value or not self._next_cue_button.is_momentary():
             if self.song().can_jump_to_next_cue:

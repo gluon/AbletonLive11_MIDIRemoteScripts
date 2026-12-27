@@ -1,29 +1,30 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.base import listens
-from ableton.v3.control_surface.capabilities import CONTROLLER_ID_KEY, HIDDEN, NOTES_CC, PORTS_KEY, SCRIPT, SYNC, controller_id, inport, outport
+from ableton.v3.control_surface import ControlSurface, ControlSurfaceSpecification, create_skin
+from ableton.v3.control_surface.capabilities import AUTO_LOAD_KEY, CONTROLLER_ID_KEY, HIDDEN, NOTES_CC, PORTS_KEY, SCRIPT, SYNC, controller_id, inport, outport
 from ableton.v3.control_surface.components import DEFAULT_DRUM_TRANSLATION_CHANNEL
-from universal import UniversalControlSurface, UniversalControlSurfaceSpecification, create_skin
 from .colors import Rgb, Skin
 from .elements import PAD_MODE_HEADER, SYSEX_END, Elements
 from .mappings import create_mappings
 
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: controller_id(vendor_id=2536,
+    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=2536,
                           product_ids=[79],
-                          model_name=['APC mini mk2']), 
+                          model_name=["APC mini mk2"])), 
      
      PORTS_KEY: [
-                 inport(props=[NOTES_CC, SCRIPT, HIDDEN]),
+                 inport(props=[NOTES_CC, SCRIPT]),
                  inport(props=[NOTES_CC]),
                  outport(props=[NOTES_CC, SCRIPT, SYNC, HIDDEN]),
-                 outport(props=[NOTES_CC])]}
+                 outport(props=[NOTES_CC])], 
+     
+     AUTO_LOAD_KEY: True}
 
 
 def create_instance(c_instance):
-    return APC_mini_mk2(c_instance=c_instance)
+    return APC_mini_mk2(specification=Specification, c_instance=c_instance)
 
 
-class Specification(UniversalControlSurfaceSpecification):
+class Specification(ControlSurfaceSpecification):
     elements_type = Elements
     control_surface_skin = create_skin(skin=Skin, colors=Rgb)
     num_tracks = 8
@@ -37,22 +38,19 @@ class Specification(UniversalControlSurfaceSpecification):
     create_mappings_function = create_mappings
 
 
-class APC_mini_mk2(UniversalControlSurface):
-
-    def __init__(self, *a, **k):
-        (super().__init__)(Specification, *a, **k)
+class APC_mini_mk2(ControlSurface):
 
     def setup(self):
         super().setup()
-        self._APC_mini_mk2__on_pad_mode_changed.subject = self.component_map['Pad_Modes']
+        self._APC_mini_mk2__on_pad_mode_changed.subject = self.component_map["Pad_Modes"]
 
     @staticmethod
     def _should_include_element_in_background(element):
-        return 'Drum_Pad' not in element.name
+        return "Drum_Pad" not in element.name
 
-    @listens('selected_mode')
+    @listens("selected_mode")
     def __on_pad_mode_changed(self, selected_mode):
-        is_drum_mode = selected_mode == 'drum'
+        is_drum_mode = selected_mode == "drum"
         self.set_can_update_controlled_track(is_drum_mode)
         if is_drum_mode:
             self.refresh_state()

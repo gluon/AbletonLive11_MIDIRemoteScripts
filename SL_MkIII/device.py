@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import clamp, listens
 from ableton.v2.control_surface import ParameterInfo
 from ableton.v2.control_surface.components import DeviceComponent as DeviceComponentBase
@@ -7,8 +6,8 @@ from .parameter_mapping_sensitivities import parameter_mapping_sensitivity
 
 class DeviceComponent(DeviceComponentBase):
     __events__ = ('bank', )
-    prev_bank_button = ButtonControl(color='Device.On')
-    next_bank_button = ButtonControl(color='Device.On')
+    prev_bank_button = ButtonControl(color="Device.On")
+    next_bank_button = ButtonControl(color="Device.On")
 
     def __init__(self, *a, **k):
         (super().__init__)(*a, **k)
@@ -32,7 +31,7 @@ class DeviceComponent(DeviceComponentBase):
           name=name,
           default_encoder_sensitivity=(parameter_mapping_sensitivity(parameter, self.device().class_name)))
 
-    @listens('device_bank')
+    @listens("device_bank")
     def __on_bank_changed(self, device, bank):
         if device == self.device():
             self._set_bank_index(bank)

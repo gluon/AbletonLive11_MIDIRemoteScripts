@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import round
 from past.utils import old_div
 from contextlib import contextmanager
 import Live
@@ -8,7 +6,7 @@ CENTERED_NUDGE_VALUE = 0.5
 MINIMUM_SLICE_DISTANCE = 2
 
 def is_simpler(device):
-    return device and device.class_name == 'OriginalSimpler'
+    return device and device.class_name == "OriginalSimpler"
 
 
 class SimplerSliceNudging(EventObject):
@@ -19,8 +17,7 @@ class SimplerSliceNudging(EventObject):
         self._simpler = device if is_simpler(device) else None
         self._SimplerSliceNudging__on_selected_slice_changed.subject = self._simpler
         with self._updating_nudge_parameter():
-            self._nudge_parameter = find_if(lambda p: p.name == 'Nudge'
-, self._simpler.parameters if liveobj_valid(self._simpler) else [])
+            self._nudge_parameter = find_if((lambda p: p.name == "Nudge"), self._simpler.parameters if liveobj_valid(self._simpler) else [])
 
     @contextmanager
     def _updating_nudge_parameter(self):
@@ -34,12 +31,12 @@ class SimplerSliceNudging(EventObject):
     def _can_access_slicing_properties(self):
         return liveobj_valid(self._simpler) and liveobj_valid(self._simpler.sample) and self._simpler.current_playback_mode == Live.SimplerDevice.PlaybackMode.slicing
 
-    @listens('view.selected_slice')
+    @listens("view.selected_slice")
     def __on_selected_slice_changed(self):
         if self._nudge_parameter:
             self._nudge_parameter.notify_value()
 
-    @listens('delta')
+    @listens("delta")
     def __on_nudge_delta(self, delta):
         if self._can_access_slicing_properties():
             old_slice_time = self._simpler.view.selected_slice
@@ -75,4 +72,4 @@ class SimplerSliceNudging(EventObject):
         selected_slice = self._simpler.view.selected_slice if self._can_access_slicing_properties() else -1
         if selected_slice >= 0:
             return str(selected_slice)
-        return '-'
+        return "-"

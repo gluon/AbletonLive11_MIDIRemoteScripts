@@ -1,9 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
-from _Framework.SessionComponent import SessionComponent
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
 from .PreciseButtonSliderElement import *
 from .SpecialMixerComponent import SpecialMixerComponent
 LED_OFF = 4
@@ -31,13 +29,13 @@ class SubSelectorComponent(ModeSelectorComponent):
         self._mixer = SpecialMixerComponent(matrix.width())
         self._matrix = matrix
         self._sliders = []
-        self._mixer.name = 'Mixer'
-        self._mixer.master_strip().name = 'Master_Channel_strip'
-        self._mixer.selected_strip().name = 'Selected_Channel_strip'
+        self._mixer.name = "Mixer"
+        self._mixer.master_strip().name = "Master_Channel_strip"
+        self._mixer.selected_strip().name = "Selected_Channel_strip"
         for column in range(matrix.width()):
-            self._mixer.channel_strip(column).name = 'Channel_Strip_' + str(column)
+            self._mixer.channel_strip(column).name = "Channel_Strip_" + str(column)
             self._sliders.append(PreciseButtonSliderElement(tuple([matrix.get_button(column, 7 - row) for row in range(8)])))
-            self._sliders[-1].name = 'Button_Slider_' + str(column)
+            self._sliders[-1].name = "Button_Slider_" + str(column)
 
         self._side_buttons = side_buttons[4:]
         self._update_callback = None
@@ -136,21 +134,16 @@ class SubSelectorComponent(ModeSelectorComponent):
             self._session.set_allow_update(False)
             if self._mode_index == -1:
                 self._setup_mixer_overview()
+            elif self._mode_index == 0:
+                self._setup_volume_mode()
+            elif self._mode_index == 1:
+                self._setup_pan_mode()
+            elif self._mode_index == 2:
+                self._setup_send1_mode()
+            elif self._mode_index == 3:
+                self._setup_send2_mode()
             else:
                 pass
-            if self._mode_index == 0:
-                self._setup_volume_mode()
-            else:
-                if self._mode_index == 1:
-                    self._setup_pan_mode()
-                else:
-                    if self._mode_index == 2:
-                        self._setup_send1_mode()
-                    else:
-                        if self._mode_index == 3:
-                            self._setup_send2_mode()
-                        else:
-                            pass
             if self._update_callback != None:
                 self._update_callback()
             self._mixer.set_allow_update(True)
@@ -173,10 +166,9 @@ class SubSelectorComponent(ModeSelectorComponent):
                 if row == trkon_index:
                     full_value = AMBER_FULL
                     third_value = AMBER_THIRD
-                else:
-                    if row > 3:
-                        full_value = RED_FULL
-                        third_value = RED_THIRD
+                elif row > 3:
+                    full_value = RED_FULL
+                    third_value = RED_THIRD
                 self._matrix.get_button(track, row).set_on_off_values(full_value, third_value)
 
             strip.set_default_buttons(self._matrix.get_button(track, 0), self._matrix.get_button(track, 1), self._matrix.get_button(track, 2), self._matrix.get_button(track, 3))

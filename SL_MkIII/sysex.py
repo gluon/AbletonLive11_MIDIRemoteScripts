@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 SYSEX_START_BYTE = 240
 SYSEX_END_BYTE = 247
 NOVATION_MANUFACTURER_ID = (0, 32, 41)
@@ -24,7 +23,7 @@ SET_SCREEN_LAYOUT_MESSAGE_HEADER = STD_MSG_HEADER + (SET_SCREEN_LAYOUT_COMMAND_B
 SET_PROPERTY_MSG_HEADER = STD_MSG_HEADER + (SET_PROPERTY_COMMAND_BYTE,)
 SET_LED_MSG_HEADER = STD_MSG_HEADER + (SET_LED_COMMAND_BYTE,)
 NUM_SET_PROPERTY_HEADER_BYTES = 3
-SYSEX_MSG_MAX_LENGTH = 540
+SYSEX_MSG_MAX_LENGTH = 256
 INNER_MESSAGE_MAX_LENGTH = SYSEX_MSG_MAX_LENGTH - len(SET_PROPERTY_MSG_HEADER) - 1
 
 def wrap_message(message):
@@ -39,9 +38,8 @@ def collate_message_segments(segments):
     for index, segment in enumerate(segments):
         if len(collated) + len(segment) > INNER_MESSAGE_MAX_LENGTH:
             break
-        else:
-            collated.extend(segment)
-            offset = index
+        collated.extend(segment)
+        offset = index
 
     return [
      tuple(collated)] + collate_message_segments(segments[offset + 1:])

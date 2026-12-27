@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import filter, map, range, str
 from past.utils import old_div
 from functools import partial
 from _Framework.Util import group
@@ -59,7 +57,7 @@ ELC_BANK3 = ('P Symmetry', 'P Distance', 'P Amp In', 'P Amp Out', 'Pickup Model'
              '', '')
 ELC_BANK4 = ('M Stiff < Vel', 'M Stiff < Key', 'M Force < Vel', 'M Force < Key', 'Noise < Key',
              'F Tine < Key', 'P Amp < Key', '')
-ELC_BANK5 = ('Volume', 'Voices', 'Semitone', 'Detune', 'KB Stretch', 'PB Range', '',
+ELC_BANK5 = ('Volume', 'Voices', 'Semitone', 'Detune', 'KB Stretch', 'PB Range', 'Note PB Range',
              '')
 ELC_BOB = ('M Stiffness', 'M Force', 'Noise Amount', 'F Tine Vol', 'F Tone Vol', 'F Release',
            'P Symmetry', 'Volume')
@@ -576,147 +574,147 @@ VOC_BANKS = (
 VOC_BOBS = (VOC_BOB,)
 VOC_BNK_NAMES = ('Global', 'Filters/Voicing', 'Carrier')
 DEVICE_DICT = {
-  'AudioEffectGroupDevice': RCK_BANKS,
-  'MidiEffectGroupDevice': RCK_BANKS,
-  'InstrumentGroupDevice': RCK_BANKS,
-  'DrumGroupDevice': RCK_BANKS,
-  'InstrumentImpulse': IMP_BANKS,
-  'Operator': OPR_BANKS,
-  'UltraAnalog': ALG_BANKS,
-  'OriginalSimpler': SIM_BANKS,
-  'MultiSampler': SAM_BANKS,
-  'MidiArpeggiator': ARP_BANKS,
-  'LoungeLizard': ELC_BANKS,
-  'StringStudio': TNS_BANKS,
-  'Collision': COL_BANKS,
-  'MidiChord': CRD_BANKS,
-  'MidiNoteLength': NTL_BANKS,
-  'MidiPitcher': PIT_BANKS,
-  'MidiRandom': RND_BANKS,
-  'MidiScale': SCL_BANKS,
-  'MidiVelocity': VEL_BANKS,
-  'AutoFilter': AFL_BANKS,
-  'AutoPan': APN_BANKS,
-  'BeatRepeat': BRP_BANKS,
-  'Chorus': CHR_BANKS,
-  'Compressor2': CP3_BANKS,
-  'Corpus': CRP_BANKS,
-  'Eq8': EQ8_BANKS,
-  'FilterEQ3': EQ3_BANKS,
-  'Erosion': ERO_BANKS,
-  'FilterDelay': FLD_BANKS,
-  'Flanger': FLG_BANKS,
-  'FrequencyShifter': FRS_BANKS,
-  'GrainDelay': GRD_BANKS,
-  'Looper': LPR_BANKS,
-  'MultibandDynamics': MBD_BANKS,
-  'Overdrive': OVR_BANKS,
-  'Phaser': PHS_BANKS,
-  'Redux': RDX_BANKS,
-  'Saturator': SAT_BANKS,
-  'Resonator': RSN_BANKS,
-  'StereoGain': UTL_BANKS,
-  'Tube': DTB_BANKS,
-  'Reverb': RVB_BANKS,
-  'Vinyl': VDS_BANKS,
-  'Gate': GTE_BANKS,
-  'Vocoder': VOC_BANKS,
-  'Amp': AMP_BANKS,
-  'Cabinet': CAB_BANKS,
-  'GlueCompressor': GLU_BANKS,
-  'Pedal': PDL_BANKS,
-  'DrumBuss': DRB_BANKS,
-  'Echo': ECH_BANKS,
-  'InstrumentVector': WVT_BANKS}
+ 'AudioEffectGroupDevice': RCK_BANKS, 
+ 'MidiEffectGroupDevice': RCK_BANKS, 
+ 'InstrumentGroupDevice': RCK_BANKS, 
+ 'DrumGroupDevice': RCK_BANKS, 
+ 'InstrumentImpulse': IMP_BANKS, 
+ 'Operator': OPR_BANKS, 
+ 'UltraAnalog': ALG_BANKS, 
+ 'OriginalSimpler': SIM_BANKS, 
+ 'MultiSampler': SAM_BANKS, 
+ 'MidiArpeggiator': ARP_BANKS, 
+ 'LoungeLizard': ELC_BANKS, 
+ 'StringStudio': TNS_BANKS, 
+ 'Collision': COL_BANKS, 
+ 'MidiChord': CRD_BANKS, 
+ 'MidiNoteLength': NTL_BANKS, 
+ 'MidiPitcher': PIT_BANKS, 
+ 'MidiRandom': RND_BANKS, 
+ 'MidiScale': SCL_BANKS, 
+ 'MidiVelocity': VEL_BANKS, 
+ 'AutoFilter': AFL_BANKS, 
+ 'AutoPan': APN_BANKS, 
+ 'BeatRepeat': BRP_BANKS, 
+ 'Chorus': CHR_BANKS, 
+ 'Compressor2': CP3_BANKS, 
+ 'Corpus': CRP_BANKS, 
+ 'Eq8': EQ8_BANKS, 
+ 'FilterEQ3': EQ3_BANKS, 
+ 'Erosion': ERO_BANKS, 
+ 'FilterDelay': FLD_BANKS, 
+ 'Flanger': FLG_BANKS, 
+ 'FrequencyShifter': FRS_BANKS, 
+ 'GrainDelay': GRD_BANKS, 
+ 'Looper': LPR_BANKS, 
+ 'MultibandDynamics': MBD_BANKS, 
+ 'Overdrive': OVR_BANKS, 
+ 'Phaser': PHS_BANKS, 
+ 'Redux': RDX_BANKS, 
+ 'Saturator': SAT_BANKS, 
+ 'Resonator': RSN_BANKS, 
+ 'StereoGain': UTL_BANKS, 
+ 'Tube': DTB_BANKS, 
+ 'Reverb': RVB_BANKS, 
+ 'Vinyl': VDS_BANKS, 
+ 'Gate': GTE_BANKS, 
+ 'Vocoder': VOC_BANKS, 
+ 'Amp': AMP_BANKS, 
+ 'Cabinet': CAB_BANKS, 
+ 'GlueCompressor': GLU_BANKS, 
+ 'Pedal': PDL_BANKS, 
+ 'DrumBuss': DRB_BANKS, 
+ 'Echo': ECH_BANKS, 
+ 'InstrumentVector': WVT_BANKS}
 DEVICE_BOB_DICT = {
-  'AudioEffectGroupDevice': RCK_BOBS,
-  'MidiEffectGroupDevice': RCK_BOBS,
-  'InstrumentGroupDevice': RCK_BOBS,
-  'DrumGroupDevice': RCK_BOBS,
-  'InstrumentImpulse': IMP_BOBS,
-  'Operator': OPR_BOBS,
-  'UltraAnalog': ALG_BOBS,
-  'OriginalSimpler': SIM_BOBS,
-  'MultiSampler': SAM_BOBS,
-  'MidiArpeggiator': ARP_BOBS,
-  'LoungeLizard': ELC_BOBS,
-  'StringStudio': TNS_BOBS,
-  'Collision': COL_BOBS,
-  'MidiChord': CRD_BOBS,
-  'MidiNoteLength': NTL_BOBS,
-  'MidiPitcher': PIT_BOBS,
-  'MidiRandom': RND_BOBS,
-  'MidiScale': SCL_BOBS,
-  'MidiVelocity': VEL_BOBS,
-  'AutoFilter': AFL_BOBS,
-  'AutoPan': APN_BOBS,
-  'BeatRepeat': BRP_BOBS,
-  'Chorus': CHR_BOBS,
-  'Compressor2': CP3_BOBS,
-  'Corpus': CRP_BOBS,
-  'Eq8': EQ8_BOBS,
-  'FilterEQ3': EQ3_BOBS,
-  'Erosion': ERO_BOBS,
-  'FilterDelay': FLD_BOBS,
-  'Flanger': FLG_BOBS,
-  'FrequencyShifter': FRS_BOBS,
-  'GrainDelay': GRD_BOBS,
-  'Looper': LPR_BOBS,
-  'MultibandDynamics': MBD_BOBS,
-  'Overdrive': OVR_BOBS,
-  'Phaser': PHS_BOBS,
-  'Redux': RDX_BOBS,
-  'Saturator': SAT_BOBS,
-  'Resonator': RSN_BOBS,
-  'StereoGain': UTL_BOBS,
-  'Tube': DTB_BOBS,
-  'Reverb': RVB_BOBS,
-  'Vinyl': VDS_BOBS,
-  'Gate': GTE_BOBS,
-  'Vocoder': VOC_BOBS,
-  'Amp': AMP_BOBS,
-  'Cabinet': CAB_BOBS,
-  'GlueCompressor': GLU_BOBS,
-  'Pedal': PDL_BOBS,
-  'DrumBuss': DRB_BOBS,
-  'Echo': ECH_BOBS,
-  'InstrumentVector': WVT_BOBS}
+ 'AudioEffectGroupDevice': RCK_BOBS, 
+ 'MidiEffectGroupDevice': RCK_BOBS, 
+ 'InstrumentGroupDevice': RCK_BOBS, 
+ 'DrumGroupDevice': RCK_BOBS, 
+ 'InstrumentImpulse': IMP_BOBS, 
+ 'Operator': OPR_BOBS, 
+ 'UltraAnalog': ALG_BOBS, 
+ 'OriginalSimpler': SIM_BOBS, 
+ 'MultiSampler': SAM_BOBS, 
+ 'MidiArpeggiator': ARP_BOBS, 
+ 'LoungeLizard': ELC_BOBS, 
+ 'StringStudio': TNS_BOBS, 
+ 'Collision': COL_BOBS, 
+ 'MidiChord': CRD_BOBS, 
+ 'MidiNoteLength': NTL_BOBS, 
+ 'MidiPitcher': PIT_BOBS, 
+ 'MidiRandom': RND_BOBS, 
+ 'MidiScale': SCL_BOBS, 
+ 'MidiVelocity': VEL_BOBS, 
+ 'AutoFilter': AFL_BOBS, 
+ 'AutoPan': APN_BOBS, 
+ 'BeatRepeat': BRP_BOBS, 
+ 'Chorus': CHR_BOBS, 
+ 'Compressor2': CP3_BOBS, 
+ 'Corpus': CRP_BOBS, 
+ 'Eq8': EQ8_BOBS, 
+ 'FilterEQ3': EQ3_BOBS, 
+ 'Erosion': ERO_BOBS, 
+ 'FilterDelay': FLD_BOBS, 
+ 'Flanger': FLG_BOBS, 
+ 'FrequencyShifter': FRS_BOBS, 
+ 'GrainDelay': GRD_BOBS, 
+ 'Looper': LPR_BOBS, 
+ 'MultibandDynamics': MBD_BOBS, 
+ 'Overdrive': OVR_BOBS, 
+ 'Phaser': PHS_BOBS, 
+ 'Redux': RDX_BOBS, 
+ 'Saturator': SAT_BOBS, 
+ 'Resonator': RSN_BOBS, 
+ 'StereoGain': UTL_BOBS, 
+ 'Tube': DTB_BOBS, 
+ 'Reverb': RVB_BOBS, 
+ 'Vinyl': VDS_BOBS, 
+ 'Gate': GTE_BOBS, 
+ 'Vocoder': VOC_BOBS, 
+ 'Amp': AMP_BOBS, 
+ 'Cabinet': CAB_BOBS, 
+ 'GlueCompressor': GLU_BOBS, 
+ 'Pedal': PDL_BOBS, 
+ 'DrumBuss': DRB_BOBS, 
+ 'Echo': ECH_BOBS, 
+ 'InstrumentVector': WVT_BOBS}
 BANK_NAME_DICT = {
-  'AudioEffectGroupDevice': RCK_BNK_NAMES,
-  'MidiEffectGroupDevice': RCK_BNK_NAMES,
-  'InstrumentGroupDevice': RCK_BNK_NAMES,
-  'DrumGroupDevice': RCK_BNK_NAMES,
-  'InstrumentImpulse': IMP_BNK_NAMES,
-  'Operator': OPR_BNK_NAMES,
-  'UltraAnalog': ALG_BNK_NAMES,
-  'OriginalSimpler': SIM_BNK_NAMES,
-  'MultiSampler': SAM_BNK_NAMES,
-  'MidiArpeggiator': ARP_BNK_NAMES,
-  'LoungeLizard': ELC_BNK_NAMES,
-  'StringStudio': TNS_BNK_NAMES,
-  'Collision': COL_BNK_NAMES,
-  'MidiChord': CRD_BNK_NAMES,
-  'BeatRepeat': BRP_BNK_NAMES,
-  'Compressor2': CP3_BNK_NAMES,
-  'Corpus': CRP_BNK_NAMES,
-  'Eq8': EQ8_BNK_NAMES,
-  'FilterDelay': FLD_BNK_NAMES,
-  'Flanger': FLG_BNK_NAMES,
-  'Gate': GTE_BNK_NAMES,
-  'MultibandDynamics': MBD_BNK_NAMES,
-  'Phaser': PHS_BNK_NAMES,
-  'Saturator': SAT_BNK_NAMES,
-  'Resonator': RSN_BNK_NAMES,
-  'Reverb': RVB_BNK_NAMES,
-  'Vocoder': VOC_BNK_NAMES,
-  'Amp': AMP_BNK_NAMES,
-  'GlueCompressor': GLU_BNK_NAMES,
-  'AutoFilter': AFL_BNK_NAMES,
-  'StereoGain': UTL_BNK_NAMES,
-  'DrumBuss': DRB_BANK_NAMES,
-  'Echo': ECH_BANK_NAMES,
-  'Pedal': PDL_BANK_NAMES,
-  'InstrumentVector': WVT_BANK_NAMES}
+ 'AudioEffectGroupDevice': RCK_BNK_NAMES, 
+ 'MidiEffectGroupDevice': RCK_BNK_NAMES, 
+ 'InstrumentGroupDevice': RCK_BNK_NAMES, 
+ 'DrumGroupDevice': RCK_BNK_NAMES, 
+ 'InstrumentImpulse': IMP_BNK_NAMES, 
+ 'Operator': OPR_BNK_NAMES, 
+ 'UltraAnalog': ALG_BNK_NAMES, 
+ 'OriginalSimpler': SIM_BNK_NAMES, 
+ 'MultiSampler': SAM_BNK_NAMES, 
+ 'MidiArpeggiator': ARP_BNK_NAMES, 
+ 'LoungeLizard': ELC_BNK_NAMES, 
+ 'StringStudio': TNS_BNK_NAMES, 
+ 'Collision': COL_BNK_NAMES, 
+ 'MidiChord': CRD_BNK_NAMES, 
+ 'BeatRepeat': BRP_BNK_NAMES, 
+ 'Compressor2': CP3_BNK_NAMES, 
+ 'Corpus': CRP_BNK_NAMES, 
+ 'Eq8': EQ8_BNK_NAMES, 
+ 'FilterDelay': FLD_BNK_NAMES, 
+ 'Flanger': FLG_BNK_NAMES, 
+ 'Gate': GTE_BNK_NAMES, 
+ 'MultibandDynamics': MBD_BNK_NAMES, 
+ 'Phaser': PHS_BNK_NAMES, 
+ 'Saturator': SAT_BNK_NAMES, 
+ 'Resonator': RSN_BNK_NAMES, 
+ 'Reverb': RVB_BNK_NAMES, 
+ 'Vocoder': VOC_BNK_NAMES, 
+ 'Amp': AMP_BNK_NAMES, 
+ 'GlueCompressor': GLU_BNK_NAMES, 
+ 'AutoFilter': AFL_BNK_NAMES, 
+ 'StereoGain': UTL_BNK_NAMES, 
+ 'DrumBuss': DRB_BANK_NAMES, 
+ 'Echo': ECH_BANK_NAMES, 
+ 'Pedal': PDL_BANK_NAMES, 
+ 'InstrumentVector': WVT_BANK_NAMES}
 MAX_DEVICES = ('MxDeviceInstrument', 'MxDeviceAudioEffect', 'MxDeviceMidiEffect')
 
 def device_parameters_to_map(device):
@@ -724,61 +722,51 @@ def device_parameters_to_map(device):
 
 
 def parameter_bank_names(device, bank_name_dict=BANK_NAME_DICT):
-    if device != None:
-        if device.class_name in list(bank_name_dict.keys()):
+    if (device != None):
+        if (device.class_name in list(bank_name_dict.keys())):
             return bank_name_dict[device.class_name]
         banks = number_of_parameter_banks(device)
-
         def _default_bank_name(bank_index):
-            return 'Bank ' + str(bank_index + 1)
-
-        if device.class_name in MAX_DEVICES:
-            if banks != 0:
-
+            return ('Bank ' + str((bank_index + 1)))
+        if (device.class_name in MAX_DEVICES):
+            if (banks != 0):
                 def _is_ascii(c):
-                    return ord(c) < 128
-
+                    return (ord(c) < 128)
                 def _bank_name(bank_index):
                     try:
                         name = device.get_bank_name(bank_index)
                     except:
                         name = None
-
                     if name:
                         return ''.join(filter(_is_ascii, name))
-                    return _default_bank_name(bank_index)
-
+                    else:
+                        return _default_bank_name(bank_index)
                 return list(map(_bank_name, list(range(0, banks))))
         return list(map(_default_bank_name, list(range(0, banks))))
     return []
 
 
 def parameter_banks(device, device_dict=DEVICE_DICT):
-    if device != None:
-        if device.class_name in list(device_dict.keys()):
-
+    if (device != None):
+        if (device.class_name in list(device_dict.keys())):
             def names_to_params(bank):
                 return list(map(partial(get_parameter_by_name, device), bank))
-
             return list(map(names_to_params, device_dict[device.class_name]))
-        if device.class_name in MAX_DEVICES:
+        if (device.class_name in MAX_DEVICES):
             try:
                 banks = device.get_bank_count()
             except:
                 banks = 0
-
-            if banks != 0:
-
+            if (banks != 0):
                 def _bank_parameters(bank_index):
                     try:
                         parameter_indices = device.get_bank_parameters(bank_index)
                     except:
                         parameter_indices = []
-
-                    if len(parameter_indices) != 8:
+                    if (len(parameter_indices) != 8):
                         return [None for i in range(0, 8)]
-                    return [device.parameters[i] if i != -1 else None for i in parameter_indices]
-
+                    else:
+                        return [(device.parameters[i] if (i != (- 1)) else None) for i in parameter_indices]
                 return list(map(_bank_parameters, list(range(0, banks))))
         return group(device_parameters_to_map(device), 8)
     return []

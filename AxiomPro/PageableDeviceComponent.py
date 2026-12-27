@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 import Live
 from _Generic.Devices import *
 from _Framework.ButtonElement import ButtonElement
@@ -128,7 +126,7 @@ class PageableDeviceComponent(DeviceComponent):
 
     def _bank_value(self, value, button):
         if self.is_enabled():
-            if not button.is_momentary() or value is not 0:
+            if not button.is_momentary() or value != 0:
                 bank = list(self._bank_buttons).index(button)
                 if self._device != None:
                     if bank != self._bank_index:

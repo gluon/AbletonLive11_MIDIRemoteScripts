@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .MackieControl import MackieControl
 
 def create_instance(c_instance):
@@ -8,9 +7,9 @@ def create_instance(c_instance):
 from _Framework.Capabilities import *
 
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: controller_id(vendor_id=2675,
+    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=2675,
                           product_ids=[6],
-                          model_name='MCU Pro USB v3.1'), 
+                          model_name="MCU Pro USB v3.1")), 
      
      PORTS_KEY: [
                  inport(props=[SCRIPT, REMOTE]),

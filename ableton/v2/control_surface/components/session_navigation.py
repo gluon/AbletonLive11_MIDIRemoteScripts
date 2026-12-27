@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import listens
 from ..component import Component
 from .scroll import Scrollable, ScrollComponent
@@ -110,16 +109,16 @@ class SessionNavigationComponent(Component):
         self._horizontal_paginator = ScrollComponent((self.track_pager_type(session_ring)),
           parent=self)
 
-    @listens('offset')
+    @listens("offset")
     def __on_offset_changed(self, track_offset, _):
         self._update_vertical()
         self._update_horizontal()
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed(self):
         self._update_horizontal()
 
-    @listens('scenes')
+    @listens("scenes")
     def __on_scene_list_changed(self):
         self._update_vertical()
 

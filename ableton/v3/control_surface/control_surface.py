@@ -1,22 +1,30 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager, nullcontext
 from ableton.v2.control_surface import SimpleControlSurface
-from ..base import const, find_if, inject, is_song_recording, is_track_armed, lazy_attribute, listens, liveobj_valid
-from . import CompoundElement, DeviceBankRegistry, Layer, NotifyingControlElement, PercussionInstrumentFinder
+from ..base import const, find_if, inject, lazy_attribute, listens
+from ..live import is_song_recording, is_track_armed, liveobj_valid
+from . import CompoundElement, DeviceBankRegistry, NotifyingControlElement
 from .components import BackgroundComponent, DrumGroupComponent, SessionComponent, SlicedSimplerComponent, ViewControlComponent
 from .consts import M4L_PRIORITY
-from .display import Renderable
+from .control_surface_mapping import ControlSurfaceMappingMixin
+from .display import Display, Renderable, State
+from .display.view.util import suppress_notifications
 from .identification import IdentificationComponent
-from .session_ring_selection_linking import SessionRingSelectionLinking
+from .instrument_finder import InstrumentFinderComponent
+from .layer import Layer
 
-class ControlSurface(SimpleControlSurface):
+def create_control_surface(name=None, specification=None, c_instance=None):
+    return type(name, (ControlSurface,), {})(specification, c_instance=c_instance)
+
+
+class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
 
     def __init__(self, specification=None, *a, **k):
-        (super().__init__)(*a, **k)
+        (super().__init__)(*a, specification=specification, **k)
         is_identifiable = specification.identity_response_id_bytes is not None or specification.custom_identity_response is not None
         self.specification = specification
         self.device_provider = None
         self.device_bank_registry = None
+        self.display = None
         self.instrument_finder = None
         self.session_ring_selection_linking = None
         self._can_update_controlled_track = False
@@ -24,7 +32,11 @@ class ControlSurface(SimpleControlSurface):
         self._deferring_render_and_update_display = nullcontext
         self._drum_group_component = None
         self._sliced_simpler_component = None
-        self._display_injector = inject(render_and_update_display=(const(self._render_and_update_display))).everywhere()
+        self.display_state = State()
+        self._control_surface_injector.update(react=(const(self.react)),
+          display_state=(const(self.display_state)),
+          notifications=(const(specification.display_specification.notifications)),
+          suppress_notifications=(lambda: self._suppress_notifications))
         with inject(skin=(const(specification.control_surface_skin))).everywhere():
             with self._control_surface_injector:
                 self.elements = self._create_elements(specification)
@@ -37,21 +49,22 @@ class ControlSurface(SimpleControlSurface):
             self._ControlSurface__on_target_track_changed.subject = self._target_track
             self._create_feedback_related_listeners()
             with self._create_extended_injector():
-                if is_identifiable:
-                    self._auto_arm = specification.auto_arm_component_type(is_enabled=False) if specification.include_auto_arming else None
-                    self.setup()
-                    if self._drum_group_component or self._sliced_simpler_component:
-                        self._ControlSurface__on_instrument_changed()
-                    if specification.display_specification:
-                        display_specification = self.register_disconnectable(specification.display_specification)
-                        display_specification.initialize(self.renderable_components, self.elements)
-                        self._deferring_render_and_update_display = display_specification.deferring_render_and_update_display
-        self._can_enable_session_ring = is_identifiable and find_if(lambda x: isinstance(x, SessionComponent)
-, self._components) is not None
+                self._auto_arm = specification.auto_arm_component_type(is_enabled=False) if (is_identifiable and specification.include_auto_arming) else None
+                self.setup()
+                if self._drum_group_component or self._sliced_simpler_component:
+                    self._ControlSurface__on_instrument_changed()
+                if specification.display_specification.protocol:
+                    self.display = self.register_disconnectable(Display(specification.display_specification, self.renderable_components, self.elements))
+                    self._deferring_render_and_update_display = self.display.deferring_render_and_update_display
+        self._can_enable_session_ring = is_identifiable and find_if((lambda x: isinstance(x, SessionComponent)), self._components) is not None
 
     def disconnect(self):
-        super().disconnect()
-        self._send_specification_messages(messages_name='goodbye_messages')
+        if self.specification.send_goodbye_messages_last:
+            super().disconnect()
+            self._send_specification_messages(messages_name="goodbye_messages")
+        else:
+            self._send_specification_messages(messages_name="goodbye_messages")
+            super().disconnect()
         self.specification = None
         self.elements = None
         self.device_provider = None
@@ -68,9 +81,6 @@ class ControlSurface(SimpleControlSurface):
     @property
     def controls(self):
         return [control for control in self._controls if not control.is_private]
-
-    def setup(self):
-        pass
 
     def port_settings_changed(self):
         if self._identification:
@@ -108,6 +118,9 @@ class ControlSurface(SimpleControlSurface):
                 with self.component_guard():
                     self.device_bank_registry.set_device_bank(device, bank_index)
 
+    def identification_state_changed(self, state):
+        pass
+
     def target_track_changed(self, target_track):
         pass
 
@@ -125,18 +138,31 @@ class ControlSurface(SimpleControlSurface):
         self._can_enable_auto_arm = can_auto_arm
         self._update_auto_arm()
 
+    def update(self):
+        super().update()
+        if self.display:
+            self.display.clear_content_cache()
+
     def update_display(self):
         super().update_display()
         self._render_and_update_display()
+
+    def react(self, event):
+        if self.display:
+            self.display.react(event)
 
     @staticmethod
     def mxd_grab_control_priority():
         return M4L_PRIORITY
 
     def _render_and_update_display(self):
-        if self.specification.display_specification:
+        if self.display:
             with self._control_surface_injector:
-                self.specification.display_specification.render_and_update_display()
+                self.display.render_and_update_display()
+
+    def _suppress_notifications(self):
+        if self.display:
+            suppress_notifications(self.display.state)
 
     @staticmethod
     def _should_include_element_in_background(element):
@@ -156,17 +182,16 @@ class ControlSurface(SimpleControlSurface):
     def _component_guard(self):
         with super()._component_guard():
             with self._element_injector:
-                with self._display_injector:
-                    with self._deferring_render_and_update_display():
-                        yield
+                with self._deferring_render_and_update_display():
+                    yield
 
     @staticmethod
     def _create_elements(specification):
         return specification.elements_type()
 
     def _create_background(self, priority):
-        layer_dict = {c.name: c for c in self.controls if self._should_include_element_in_background(c)}
-        layer_dict['priority'] = priority
+        layer_dict = {c.name: c for c in self._controls if isinstance(c, NotifyingControlElement) and not isinstance(c, CompoundElement) and self._should_include_element_in_background(c)}
+        layer_dict["priority"] = priority
         background = BackgroundComponent(is_enabled=False, layer=Layer(**layer_dict))
         background.set_enabled(True)
         return background
@@ -181,7 +206,7 @@ class ControlSurface(SimpleControlSurface):
 
     def _create_instrument_finder(self):
         if self.instrument_finder is None:
-            self.instrument_finder = self.register_disconnectable(PercussionInstrumentFinder(device_parent=(self._target_track.target_track)))
+            self.instrument_finder = InstrumentFinderComponent()
             self._ControlSurface__on_instrument_changed.subject = self.instrument_finder
         return self.instrument_finder
 
@@ -192,7 +217,8 @@ class ControlSurface(SimpleControlSurface):
           num_scenes=(self.specification.num_scenes),
           include_returns=(self.specification.include_returns),
           include_master=(self.specification.include_master),
-          right_align_non_player_tracks=(self.specification.right_align_non_player_tracks))
+          right_align_non_player_tracks=(self.specification.right_align_non_player_tracks),
+          snap_track_offset=(self.specification.snap_track_offset))
         return self._session_ring
 
     @lazy_attribute
@@ -209,19 +235,17 @@ class ControlSurface(SimpleControlSurface):
     def _create_extended_injector(self):
         inject_dict = {'full_velocity':const(self._c_instance.full_velocity), 
          'target_track':const(self._target_track), 
-         'session_ring':lambda: self._create_session_ring
-, 
-         'device_provider':lambda: self._create_device_provider
-, 
-         'device_bank_registry':lambda: self._create_device_bank_registry
-, 
-         'toggle_lock':const(self._c_instance.toggle_lock)}
+         'session_ring':lambda: (self._create_session_ring), 
+         'device_provider':lambda: (self._create_device_provider), 
+         'device_bank_registry':lambda: (self._create_device_bank_registry), 
+         'toggle_lock':const(self._c_instance.toggle_lock), 
+         'playhead':const(self._c_instance.playhead)}
         inject_dict.update(self._get_additional_dependencies() or {})
         return inject(**inject_dict).everywhere()
 
     def _create_feedback_related_listeners(self):
-        self.register_slot(self.song, self._update_feedback_velocity, 'session_record')
-        self.register_slot(self.song, self._update_feedback_velocity, 'record_mode')
+        self.register_slot(self.song, self._update_feedback_velocity, "session_record")
+        self.register_slot(self.song, self._update_feedback_velocity, "record_mode")
 
     def _register_component(self, component):
         super()._register_component(component)
@@ -235,7 +259,7 @@ class ControlSurface(SimpleControlSurface):
             link_to_tracks = self.specification.link_session_ring_to_track_selection
             link_to_scenes = self.specification.link_session_ring_to_scene_selection
             if link_to_tracks or link_to_scenes:
-                self.session_ring_selection_linking = self.register_disconnectable(SessionRingSelectionLinking(selection_changed_notifier=component,
+                self.session_ring_selection_linking = self.register_disconnectable(self.specification.session_ring_selection_linking_type(selection_changed_notifier=component,
                   link_to_track_selection=link_to_tracks,
                   link_to_scene_selection=link_to_scenes))
 
@@ -246,8 +270,9 @@ class ControlSurface(SimpleControlSurface):
         else:
             feedback_velocity = self.specification.playing_feedback_velocity
         self._c_instance.set_feedback_velocity(int(feedback_velocity))
+        self._c_instance.playhead.velocity = int(feedback_velocity)
 
-    def _update_controlled_track(self, *_):
+    def _update_controlled_track(self):
         if self._can_update_controlled_track:
             self.set_controlled_track(self._target_track.target_track)
         else:
@@ -257,26 +282,8 @@ class ControlSurface(SimpleControlSurface):
         if self._auto_arm:
             self._auto_arm.set_enabled(self._identification.is_identified and self._can_enable_auto_arm)
 
-    @listens('target_track')
-    def __on_target_track_changed(self):
-        track = self._target_track.target_track
-        self._ControlSurface__on_track_arm_changed.subject = track
-        self._ControlSurface__on_track_implicit_arm_changed.subject = track
-        if self.instrument_finder:
-            self.instrument_finder.device_parent = track
+    def _update_instrument_components(self):
         self._update_controlled_track()
-        self.target_track_changed(track)
-
-    @listens('arm')
-    def __on_track_arm_changed(self):
-        self._update_feedback_velocity()
-
-    @listens('implicit_arm')
-    def __on_track_implicit_arm_changed(self):
-        self._update_feedback_velocity()
-
-    @listens('instrument')
-    def __on_instrument_changed(self):
         if self._drum_group_component:
             drum_group = self.instrument_finder.drum_group
             self._drum_group_component.set_drum_group_device(drum_group)
@@ -286,10 +293,31 @@ class ControlSurface(SimpleControlSurface):
             self._sliced_simpler_component.set_simpler_device(sliced_simpler)
             self.sliced_simpler_changed(sliced_simpler)
 
-    @listens('is_identified')
+    @listens("target_track")
+    def __on_target_track_changed(self):
+        track = self._target_track.target_track
+        self._ControlSurface__on_track_arm_changed.subject = track
+        self._ControlSurface__on_track_implicit_arm_changed.subject = track
+        self._update_controlled_track()
+        self.target_track_changed(track)
+
+    @listens("arm")
+    def __on_track_arm_changed(self):
+        self._update_feedback_velocity()
+
+    @listens("implicit_arm")
+    def __on_track_implicit_arm_changed(self):
+        self._update_feedback_velocity()
+
+    @listens("instrument")
+    def __on_instrument_changed(self):
+        self._update_instrument_components()
+
+    @listens("is_identified")
     def __on_is_identified_changed(self, is_identified):
         if is_identified:
             self.on_identified(self._identification.received_response_bytes)
         if self._can_enable_session_ring:
             self._session_ring.set_enabled(is_identified)
         self._update_auto_arm()
+        self.identification_state_changed(self._identification.is_identified)

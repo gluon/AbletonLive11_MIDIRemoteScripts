@@ -1,8 +1,6 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import str
 from past.utils import old_div
-from _Framework.MixerComponent import MixerComponent
-from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
+from _Framework.MixerComponent import MixerComponent as MixerComponent
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
 
 class NotifyingMixerComponent(MixerComponent):
 
@@ -50,7 +48,7 @@ class NotifyingMixerComponent(MixerComponent):
             if value != 0 and old_offset != self._track_offset:
                 min_track = self._track_offset + 1
                 max_track = min(len(self._tracks_to_use()), min_track + len(self._channel_strips))
-                self._bank_display.display_message('Tracks ' + str(min_track) + ' - ' + str(max_track))
+                self._bank_display.display_message("Tracks " + str(min_track) + " - " + str(max_track))
             else:
                 self._bank_display.update()
 
@@ -61,6 +59,6 @@ class NotifyingMixerComponent(MixerComponent):
             if value != 0 and old_offset != self._track_offset:
                 min_track = self._track_offset + 1
                 max_track = min(len(self._tracks_to_use()), min_track + len(self._channel_strips))
-                self._bank_display.display_message('Tracks ' + str(min_track) + ' - ' + str(max_track))
+                self._bank_display.display_message("Tracks " + str(min_track) + " - " + str(max_track))
             else:
                 self._bank_display.update()

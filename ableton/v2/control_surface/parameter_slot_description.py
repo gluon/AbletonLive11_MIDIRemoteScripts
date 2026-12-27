@@ -1,18 +1,16 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ..base import EventObject, find_if, listenable_property, listens_group, liveobj_valid
-RESULTING_NAME_KEY = 'ResultingName'
-DISPLAY_NAME_KEY = 'DisplayName'
-CONDITION_NAME_KEY = 'ConditionName'
-CONDITIONS_LIST_NAME_KEY = 'ConditionsListName'
-PREDICATE_KEY = 'Predicate'
-OPERAND_NAME_KEY = 'Operand'
-AND = 'and'
-OR = 'or'
+RESULTING_NAME_KEY = "ResultingName"
+DISPLAY_NAME_KEY = "DisplayName"
+CONDITION_NAME_KEY = "ConditionName"
+CONDITIONS_LIST_NAME_KEY = "ConditionsListName"
+PREDICATE_KEY = "Predicate"
+OPERAND_NAME_KEY = "Operand"
+AND = "and"
+OR = "or"
 
 def find_parameter(name, host):
     parameters = host.parameters if liveobj_valid(host) else []
-    return find_if(lambda p: p.original_name == name
-, parameters)
+    return find_if((lambda p: p.original_name == name), parameters)
 
 
 class ParameterSlotDescription(EventObject):
@@ -21,7 +19,7 @@ class ParameterSlotDescription(EventObject):
     def __init__(self, *a, **k):
         (super(ParameterSlotDescription, self).__init__)(*a, **k)
         self._parameter_host = None
-        self._default_parameter_name = ''
+        self._default_parameter_name = ""
         self._display_name = None
         self._conditions = []
         self._cached_content = (None, None)
@@ -32,7 +30,7 @@ class ParameterSlotDescription(EventObject):
         for condition in self._conditions:
             result = True
             for subcond in condition[CONDITIONS_LIST_NAME_KEY]:
-                result = eval('%s %s %s' % (
+                result = eval("%s %s %s" % (
                  result,
                  subcond[OPERAND_NAME_KEY],
                  subcond[PREDICATE_KEY](find_parameter(subcond[CONDITION_NAME_KEY], self._parameter_host))))
@@ -47,7 +45,7 @@ class ParameterSlotDescription(EventObject):
         return (
          parameter_name, display_name)
 
-    @listens_group('value')
+    @listens_group("value")
     def __on_condition_value_changed(self, _parameter):
         new_content = self._calc_content()
         if new_content != self._cached_content:
@@ -64,11 +62,11 @@ class ParameterSlotDescription(EventObject):
         self._ParameterSlotDescription__on_condition_value_changed.replace_subjects([find_parameter(name, self._parameter_host) for name in params_names])
 
     def if_parameter(self, parameter_name):
-        self._conditions.append({RESULTING_NAME_KEY: self._default_parameter_name, 
-         DISPLAY_NAME_KEY: self._display_name, 
+        self._conditions.append({RESULTING_NAME_KEY: (self._default_parameter_name), 
+         DISPLAY_NAME_KEY: (self._display_name), 
          CONDITIONS_LIST_NAME_KEY: [
                                     {CONDITION_NAME_KEY: parameter_name, OPERAND_NAME_KEY: AND}]})
-        self._default_parameter_name = ''
+        self._default_parameter_name = ""
         self._display_name = None
         return self
 
@@ -86,23 +84,19 @@ class ParameterSlotDescription(EventObject):
         self._conditions[-1][CONDITIONS_LIST_NAME_KEY][-1][PREDICATE_KEY] = predicate
 
     def has_value(self, value):
-        self._add_condition_predicate(lambda p: str(p) == value
-)
+        self._add_condition_predicate(lambda p: str(p) == value)
         return self
 
     def has_value_in(self, values):
-        self._add_condition_predicate(lambda p: str(p) in values
-)
+        self._add_condition_predicate(lambda p: str(p) in values)
         return self
 
     def does_not_have_value(self, value):
-        self._add_condition_predicate(lambda p: str(p) != value
-)
+        self._add_condition_predicate(lambda p: str(p) != value)
         return self
 
     def is_available(self, value):
-        self._add_condition_predicate(lambda p: liveobj_valid(p) == value
-)
+        self._add_condition_predicate(lambda p: liveobj_valid(p) == value)
         return self
 
     def else_use(self, parameter_name):

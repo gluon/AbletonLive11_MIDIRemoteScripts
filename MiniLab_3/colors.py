@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import liveobj_color_to_midi_rgb_values
 from ableton.v3.control_surface import BasicColors
 from ableton.v3.control_surface.elements import FallbackColor, RgbColor, create_rgb_color
+from ableton.v3.live import liveobj_color_to_midi_rgb_values
 
 class Rgb:
     OFF = FallbackColor(RgbColor(0, 0, 0), BasicColors.OFF)
@@ -46,11 +45,13 @@ class Skin:
         LoopOff = Rgb.AMBER_HALF
         TapTempoPressed = Rgb.WHITE
         TapTempo = Rgb.WHITE_HALF
-        ArrangementRecordingOn = Rgb.RED
-        ArrangementRecordingOff = Rgb.RED_HALF
-        SessionRecordingOn = Rgb.RED
-        SessionRecordingTransition = Rgb.RED_HALF
-        SessionRecordingOff = Rgb.RED_HALF
+
+    class Recording:
+        ArrangementRecordOn = Rgb.RED
+        ArrangementRecordOff = Rgb.RED_HALF
+        SessionRecordOn = Rgb.RED
+        SessionRecordTransition = Rgb.RED_HALF
+        SessionRecordOff = Rgb.RED_HALF
 
     class Session:
         Slot = Rgb.OFF

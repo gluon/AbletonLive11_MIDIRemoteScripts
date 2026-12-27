@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from functools import partial
 from ableton.v2.base import mixin, nop
 from ableton.v2.control_surface.components import AutoArmComponent
@@ -41,7 +39,7 @@ class AutoArmRestoreBehaviour(ModeButtonBehaviour):
     def update_button(self, component, mode, selected_mode):
         self._last_update_params = (component, mode, selected_mode)
         button = component.get_mode_button(mode)
-        button.mode_selected_color = 'DefaultButton.Alert' if self._auto_arm.needs_restore_auto_arm else 'DefaultButton.On'
+        button.mode_selected_color = "DefaultButton.Alert" if self._auto_arm.needs_restore_auto_arm else "DefaultButton.On"
 
     def update(self):
         if self._last_update_params:
@@ -51,13 +49,13 @@ class AutoArmRestoreBehaviour(ModeButtonBehaviour):
 class RestoringAutoArmComponent(AutoArmComponent, Messenger):
 
     def __init__(self, *a, **k):
-        AutoArmComponent.active_push_instances.append(self)
+        AutoArmComponent.active_in_process_push_instances.append(self)
         (super(RestoringAutoArmComponent, self).__init__)(*a, **k)
         self._auto_arm_restore_behaviour = None
         self._notification_reference = partial(nop, None)
 
     def disconnect(self):
-        AutoArmComponent.active_push_instances.remove(self)
+        AutoArmComponent.active_in_process_push_instances.remove(self)
         super(RestoringAutoArmComponent, self).disconnect()
 
     def _update_implicit_arm(self):
@@ -71,8 +69,7 @@ class RestoringAutoArmComponent(AutoArmComponent, Messenger):
         song = self.song
         exclusive_arm = song.exclusive_arm
         selected_track = song.view.selected_track
-        return self.is_enabled() and self.can_auto_arm_track(selected_track) and not selected_track.arm and any(filter(lambda track: (exclusive_arm or self.can_auto_arm_track(track)) and track.can_be_armed and track.arm
-, song.tracks))
+        return self.is_enabled() and self.can_auto_arm_track(selected_track) and not selected_track.arm and any(filter((lambda track: (exclusive_arm or self.can_auto_arm_track(track)) and track.can_be_armed and track.arm), song.tracks))
 
     def can_auto_arm(self):
         return self.is_enabled() and not self.needs_restore_auto_arm
@@ -80,23 +77,22 @@ class RestoringAutoArmComponent(AutoArmComponent, Messenger):
     def auto_arm_restore_behaviour(self, *extra_classes, **extra_params):
         if not self._auto_arm_restore_behaviour:
             self._auto_arm_restore_behaviour = mixin(AutoArmRestoreBehaviour, *extra_classes)(auto_arm=self, **extra_params)
-        pass
+        else:
+            pass
         return self._auto_arm_restore_behaviour
 
     def restore_auto_arm(self):
         song = self.song
         exclusive_arm = song.exclusive_arm
         for track in song.tracks:
-            if not exclusive_arm:
-                if self.can_auto_arm_track(track):
-                    pass
-            if track.can_be_armed:
-                track.arm = False
+            if exclusive_arm or self.can_auto_arm_track(track):
+                if track.can_be_armed:
+                    track.arm = False
 
     def _update_notification(self):
         if self.needs_restore_auto_arm:
-            self._notification_reference = self.show_notification(('  Press [Note] to arm the track:    ' + self.song.view.selected_track.name),
-              blink_text=('  Press        to arm the track:    ' + self.song.view.selected_track.name),
+            self._notification_reference = self.show_notification(("  Press [Note] to arm the track:    " + self.song.view.selected_track.name),
+              blink_text=("  Press        to arm the track:    " + self.song.view.selected_track.name),
               notification_time=10.0)
         else:
             self._hide_notification()

@@ -1,8 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 from ableton.v2.control_surface import is_parameter_quantized
-DEFAULT_SENSITIVITY_KEY = 'normal_sensitivity'
-FINE_GRAINED_SENSITIVITY_KEY = 'fine_grained_sensitivity'
+DEFAULT_SENSITIVITY_KEY = "normal_sensitivity"
+FINE_GRAINED_SENSITIVITY_KEY = "fine_grained_sensitivity"
 CONTINUOUS_MAPPING_SENSITIVITY = 1.0
 FINE_GRAINED_CONTINUOUS_MAPPING_SENSITIVITY = 0.01
 QUANTIZED_MAPPING_SENSITIVITY = old_div(1.0, 15.0)
@@ -31,7 +30,7 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'Damp Balance':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'P Amp < Key':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'Semitone':{DEFAULT_SENSITIVITY_KEY: 0.5}}, 
- 'Collision':{'Res 1 Decay': {DEFAULT_SENSITIVITY_KEY: 0.5}}, 
+ 'Collision':{"Res 1 Decay": {DEFAULT_SENSITIVITY_KEY: 0.5}}, 
  'InstrumentImpulse':{'1 Transpose':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   '2 Transpose':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   '3 Transpose':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
@@ -62,7 +61,9 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'Vol < LFO':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'Pan < Rnd':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'Pan < LFO':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
-  'L Sync Rate':{DEFAULT_SENSITIVITY_KEY: 0.5}}, 
+  'L Sync Rate':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
+  'PB Range':{DEFAULT_SENSITIVITY_KEY: 8.0}, 
+  'Note PB':{DEFAULT_SENSITIVITY_KEY: 15.0}}, 
  'Operator':{'Oscillator':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'A Coarse':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'B Coarse':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
@@ -78,7 +79,7 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'Ret. Interval':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'Groove':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Retrigger Mode':{DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'MidiNoteLength':{'Synced Length': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'MidiNoteLength':{"Synced Length": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'MidiScale':{'Base':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'Transpose':{DEFAULT_SENSITIVITY_KEY: 0.5}}, 
  'Amp':{'Bass':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
@@ -93,7 +94,7 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'LFO Sync Rate':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'LFO Phase':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'LFO Offset':{DEFAULT_SENSITIVITY_KEY: 0.5}}, 
- 'AutoPan':{'Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'AutoPan':{"Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'BeatRepeat':{'Grid':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Interval':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Offset':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
@@ -103,7 +104,7 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'Mix Type':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Grid':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Variation Type':{DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'Corpus':{'LFO Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'Corpus':{"LFO Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'Eq8':{'Band':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   '1 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
   '2 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
@@ -113,10 +114,10 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   '6 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
   '7 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
   '8 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}}, 
- 'Flanger':{'Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'GrainDelay':{'Pitch': {DEFAULT_SENSITIVITY_KEY: 0.5}}, 
- 'Phaser':{'LFO Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'PhaserNew':{'Mode': {DEFAULT_SENSITIVITY_KEY: 0.03}}, 
+ 'Flanger':{"Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'GrainDelay':{"Pitch": {DEFAULT_SENSITIVITY_KEY: 0.5}}, 
+ 'Phaser':{"LFO Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'PhaserNew':{"Mode": {DEFAULT_SENSITIVITY_KEY: 0.03}}, 
  'Resonator':{'II Pitch':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'III Pitch':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'IV Pitch':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
@@ -125,4 +126,7 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'Osc 2 Pitch':{DEFAULT_SENSITIVITY_KEY: 10.0, FINE_GRAINED_SENSITIVITY_KEY: 0.4}}, 
  'Shifter':{'Mode':{DEFAULT_SENSITIVITY_KEY: 0.05}, 
   'Pitch Bend Range':{DEFAULT_SENSITIVITY_KEY: 10.0}}, 
- 'Transmute':{'Pitch Bend Range': {DEFAULT_SENSITIVITY_KEY: 10.0}}}
+ 'StringStudio':{'Octave':{DEFAULT_SENSITIVITY_KEY: 0.05}, 
+  'Semitone':{DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'Transmute':{"Pitch Bend Range": {DEFAULT_SENSITIVITY_KEY: 10.0}}, 
+ 'Drift':{"PB Range": {DEFAULT_SENSITIVITY_KEY: 10.0}}}

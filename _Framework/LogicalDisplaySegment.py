@@ -1,8 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
+
 
 class LogicalDisplaySegment(object):
-    separator = ''
+    separator = ""
 
     def __init__(self, width=None, update_callback=None, *a, **k):
         (super(LogicalDisplaySegment, self).__init__)(*a, **k)
@@ -42,11 +41,12 @@ class LogicalDisplaySegment(object):
             self._update_callback()
 
     def _get_display_string(self):
-        if self._data_source != None:
-            separator = self._data_source.separator + self.separator
-            width = self._width - len(separator)
-            return self._data_source.adjust_string(width) + separator
-        return ' ' * int(self._width)
+        if (self._data_source != None):
+            separator = (self._data_source.separator + self.separator)
+            width = (self._width - len(separator))
+            return (self._data_source.adjust_string(width) + separator)
+        else:
+            return (' ' * int(self._width))
 
     def display_string(self):
         if self._display_string is None:

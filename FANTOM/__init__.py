@@ -1,8 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.control_surface.capabilities import CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, REMOTE, SCRIPT, controller_id, inport, outport
+from ableton.v3.control_surface import ControlSurface, ControlSurfaceSpecification, create_skin
+from ableton.v3.control_surface.capabilities import AUTO_LOAD_KEY, CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, REMOTE, SCRIPT, controller_id, inport, outport
 from ableton.v3.control_surface.components import DEFAULT_DRUM_TRANSLATION_CHANNEL
 from ableton.v3.control_surface.legacy_bank_definitions import best_of_banks
-from universal import UniversalControlSurface, UniversalControlSurfaceSpecification, create_skin
 from . import sysex
 from .colors import Rgb, Skin
 from .elements import NUM_SCENES, NUM_TRACKS, Elements
@@ -12,24 +11,26 @@ from .session import SessionComponent
 from .transport import TransportComponent
 
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: controller_id(vendor_id=1410,
+    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=1410,
                           product_ids=[
                          544, 643],
                           model_name=[
-                         'FANTOM-6 7 8', 'FANTOM-06 07 08']), 
+                         "FANTOM-6 7 8", "FANTOM-06 07 08"])), 
      
      PORTS_KEY: [
                  inport(props=[NOTES_CC]),
                  inport(props=[NOTES_CC, SCRIPT, REMOTE]),
                  outport(props=[NOTES_CC]),
-                 outport(props=[NOTES_CC, SCRIPT, REMOTE])]}
+                 outport(props=[NOTES_CC, SCRIPT, REMOTE])], 
+     
+     AUTO_LOAD_KEY: True}
 
 
 def create_instance(c_instance):
-    return FANTOM(c_instance=c_instance)
+    return FANTOM(specification=Specification, c_instance=c_instance)
 
 
-class Specification(UniversalControlSurfaceSpecification):
+class Specification(ControlSurfaceSpecification):
     elements_type = Elements
     control_surface_skin = create_skin(skin=Skin, colors=Rgb)
     num_tracks = NUM_TRACKS
@@ -49,10 +50,7 @@ class Specification(UniversalControlSurfaceSpecification):
      'Transport':TransportComponent}
 
 
-class FANTOM(UniversalControlSurface):
-
-    def __init__(self, *a, **k):
-        (super().__init__)(*a, specification=Specification, **k)
+class FANTOM(ControlSurface):
 
     def setup(self):
         super().setup()

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 from past.utils import old_div
 import Live
 from _Generic.Devices import *
@@ -153,12 +151,12 @@ class EffectController(RemoteSLComponent):
             if cc_value == CC_VAL_BUTTON_PRESSED:
                 if cc_no == FX_DISPLAY_PAGE_UP:
                     new_bank = min(self._EffectController__bank + 1, number_of_parameter_banks(self._EffectController__assigned_device) - 1)
+                elif cc_no == FX_DISPLAY_PAGE_DOWN:
+                    new_bank = max(self._EffectController__bank - 1, 0)
                 else:
-                    if cc_no == FX_DISPLAY_PAGE_DOWN:
-                        new_bank = max(self._EffectController__bank - 1, 0)
-                    else:
-                        pass
-                self._EffectController__show_bank = self._EffectController__bank == new_bank or True
+                    pass
+            if not self._EffectController__bank == new_bank:
+                self._EffectController__show_bank = True
                 if not self._EffectController__assigned_device_is_locked:
                     self._EffectController__bank = new_bank
                     self._EffectController__reassign_strips()

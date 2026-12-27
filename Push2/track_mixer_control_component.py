@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from ableton.v2.base import clamp, depends, listens, liveobj_valid
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.components import SimpleItemSlot
@@ -11,9 +9,9 @@ from .real_time_channel import RealTimeDataComponent
 
 class TrackMixerControlComponent(Component):
     __events__ = ('parameters', 'scroll_offset', 'items')
-    BUTTON_SKIN = dict(color='TrackControlView.ButtonOff',
-      pressed_color='TrackControlView.ButtonOn',
-      disabled_color='TrackControlView.ButtonDisabled')
+    BUTTON_SKIN = dict(color="TrackControlView.ButtonOff",
+      pressed_color="TrackControlView.ButtonOn",
+      disabled_color="TrackControlView.ButtonDisabled")
     controls = control_list(MappedSensitivitySettingControl)
     scroll_right_button = ButtonControl(**BUTTON_SKIN)
     scroll_left_button = ButtonControl(**BUTTON_SKIN)
@@ -26,7 +24,7 @@ class TrackMixerControlComponent(Component):
         self.real_time_meter_channel = RealTimeDataComponent(parent=self,
           real_time_mapper=real_time_mapper,
           register_real_time_data=register_real_time_data,
-          channel_type='meter')
+          channel_type="meter")
         self._scroll_offset = 0
         self._items = []
         self._number_return_tracks = self._number_sends()
@@ -38,12 +36,12 @@ class TrackMixerControlComponent(Component):
         self.controls.set_control_element(controls)
         self._update_controls()
 
-    @listens('panning_mode')
+    @listens("panning_mode")
     def __on_pan_mode_changed(self):
         self._update_controls()
         self._update_scroll_offset()
 
-    @listens('selected_item')
+    @listens("selected_item")
     def __on_selected_item_changed(self):
         self._update_scroll_offset()
         self._update_real_time_channel_id()
@@ -74,7 +72,7 @@ class TrackMixerControlComponent(Component):
     def scroll_offset(self):
         return self._scroll_offset
 
-    @listens('return_tracks')
+    @listens("return_tracks")
     def _on_return_tracks_changed(self):
         self._update_controls()
         self._update_scroll_offset()
@@ -94,7 +92,7 @@ class TrackMixerControlComponent(Component):
     def _update_scroll_offset(self):
         new_number_return_tracks = self._number_sends()
         max_return_tracks = self._max_return_tracks()
-        if max_return_tracks<= new_number_return_tracks < self._number_return_tracks and max_return_tracks + self._scroll_offset > new_number_return_tracks:
+        if max_return_tracks <= new_number_return_tracks < self._number_return_tracks and max_return_tracks + self._scroll_offset > new_number_return_tracks:
             delta = min(new_number_return_tracks - self._number_return_tracks, 0)
             self._scroll_controls(delta)
         else:
@@ -137,8 +135,8 @@ class TrackMixerControlComponent(Component):
 
     def _update_view_slots(self):
         self._items = [IconItemSlot() for _ in range(6)]
-        self._items.append(IconItemSlot(icon=('page_left.svg' if self.scroll_left_button.enabled else '')))
-        self._items.append(IconItemSlot(icon=('page_right.svg' if self.scroll_right_button.enabled else '')))
+        self._items.append(IconItemSlot(icon=("page_left.svg" if self.scroll_left_button.enabled else "")))
+        self._items.append(IconItemSlot(icon=("page_right.svg" if self.scroll_right_button.enabled else "")))
         self.notify_items()
 
     def _scroll_controls(self, delta):

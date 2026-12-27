@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 import Live
 from ableton.v2.base import clamp, listens, sign
@@ -27,7 +26,7 @@ def num_beats_in_bar(song):
 
 
 def format_beat_time(beat_time):
-    return '{}:{}:{}'.format(beat_time.bars, beat_time.beats, beat_time.sub_division)
+    return "{}:{}:{}".format(beat_time.bars, beat_time.beats, beat_time.sub_division)
 
 
 class TransportComponent(TransportComponentBase):
@@ -78,13 +77,13 @@ class TransportComponent(TransportComponentBase):
     def set_tempo_control(self, control):
         self.tempo_control.set_control_element(control)
 
-    @listens('tempo')
+    @listens("tempo")
     def __on_song_tempo_changed(self):
-        self.tempo_display[0] = '{0:.2f}'.format(self.song.tempo)
+        self.tempo_display[0] = "{0:.2f}".format(self.song.tempo)
 
     @tempo_control.value
     def tempo_control(self, value, _):
-        self.song.tempo = clamp(float(''.join(map(chr, value[2:]))), TEMPO_MIN, TEMPO_MAX)
+        self.song.tempo = clamp(float("".join(map(chr, value[2:]))), TEMPO_MIN, TEMPO_MAX)
 
     @play_button.pressed
     def play_button(self, _):
@@ -123,15 +122,15 @@ class TransportComponent(TransportComponentBase):
 
     @arrangement_position_control.value
     def arrangement_position_control(self, value, _):
-        self._apply_value_to_arrangement_property('current_song_time', value)
+        self._apply_value_to_arrangement_property("current_song_time", value)
 
     @loop_start_control.value
     def loop_start_control(self, value, _):
-        self._apply_value_to_arrangement_property('loop_start', value)
+        self._apply_value_to_arrangement_property("loop_start", value)
 
     @loop_length_control.value
     def loop_length_control(self, value, _):
-        self._apply_value_to_arrangement_property('loop_length', value)
+        self._apply_value_to_arrangement_property("loop_length", value)
 
     @jump_backward_button.pressed
     def jump_backward_button(self, _):
@@ -154,30 +153,30 @@ class TransportComponent(TransportComponentBase):
         raise NotImplementedError
 
     def _update_continue_playing_button_color(self):
-        self.continue_playing_button.color = 'Transport.PlayOn' if self.song.is_playing else 'Transport.PlayOff'
+        self.continue_playing_button.color = "Transport.PlayOn" if self.song.is_playing else "Transport.PlayOff"
 
     def _update_stop_button_color(self):
-        self.stop_button.color = 'Transport.StopOff' if self.song.is_playing else 'Transport.StopOn'
+        self.stop_button.color = "Transport.StopOff" if self.song.is_playing else "Transport.StopOn"
 
-    @listens('metronome')
+    @listens("metronome")
     def __on_metronome_changed(self):
         self._update_tui_metronome_button()
         self._update_metronome_color_control()
 
-    @listens('follow_song')
+    @listens("follow_song")
     def __on_follow_song_changed(self):
-        self.follow_song_button.color = 'DefaultButton.On' if self.song.view.follow_song else 'DefaultButton.Off'
+        self.follow_song_button.color = "DefaultButton.On" if self.song.view.follow_song else "DefaultButton.Off"
 
-    @listens('clip_trigger_quantization')
+    @listens("clip_trigger_quantization")
     def __on_clip_trigger_quantization_changed(self):
         self._update_clip_trigger_quantization_control()
         self._update_clip_trigger_quantization_color_controls()
 
-    @listens('signature_numerator')
+    @listens("signature_numerator")
     def __on_signature_numerator_changed(self):
         self._cached_num_beats_in_bar = num_beats_in_bar(self.song)
 
-    @listens('signature_denominator')
+    @listens("signature_denominator")
     def __on_signature_denominator_changed(self):
         self._cached_num_beats_in_bar = num_beats_in_bar(self.song)
 
@@ -186,34 +185,34 @@ class TransportComponent(TransportComponentBase):
 
     def _update_clip_trigger_quantization_color_controls(self):
         quantization = self.song.clip_trigger_quantization
-        for index, control in enumerate(self.clip_trigger_quantization_color_controls):
-            control.color = 'DefaultButton.On' if RADIO_BUTTON_GROUP_QUANTIZATION_VALUES[index] == quantization else 'DefaultButton.Off'
+        for (index, control) in enumerate(self.clip_trigger_quantization_color_controls):
+            control.color = "DefaultButton.On" if RADIO_BUTTON_GROUP_QUANTIZATION_VALUES[index] == quantization else "DefaultButton.Off"
 
     def _update_tui_metronome_button(self):
         self.tui_metronome_button.is_toggled = self.song.metronome
 
     def _update_metronome_color_control(self):
-        self.metronome_color_control.color = 'Transport.MetronomeOn' if self.song.metronome else 'Transport.MetronomeOff'
+        self.metronome_color_control.color = "Transport.MetronomeOn" if self.song.metronome else "Transport.MetronomeOff"
 
     def _update_tui_arrangement_record_button(self):
         self.tui_arrangement_record_button.is_toggled = self.song.record_mode
 
-    @listens('loop_start')
+    @listens("loop_start")
     def __on_loop_start_changed(self):
         loop_start_time = self.song.get_beats_loop_start()
         self.loop_start_display[0] = format_beat_time(loop_start_time)
 
-    @listens('loop_length')
+    @listens("loop_length")
     def __on_loop_length_changed(self):
         loop_length_time = self.song.get_beats_loop_length()
         self.loop_length_display[0] = format_beat_time(loop_length_time)
 
-    @listens('current_song_time')
+    @listens("current_song_time")
     def __on_arrangement_position_changed(self):
         song_time = self.song.get_current_beats_song_time()
         self.arrangement_position_display[0] = format_beat_time(song_time)
 
-    @listens('record_mode')
+    @listens("record_mode")
     def __on_record_mode_changed(self):
         self._update_tui_arrangement_record_button()
 
@@ -221,15 +220,15 @@ class TransportComponent(TransportComponentBase):
 class ForceTransportComponent(TransportComponent):
 
     def _update_play_button_color(self):
-        self.play_button.color = 'Transport.PlayOn' if self.song.is_playing else 'Transport.PlayOff'
+        self.play_button.color = "Transport.PlayOn" if self.song.is_playing else "Transport.PlayOff"
 
 
 class MPCTransportComponent(TransportComponent):
 
     def __init__(self, *a, **k):
         (super(MPCTransportComponent, self).__init__)(*a, **k)
-        self.play_button.color = 'Transport.PlayOff'
-        self.play_button.pressed_color = 'Transport.PlayOn'
+        self.play_button.color = "Transport.PlayOff"
+        self.play_button.pressed_color = "Transport.PlayOn"
 
     def _update_play_button_color(self):
         pass

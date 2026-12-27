@@ -1,7 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import MultiSlot, depends, listens, scene_display_name, task
+from ableton.v3.base import MultiSlot, depends, listens, task
 from ableton.v3.control_surface import Component
 from ableton.v3.control_surface.controls import ButtonControl
+from ableton.v3.live import display_name
 from .display_util import make_full_screen_message
 NOTIFICATION_DURATION = 1
 
@@ -45,7 +45,7 @@ class DisplayComponent(Component):
 
     def _do_show_static_display(self):
         track = self._target_track.target_track
-        self._send_message(make_full_screen_message(track.name, scene_display_name(self._session_ring.scenes[0]), track))
+        self._send_message(make_full_screen_message(track.name, display_name(self._session_ring.scenes[0]), track))
 
     def _show_notification_display(self, line_1, line_2):
         track = self._target_track.target_track
@@ -57,21 +57,21 @@ class DisplayComponent(Component):
         if not self._hide_notification_task.is_running:
             self._show_static_display()
 
-    @listens('offset')
+    @listens("offset")
     def __on_offset_changed(self, *_):
         self._DisplayComponent__on_scene_name_changed.subject = self._session_ring.scenes[0]
         self._DisplayComponent__on_scene_name_changed()
 
-    @listens('name')
+    @listens("name")
     def __on_scene_name_changed(self):
         self._show_static_display()
 
-    @listens('is_identified')
+    @listens("is_identified")
     def __on_is_identified_changed(self, is_identified):
         if is_identified:
-            self._show_notification_display('Live {}'.format(self.application.get_major_version()), 'Connected')
+            self._show_notification_display("Live {}".format(self.application.get_major_version()), "Connected")
 
-    @listens('transport_event')
+    @listens("transport_event")
     def __on_transport_event(self, line_1, line_2):
         self._show_notification_display(line_1, line_2)
 

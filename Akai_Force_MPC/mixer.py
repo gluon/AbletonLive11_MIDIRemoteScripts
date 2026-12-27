@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
 from functools import partial
+from itertools import zip_longest
 from ableton.v2.base import clamp, forward_property, listens, liveobj_valid
 from ableton.v2.control_surface.components import MixerComponent as MixerComponentBase
 from ableton.v2.control_surface.control import ButtonControl, SendValueControl
@@ -32,13 +31,13 @@ class MixerComponent(MixerComponentBase):
 
     def _on_selected_track_changed(self):
         selected_track = self.song.view.selected_track
-        button_color = 'DefaultButton.On'
+        button_color = "DefaultButton.On"
         if selected_track != self.song.master_track:
             self._last_selected_track = selected_track
-            button_color = 'DefaultButton.Off'
+            button_color = "DefaultButton.Off"
         self.master_button.color = button_color
 
-    @listens('offset')
+    @listens("offset")
     def __on_offsets_changed(self, track_offset, _):
         max_track_offset = self.max_track_offset
         if max_track_offset == 0 or track_offset < max_track_offset:
@@ -46,32 +45,32 @@ class MixerComponent(MixerComponentBase):
 
     def set_send_controls(self, controls):
         self._send_controls = controls
-        for strip, row in zip_longest(self._channel_strips, controls.rows() if controls else []):
+        for (strip, row) in zip_longest(self._channel_strips, controls.rows() if controls else []):
             strip.set_send_controls(row)
 
     def set_send_value_displays(self, displays):
-        for strip, row in zip_longest(self._channel_strips, displays.rows() if displays else []):
+        for (strip, row) in zip_longest(self._channel_strips, displays.rows() if displays else []):
             strip.set_send_value_displays(row)
 
     def set_selected_track_mute_button(self, button):
         self._selected_strip.mpc_mute_button.set_control_element(button)
 
-    set_selected_track_arm_button = forward_property('_selected_strip')('set_arm_button')
-    set_selected_track_solo_button = forward_property('_selected_strip')('set_solo_button')
+    set_selected_track_arm_button = forward_property("_selected_strip")("set_arm_button")
+    set_selected_track_solo_button = forward_property("_selected_strip")("set_solo_button")
 
     def set_track_type_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.track_type_control.set_control_element(control)
 
     def _set_channel_strip_controls(self, name, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
-            set_method = getattr(strip, 'set_{}'.format(name), None)
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
+            set_method = getattr(strip, "set_{}".format(name), None)
             if not set_method:
                 set_method = getattr(strip, name, None).set_control_element
             set_method(control)
 
     def set_solo_mute_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.solo_mute_button.set_control_element(button)
 
     @master_button.pressed

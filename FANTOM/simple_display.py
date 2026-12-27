@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.base import as_ascii, task
 from ableton.v3.control_surface import NotifyingControlElement
 from ableton.v3.control_surface.elements import adjust_string
@@ -28,7 +27,7 @@ class SimpleDisplayElement(NotifyingControlElement):
         self._request_send_message()
 
     def reset(self):
-        self.display_data('')
+        self.display_data("")
 
     def send_midi(self, message):
         if message != self._last_sent_message:

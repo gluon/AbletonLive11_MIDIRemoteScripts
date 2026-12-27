@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ChannelStripComponent import ChannelStripComponent
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
 from .consts import *
 
 class DisplayingChanStripComponent(ChannelStripComponent):
@@ -63,7 +62,7 @@ class DisplayingChanStripComponent(ChannelStripComponent):
                 if self._name_display != None:
                     if self._value_display != None:
                         if value != 0:
-                            self._name_display.display_message('Mute :')
+                            self._name_display.display_message("Mute :")
                             self._value_display.send_midi(DISPLAY_WORD_ON) if self._track.mute else self._value_display.send_midi(DISPLAY_WORD_OFF)
 
     def _solo_value(self, value):
@@ -73,7 +72,7 @@ class DisplayingChanStripComponent(ChannelStripComponent):
                 if self._name_display != None:
                     if self._value_display != None:
                         if value != 0:
-                            self._name_display.display_message('Solo :')
+                            self._name_display.display_message("Solo :")
                             self._value_display.send_midi(DISPLAY_WORD_ON) if self._track.solo else self._value_display.send_midi(DISPLAY_WORD_OFF)
 
     def _arm_value(self, value):
@@ -84,5 +83,5 @@ class DisplayingChanStripComponent(ChannelStripComponent):
                     if self._value_display != None:
                         if self._track not in self.song().return_tracks:
                             if value != 0:
-                                self._name_display.display_message('Arm :')
-                                self._value_display.send_midi(DISPLAY_WORD_ON) if self._track.arm else self._value_display.send_midi(DISPLAY_WORD_OFF)
+                                self._name_display.display_message("Arm :")
+                                self._value_display.send_midi(DISPLAY_WORD_ON) if (self._track.can_be_armed and self._track.arm) else (self._value_display.send_midi(DISPLAY_WORD_OFF))

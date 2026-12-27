@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 NATIVE_MODE_ON_MESSAGE = (143, 0, 127)
 NATIVE_MODE_OFF_MESSAGE = (143, 0, 0)
 RED_MIDI_CHANNEL = 1

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import liveobj_valid
 from ableton.v2.control_surface.components import find_nearest_color
 from .colors import CLIP_COLOR_TABLE, RGB_COLOR_TABLE, Rgb

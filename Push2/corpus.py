@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import EventObject
 from ableton.v2.control_surface import LiveObjectDecorator, get_parameter_by_name
 from .device_component import ButtonRange, DeviceComponentWithTrackColorViewData
@@ -9,19 +8,18 @@ class CorpusDeviceDecorator(LiveObjectDecorator, EventObject):
 
     def __init__(self, *a, **k):
         (super(CorpusDeviceDecorator, self).__init__)(*a, **k)
-        self.note_off_option = DeviceOnOffOption(name='Off Decay',
-          property_host=(get_parameter_by_name(self, 'Note Off')))
+        self.note_off_option = DeviceOnOffOption(name="Off Decay",
+          property_host=(get_parameter_by_name(self, "Note Off")))
         self.register_disconnectables(self.options)
 
     @property
     def options(self):
-        return (
-         self.note_off_option,)
+        return (self.note_off_option,)
 
 
 class CorpusDeviceComponent(DeviceComponentWithTrackColorViewData):
     FILTER_BANK = 4
-    VISUALISATION_POSITION_IN_BANKS = {FILTER_BANK: ButtonRange(1, 2)}
+    VISUALISATION_POSITION_IN_BANKS = {FILTER_BANK: (ButtonRange(1, 2))}
 
     def _parameter_touched(self, parameter):
         self._update_visualisation_view_data(self._adjustment_view_data)
@@ -33,7 +31,7 @@ class CorpusDeviceComponent(DeviceComponentWithTrackColorViewData):
     def _adjustment_view_data(self):
         touched_parameters = (self.parameters[button.index] for button in self.parameter_touch_buttons if button.is_pressed)
         adjusting_filter = any((p.name in ('Frequency', 'Bandwidth') for p in touched_parameters))
-        return {'AdjustingFilter': adjusting_filter}
+        return {"AdjustingFilter": adjusting_filter}
 
     @property
     def _visualisation_visible(self):
@@ -48,7 +46,8 @@ class CorpusDeviceComponent(DeviceComponentWithTrackColorViewData):
                 return visualisation_position.left_index <= parameter_index <= visualisation_position.right_index
 
             return [is_shrunk(parameter_index) for parameter_index in range(8)]
-        return [False] * 8
+        return [
+         False] * 8
 
     def _set_bank_index(self, bank):
         super(CorpusDeviceComponent, self)._set_bank_index(bank)

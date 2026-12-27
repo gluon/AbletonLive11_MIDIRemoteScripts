@@ -1,17 +1,15 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ChannelStripComponent import ChannelStripComponent
-from _Framework.ChannelTranslationSelector import ChannelTranslationSelector
-from _Framework.ClipSlotComponent import ClipSlotComponent
-from _Framework.ControlSurface import ControlSurface
-from _Framework.DeviceComponent import DeviceComponent
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
+from _Framework.ChannelTranslationSelector import ChannelTranslationSelector as ChannelTranslationSelector
+from _Framework.ClipSlotComponent import ClipSlotComponent as ClipSlotComponent
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
-from _Framework.SceneComponent import SceneComponent
-from _Framework.SessionComponent import SessionComponent
-from _Framework.SliderElement import SliderElement
+from _Framework.SceneComponent import SceneComponent as SceneComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
 from .MixerComponent import MixerComponent
 from .TransportComponent import TransportComponent
 from .ViewTogglerComponent import ViewTogglerComponent

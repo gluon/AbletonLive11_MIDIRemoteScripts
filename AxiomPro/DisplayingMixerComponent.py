@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
-from _Framework.ButtonElement import ButtonElement
-from _Framework.MixerComponent import MixerComponent
-from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.MixerComponent import MixerComponent as MixerComponent
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
 
 class DisplayingMixerComponent(MixerComponent):
 
@@ -53,7 +51,7 @@ class DisplayingMixerComponent(MixerComponent):
                         if not track.arm:
                             sel_track = track
                             break
-                        del self._selected_tracks[-1]
+            del self._selected_tracks[-1]
 
         if sel_track != None:
             found_recording_clip = False
@@ -61,27 +59,23 @@ class DisplayingMixerComponent(MixerComponent):
             tracks = song.tracks
             check_arrangement = song.is_playing and song.record_mode
             for track in tracks:
-                if track.can_be_armed:
-                    if track.arm:
-                        if check_arrangement:
-                            found_recording_clip = True
-                            break
-                        else:
-                            playing_slot_index = track.playing_slot_index
+                if track.can_be_armed and track.arm:
+                    if check_arrangement:
+                        found_recording_clip = True
+                        break
+                    else:
+                        playing_slot_index = track.playing_slot_index
                         if playing_slot_index in range(len(track.clip_slots)):
                             slot = track.clip_slots[playing_slot_index]
-                            if slot.has_clip:
-                                if slot.clip.is_recording:
-                                    found_recording_clip = True
-                                    break
+                            if slot.has_clip and slot.clip.is_recording:
+                                found_recording_clip = True
+                                break
 
             if not found_recording_clip:
                 if song.exclusive_arm:
                     for track in tracks:
-                        if track.can_be_armed:
-                            if track.arm:
-                                if track != sel_track:
-                                    track.arm = False
+                        if track.can_be_armed and track.arm and track != sel_track:
+                            track.arm = False
 
                 sel_track.arm = True
                 sel_track.view.select_instrument()
@@ -94,11 +88,11 @@ class DisplayingMixerComponent(MixerComponent):
              None):
                 if value != 0:
                     track = self.song().view.selected_track
-                    display_string = str(track.name) + ': Solo '
+                    display_string = str(track.name) + ": Solo "
                     if track.solo:
-                        display_string += 'On'
+                        display_string += "On"
                     else:
-                        display_string += 'Off'
+                        display_string += "Off"
                     self._display.display_message(display_string)
                 else:
                     self._display.update()
@@ -110,11 +104,11 @@ class DisplayingMixerComponent(MixerComponent):
              None):
                 if value != 0:
                     track = self.song().view.selected_track
-                    display_string = str(track.name) + ': Mute '
+                    display_string = str(track.name) + ": Mute "
                     if track.mute:
-                        display_string += 'On'
+                        display_string += "On"
                     else:
-                        display_string += 'Off'
+                        display_string += "Off"
                     self._display.display_message(display_string)
                 else:
                     self._display.update()

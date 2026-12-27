@@ -1,28 +1,30 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ...base import MultiSlot, depends, listenable_property, listens, listens_group, liveobj_changed, liveobj_valid, scene_index
+from typing import cast
+from ...base import MultiSlot, listenable_property, listens, listens_group
+from ...live import liveobj_changed, liveobj_valid, playing_clip_slot, scene_index
 from .. import Component
 from ..controls import ToggleButtonControl
 from ..display import Renderable
 
 class TargetTrackComponent(Component, Renderable):
-    lock_button = ToggleButtonControl(color='TargetTrack.LockOff',
-      on_color='TargetTrack.LockOn')
+    lock_button = ToggleButtonControl(color="TargetTrack.LockOff",
+      on_color="TargetTrack.LockOn")
 
-    @depends(show_message=None)
-    def __init__(self, name='Target_Track', show_message=None, is_private=False, *a, **k):
+    def __init__(self, name='Target_Track', is_private=False, *a, **k):
         (super().__init__)(*a, name=name, is_private=is_private, **k)
-        self._show_message = show_message
         self._target_track = None
         self._target_clip = None
         self._locked_to_track = False
-        self.lock_button.connect_property(self, 'is_locked_to_track')
-        self.register_slot(self.song.view, self._selected_track_changed, 'selected_track')
-        self.register_slot(MultiSlot(subject=self,
-          listener=(self._update_target_clip),
-          event_name_list=('target_track', 'arrangement_clips')))
-        self.register_slot(self.application.view, self._update_target_clip, 'focused_document_view')
-        self.register_slot(self.song.view, self._update_target_clip, 'detail_clip')
-        self.register_slot(self.song.view, self._update_target_clip, 'selected_scene')
+        self.lock_button.connect_property(self, "is_locked_to_track")
+        self.register_slot(self.song.view, self._selected_track_changed, "selected_track")
+        for event_name in ('arrangement_clips', 'playing_slot_index'):
+            self.register_slot(MultiSlot(subject=self,
+              listener=(self._update_target_clip),
+              event_name_list=(
+             "target_track", event_name)))
+
+        self.register_slot(self.application.view, self._update_target_clip, "focused_document_view")
+        self.register_slot(self.song.view, self._update_target_clip, "detail_clip")
+        self.register_slot(self.song.view, self._update_target_clip, "selected_scene")
         self._selected_track_changed()
 
     def disconnect(self):
@@ -49,10 +51,7 @@ class TargetTrackComponent(Component, Renderable):
             current_track = self._target_track
             self._set_target_track()
             self.notify_is_locked_to_track()
-            if self._locked_to_track:
-                self._show_message('Locked to {}'.format(self._target_track.name))
-            else:
-                self._show_message('Unlocked from {}'.format(current_track.name))
+            self.notify(self.notifications.Track.lock, cast(str, self._target_track.name if self._locked_to_track else current_track.name), self._locked_to_track)
 
     def _selected_track_changed(self):
         self._set_target_track()
@@ -73,7 +72,7 @@ class TargetTrackComponent(Component, Renderable):
         self._TargetTrackComponent__on_target_clip_slot_has_clip_changed.subject = None
         clip = None
         if self._target_track in self.song.tracks:
-            if self.application.view.focused_document_view == 'Session':
+            if self.application.view.focused_document_view == "Session":
                 clip = self._target_clip_from_session()
             else:
                 clip = self._target_clip_from_arrangement()
@@ -88,12 +87,17 @@ class TargetTrackComponent(Component, Renderable):
                 return clip
 
     def _target_clip_from_session(self):
-        clip_slot = self._target_track.clip_slots[scene_index()]
+        clip_slot = playing_clip_slot(self._target_track)
+        if not liveobj_valid(clip_slot):
+            slot_index = scene_index()
+            if slot_index < len(self._target_track.clip_slots):
+                clip_slot = self._target_track.clip_slots[slot_index]
         self._TargetTrackComponent__on_target_clip_slot_has_clip_changed.subject = clip_slot
-        if clip_slot.has_clip:
-            return clip_slot.clip
+        if clip_slot:
+            if clip_slot.has_clip:
+                return clip_slot.clip
 
-    @listens('has_clip')
+    @listens("has_clip")
     def __on_target_clip_slot_has_clip_changed(self):
         self._update_target_clip()
 
@@ -119,30 +123,31 @@ class ArmedTargetTrackComponent(TargetTrackComponent):
             return self._armed_track_list[-1]
         return super()._get_new_target_track()
 
-    @listens('visible_tracks')
+    @listens("visible_tracks")
     def __on_tracks_changed(self):
         tracks = self._tracks()
         self._ArmedTargetTrackComponent__on_arm_changed.replace_subjects(tracks)
         self._ArmedTargetTrackComponent__on_frozen_state_changed.replace_subjects(tracks)
         self._refresh_armed_track_list()
 
-    @listens_group('arm')
+    @listens_group("arm")
     def __on_arm_changed(self, _):
         self._refresh_armed_track_list()
 
-    @listens_group('is_frozen')
+    @listens_group("is_frozen")
     def __on_frozen_state_changed(self, _):
         self._refresh_armed_track_list()
 
     def _refresh_armed_track_list(self):
         tracks = self._tracks()
         for track in self._armed_track_list:
-            if liveobj_valid(track):
-                if track.arm:
-                    if not track.is_frozen:
-                        if track not in tracks:
-                            pass
-                    self._armed_track_list.remove(track)
+            if (
+                not liveobj_valid(track)
+                or not track.arm
+                or track.is_frozen
+                or track not in tracks
+            ):
+                self._armed_track_list.remove(track)
 
         for track in tracks:
             if track.arm:

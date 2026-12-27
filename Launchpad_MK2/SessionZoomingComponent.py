@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
-from _Framework.SessionComponent import SessionComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
 from _Framework.SessionZoomingComponent import SessionZoomingComponent as SessionZoomingComponentBase
 from .ComponentUtils import skin_scroll_component
 

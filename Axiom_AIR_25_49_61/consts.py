@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 SYSEX_START = (240, 0, 1, 5, 32, 127)
 IDENTITY_REQUEST = (240, 126, 127, 6, 1, 247)
 AXIOM_AIR_RESPONSE = (240, 126, 127, 6, 2, 0, 1, 5, 99, 14)
@@ -39,27 +38,27 @@ PAD_TRANSLATIONS = ((0, 0, 85, 14), (1, 0, 86, 14), (2, 0, 87, 14), (3, 0, 88, 1
                     (0, 2, 85, 15), (1, 2, 86, 15), (2, 2, 87, 15), (3, 2, 88, 15),
                     (0, 3, 81, 15), (1, 3, 82, 15), (2, 3, 83, 15), (3, 3, 84, 15))
 ETCHINGS = [
- 'track',
- 'inst_fx',
- 'memory',
- 'parameter',
- 'value',
- 'pan',
- 'l',
- 'r',
- 'program',
- 'volume',
- 'edit',
- 'channel',
- 'strip',
- 'hyper',
- 'page',
- 'send',
- 'bank',
- 'pad',
- 'knob',
- 'fader',
- 'button']
+ "track",
+ "inst_fx",
+ "memory",
+ "parameter",
+ "value",
+ "pan",
+ "l",
+ "r",
+ "program",
+ "volume",
+ "edit",
+ "channel",
+ "strip",
+ "hyper",
+ "page",
+ "send",
+ "bank",
+ "pad",
+ "knob",
+ "fader",
+ "button"]
 LED_OFF = 0
 GRN_LOW = 1
 RED_LOW = 2

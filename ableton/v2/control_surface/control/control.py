@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
-from ...base import Disconnectable, EventObject, NamedTuple, lazy_attribute, mixin, nop, old_hasattr, task
+from ...base import Disconnectable, EventObject, NamedTuple, lazy_attribute, listenable_property, mixin, nop, old_hasattr, task
 __all__ = ('Control', 'InputControl', 'ControlManager', 'control_event', 'control_color',
            'Connectable')
 
@@ -12,7 +11,7 @@ class ControlManager(EventObject):
 
     def add_control(self, name, control):
         if old_hasattr(self, name):
-            raise AttributeError('Control would overwrite an existing property')
+            raise AttributeError("Control would overwrite an existing property")
         control_state = control._get_state(self)
         setattr(self, name, control_state)
         return control_state
@@ -64,7 +63,7 @@ class control_color(object):
 class Control(object):
 
     class State(EventObject):
-        enabled = True
+        enabled = listenable_property.managed(True)
 
         def __init__(self, control=None, manager=None, *a, **k):
             (super(Control.State, self).__init__)(*a, **k)
@@ -134,10 +133,10 @@ class Control(object):
         return self
 
     def __set__(self, manager, owner):
-        raise RuntimeError('Cannot change control.')
+        raise RuntimeError("Cannot change control.")
 
     def _make_control_state(self, manager):
-        return (self.State)(self._extra_args, control=self, manager=manager, **self._extra_kws)
+        return (self.State)(*self._extra_args, control=self, manager=manager, **self._extra_kws)
 
     def _get_state(self, manager, state_factory=None):
         if self not in manager._control_states:
@@ -146,7 +145,7 @@ class Control(object):
             manager._control_states[self] = None
             manager._control_states[self] = state_factory(manager)
         if manager._control_states[self] is None:
-            raise RuntimeError('Cannot fetch state during construction of controls.')
+            raise RuntimeError("Cannot fetch state during construction of controls.")
         return manager._control_states[self]
 
     def _clear_state(self, manager):
@@ -155,7 +154,7 @@ class Control(object):
 
 
 class InputControl(Control):
-    value = control_event('value')
+    value = control_event("value")
 
     class State(Control.State):
 
@@ -179,10 +178,10 @@ class InputControl(Control):
 
         def _register_value_slot(self, manager, control):
             if self._event_listener_required():
-                self._value_slot = self.register_slot(None, self._on_value, 'value')
+                self._value_slot = self.register_slot(None, self._on_value, "value")
 
         def _on_value(self, value, *a, **k):
-            self._call_listener('value', value)
+            self._call_listener("value", value)
 
         @property
         def channel(self):
@@ -212,7 +211,7 @@ class ProxyControl(object):
         self._control = control
 
     def _make_control_state(self, manager):
-        return (self._control.State)(self._control._extra_args, control=self, manager=manager, **self._control._extra_kws)
+        return (self._control.State)(*self._control._extra_args, control=self, manager=manager, **self._control._extra_kws)
 
     def _get_state(self, manager, state_factory=None):
         return self._control._get_state(manager, self._make_control_state)
@@ -253,7 +252,8 @@ class Connectable(EventObject):
     def _register_property_slot(self, subject, property_name):
         if self.requires_listenable_connected_property:
             return self.register_slot(subject, self._handle_connected_property_changed, property_name)
-        return NullSlot()
+        else:
+            return NullSlot()
 
     def _handle_connected_property_changed(self, value=None):
         self.on_connected_property_changed(value if value is not None else self._connection.getter())

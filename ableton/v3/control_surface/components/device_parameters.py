@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import zip_longest
 from ...base import listens
 from .. import Component, ParameterProvider
@@ -30,7 +29,7 @@ class DeviceParametersComponent(Component):
 
     def _connect_parameters(self):
         parameters = self._parameter_provider.parameters[:self.controls.control_count]
-        for control, parameter_info in zip_longest(self.controls, parameters):
+        for (control, parameter_info) in zip_longest(self.controls, parameters):
             parameter = parameter_info.parameter if parameter_info else None
             control.mapped_parameter = parameter
             if parameter:
@@ -44,6 +43,6 @@ class DeviceParametersComponent(Component):
         if self.is_enabled():
             self._connect_parameters()
 
-    @listens('parameters')
+    @listens("parameters")
     def __on_parameters_changed(self):
         self._update_parameters()

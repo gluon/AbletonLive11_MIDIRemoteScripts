@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, str
 import Live
 from ableton.v2.base import NamedTuple, listenable_property, listens, liveobj_valid, task
 from ableton.v2.control_surface.components import PlayableComponent, Slideable, SlideComponent
@@ -73,25 +71,25 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
         if self.is_enabled():
             self.notify_position()
 
-    @listens('color_index')
+    @listens("color_index")
     def __on_track_color_changed(self):
         self._update_led_feedback()
 
-    @listens('slices')
+    @listens("slices")
     def __on_slices_changed(self):
         self._update_led_feedback()
 
-    @listens('view.selected_slice')
+    @listens("view.selected_slice")
     def __on_selected_slice_changed(self):
         self._update_led_feedback()
         self.selected_notes_provider.selected_notes = self._get_selected_note()
         self.notify_selected_target_note()
 
-    @listens('pad_slicing')
+    @listens("pad_slicing")
     def __on_pad_slicing_changed(self):
         self._update_led_feedback()
 
-    @listens('slicing_style')
+    @listens("slicing_style")
     def __on_slicing_style_changed(self):
 
         def set_pad_slicing():
@@ -109,8 +107,7 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
         slices = list(self._slices())
         selected_slice = self._selected_slice()
         index = slices.index(selected_slice) if selected_slice in slices else 0
-        return [
-         BASE_SLICING_NOTE + index]
+        return [BASE_SLICING_NOTE + index]
 
     @listenable_property
     def selected_target_note(self):
@@ -126,7 +123,7 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
                 return self._simpler.view.selected_slice
         return -1
 
-    @listens('sample')
+    @listens("sample")
     def __on_file_changed(self):
         self._SlicedSimplerComponent__on_slices_changed.subject = self._simpler.sample if liveobj_valid(self._simpler) else None
         self._update_led_feedback()
@@ -144,12 +141,12 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
         slices = self._slices()
         length_of_slices = len(slices)
         if index < length_of_slices:
-            button.color = 'SlicedSimpler.SliceSelected' if slices[index] == self._selected_slice() else 'SlicedSimpler.SliceUnselected'
+            button.color = "SlicedSimpler.SliceSelected" if slices[index] == self._selected_slice() else "SlicedSimpler.SliceUnselected"
         else:
             if self._should_show_next_slice(index, length_of_slices):
                 button.color = self._next_slice_color()
             else:
-                button.color = 'SlicedSimpler.NoSlice'
+                button.color = "SlicedSimpler.NoSlice"
 
     def _note_translation_for_button(self, button):
         identifier = BASE_SLICING_NOTE + self._coordinate_to_slice_index(button.coordinate)
@@ -157,7 +154,7 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
          identifier, PAD_FEEDBACK_CHANNEL)
 
     def _next_slice_color(self):
-        return 'SlicedSimpler.NextSlice'
+        return "SlicedSimpler.NextSlice"
 
     def _should_show_next_slice(self, index, length_of_slices):
         return index == length_of_slices and liveobj_valid(self._simpler) and self._simpler.pad_slicing and liveobj_valid(self._simpler.sample) and self._simpler.sample.slicing_style == Live.Sample.SlicingStyle.manual
@@ -178,7 +175,7 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
               from_pitch=pitch,
               time_span=DISTANT_FUTURE,
               pitch_span=1)
-            slice_label = 'Slice %d' % (index + 1)
+            slice_label = "Slice %d" % (index + 1)
             self.show_notification(MessageBoxText.DELETE_NOTES % slice_label)
         return has_notes
 
@@ -201,7 +198,7 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
         self._set_control_pads_from_script(bool(value))
 
     def _try_quantize_notes_for_slice(self, index):
-        self._quantizer.quantize_pitch(BASE_SLICING_NOTE + index, 'slice')
+        self._quantizer.quantize_pitch(BASE_SLICING_NOTE + index, "slice")
 
     def _on_matrix_pressed(self, button):
         if liveobj_valid(self._simpler):
@@ -210,10 +207,8 @@ class SlicedSimplerComponent(PlayableComponent, SlideableTouchStripComponent, Sl
                 if self.delete_button.is_pressed:
                     if not self._try_delete_notes_for_slice(slice_index):
                         self._try_delete_slice_at_index(slice_index)
-                else:
-                    if self.quantize_button.is_pressed:
-                        self._try_quantize_notes_for_slice(slice_index)
-                    else:
-                        if self.select_button.is_pressed:
-                            self._try_select_slice_at_index(slice_index)
+                elif self.quantize_button.is_pressed:
+                    self._try_quantize_notes_for_slice(slice_index)
+                elif self.select_button.is_pressed:
+                    self._try_select_slice_at_index(slice_index)
         super(SlicedSimplerComponent, self)._on_matrix_pressed(button)

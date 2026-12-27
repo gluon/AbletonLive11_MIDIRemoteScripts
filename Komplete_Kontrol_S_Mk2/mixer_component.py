@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
 from functools import partial
+from itertools import zip_longest
 from ableton.v2.control_surface.control.control import InputControl
 from _Komplete_Kontrol.mixer_component import MixerComponent as MixerComponentBase
 from .channel_strip_component import ChannelStripComponent

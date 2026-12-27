@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import filter, map, object, range
 from past.utils import old_div
 from bisect import bisect
 from contextlib import contextmanager
@@ -18,21 +16,20 @@ DEFAULT_VELOCITY = 100
 DEFAULT_START_NOTE = 36
 DEFAULT_VELOCITY_RANGE_THRESHOLDS = [
  127, 100, 0]
-VELOCITY_RANGE_INDEX_TO_COLOR = ['Full', 'High', 'Low']
+VELOCITY_RANGE_INDEX_TO_COLOR = ["Full", "High", "Low"]
 BEAT_TIME_EPSILON = 1e-05
 
 def color_for_note(note, velocity_range_thresholds=None):
-    thresholds = velocity_range_thresholds or DEFAULT_VELOCITY_RANGE_THRESHOLDS
-    if not note.mute:
-        velocity_range_index = index_if(lambda threshold: note.velocity >= threshold
-, thresholds)
+    thresholds = (velocity_range_thresholds or DEFAULT_VELOCITY_RANGE_THRESHOLDS)
+    if (not note.mute):
+        velocity_range_index = index_if((lambda threshold: (note.velocity >= threshold)), thresholds)
         return VELOCITY_RANGE_INDEX_TO_COLOR[velocity_range_index]
-    return 'Muted'
+    else:
+        return 'Muted'
 
 
 def most_significant_note(notes):
-    return max(notes, key=(lambda n: n.velocity
-))
+    return max(notes, key=(lambda n: n.velocity))
 
 
 def is_triplet_quantization(triplet_factor):
@@ -66,12 +63,13 @@ class TimeStep(object):
         time = note.start_time
         length = note.duration
         step_start = self.left_boundary()
-        step_end = self.start + self.length - BEAT_TIME_EPSILON
-        note_start = int(old_div(time + self.offset, self.length)) * self.length
-        note_end = note_start + length
-        if step_start < note_start:
-            return step_end > note_start
-        return step_end < note_end
+        step_end = ((self.start + self.length) - BEAT_TIME_EPSILON)
+        note_start = (int(old_div((time + self.offset), self.length)) * self.length)
+        note_end = (note_start + length)
+        if (step_start < note_start):
+            return (step_end > note_start)
+        else:
+            return (step_end < note_end)
 
     def filter_notes(self, notes):
         return list(filter(self.includes_note, notes))
@@ -100,13 +98,21 @@ class NullVelocityProvider(EventObject):
 
 def min_max_for_notes(notes, start_time, min_max_values=None):
     for note in notes:
-        note_values = [note.pitch, note.start_time, note.duration, note.velocity, note.velocity_deviation, note.probability]
+        note_values = [
+         note.pitch,
+         note.start_time,
+         note.duration,
+         note.velocity,
+         note.velocity_deviation,
+         note.probability]
         note_values[1] -= start_time
         for index, value in enumerate(note_values):
             if not min_max_values:
-                min_max_values = [(99999, -99999)] * len(note_values)
+                min_max_values = [
+                 (99999, -99999)] * len(note_values)
             min_value, max_value = min_max_values[index]
             min_max_values[index] = (min(value, min_value), max(value, max_value))
+
     return min_max_values
 
 
@@ -143,11 +149,11 @@ class NoteEditorComponent(Component):
                   'modify_all_notes')
     matrix = control_matrix(PadControl,
       channel=(PLAYHEAD_FEEDBACK_CHANNELS[0]),
-      sensitivity_profile='loop',
+      sensitivity_profile="loop",
       mode=(PlayableControl.Mode.listenable))
-    mute_button = ButtonControl(color='DefaultButton.Transparent')
+    mute_button = ButtonControl(color="DefaultButton.Transparent")
 
-    def __init__(self, clip_creator=None, grid_resolution=None, skin_base_key='NoteEditor', velocity_range_thresholds=None, velocity_provider=None, get_notes_handler=get_single_note, remove_notes_handler=remove_single_note, duplicate_all_notes=False, *a, **k):
+    def __init__(self, clip_creator=None, grid_resolution=None, skin_base_key="NoteEditor", velocity_range_thresholds=None, velocity_provider=None, get_notes_handler=get_single_note, remove_notes_handler=remove_single_note, duplicate_all_notes=False, *a, **k):
         (super(NoteEditorComponent, self).__init__)(*a, **k)
         self._duplicate_all_notes = duplicate_all_notes
         self._get_notes_handler = get_notes_handler
@@ -180,7 +186,7 @@ class NoteEditorComponent(Component):
         self._probability_offset = 0
         self._triplet_factor = 1.0
         self._update_from_grid()
-        self.background_color = self._skin_base_key + '.StepEmpty'
+        self.background_color = self._skin_base_key + ".StepEmpty"
         self._velocity_range_thresholds = velocity_range_thresholds or DEFAULT_VELOCITY_RANGE_THRESHOLDS
         self._velocity_provider = velocity_provider or NullVelocityProvider()
         self._NoteEditorComponent__on_provided_velocity_changed.subject = self._velocity_provider
@@ -299,9 +305,10 @@ class NoteEditorComponent(Component):
         else:
             time_length = self.page_length
             time_start = self._page_index * time_length
-        return (time_start - self._time_step(0).offset, time_length)
+        return (
+         time_start - self._time_step(0).offset, time_length)
 
-    @listens('notes')
+    @listens("notes")
     def _on_clip_notes_changed(self):
         if liveobj_valid(self._sequencer_clip) and self._can_edit():
             time_start, time_length = self._get_clip_notes_time_range()
@@ -313,7 +320,7 @@ class NoteEditorComponent(Component):
 
     def _update_editor_matrix(self):
         step_colors = [
-         self._skin_base_key + '.StepDisabled'] * self._get_step_count()
+         self._skin_base_key + ".StepDisabled"] * self._get_step_count()
 
         def coords_to_index(coord):
             return coord[0] + coord[1] * self._get_width()
@@ -326,21 +333,21 @@ class NoteEditorComponent(Component):
             if len(notes) > 0:
                 last_editing_notes = []
                 if index in selected_indices:
-                    color = self._skin_base_key + '.StepSelected'
+                    color = self._skin_base_key + ".StepSelected"
                 else:
                     if index in editing_indices:
                         note_color = self._determine_color(notes)
-                        color = self._skin_base_key + '.StepEditing.' + note_color
+                        color = self._skin_base_key + ".StepEditing." + note_color
                         last_editing_notes = notes
                     else:
                         note_color = self._determine_color(notes)
-                        color = self._skin_base_key + '.Step.' + note_color
+                        color = self._skin_base_key + ".Step." + note_color
             else:
                 if any(map(time_step.overlaps_note, last_editing_notes)):
-                    color = self._skin_base_key + '.StepEditing.' + note_color
+                    color = self._skin_base_key + ".StepEditing." + note_color
                 else:
                     if index in editing_indices or index in selected_indices:
-                        color = self._skin_base_key + '.StepSelected'
+                        color = self._skin_base_key + ".StepSelected"
                         last_editing_notes = []
                     else:
                         color = self.background_color
@@ -385,7 +392,7 @@ class NoteEditorComponent(Component):
 
     def _update_from_grid(self):
         quantization, is_triplet = self._grid_resolution.clip_grid
-        self._triplet_factor = 1.0 if (not is_triplet) else 0.75
+        self._triplet_factor = 1.0 if not is_triplet else 0.75
         if self._clip_creator:
             self._clip_creator.grid_quantization = quantization
             self._clip_creator.is_grid_triplet = is_triplet
@@ -397,7 +404,7 @@ class NoteEditorComponent(Component):
     def mute_button(self, button):
         self._trigger_modification(immediate=True)
 
-    @listens('index')
+    @listens("index")
     def __on_resolution_changed(self, *a):
         self._release_active_steps()
         self._update_from_grid()
@@ -434,7 +441,7 @@ class NoteEditorComponent(Component):
         width = self._get_width() * self._triplet_factor if is_triplet_quantization(self._triplet_factor) else self._get_width()
         return x < width and y < self._get_height()
 
-    @listens('velocity')
+    @listens("velocity")
     def __on_provided_velocity_changed(self):
         if len(self._pressed_steps) + len(self._modified_steps) > 0:
             self._provided_velocity = self._velocity_provider.velocity
@@ -443,8 +450,7 @@ class NoteEditorComponent(Component):
 
     def _get_step_time_range(self, step):
         time = self.get_step_start_time(step)
-        return (
-         time, time + self._get_step_length())
+        return (time, time + self._get_step_length())
 
     @property
     def editing_note_regions(self):
@@ -459,13 +465,11 @@ class NoteEditorComponent(Component):
     def active_time_spans(self):
         if self._modify_all_notes_enabled:
             return [(0.0, ONE_YEAR_AT_120BPM_IN_BEATS)]
-
-        def time_span(step):
-            time_step = self._time_step(self.get_step_start_time(step))
-            return (
-             time_step.left_boundary(), time_step.right_boundary())
-
-        return list(map(time_span, chain(self._pressed_steps, self._modified_steps)))
+        else:
+            def time_span(step):
+                time_step = self._time_step(self.get_step_start_time(step))
+                return (time_step.left_boundary(), time_step.right_boundary())
+            return list(map(time_span, chain(self._pressed_steps, self._modified_steps)))
 
     @property
     def active_steps(self):
@@ -476,22 +480,20 @@ class NoteEditorComponent(Component):
         return list(map(self._get_time_range, chain(self._pressed_steps, self._modified_steps)))
 
     def _get_time_range(self, step):
-
         def note_compare(left, right):
-            return left.start_time - right.start_time
-
+            return (left.start_time - right.start_time)
         time = self.get_step_start_time(step)
         notes = self._time_step(time).filter_notes(self._clip_notes)
         if notes:
-            beginning_note = first(sorted(notes, key=(cmp_to_key(note_compare))))
+            beginning_note = first(sorted(notes, key=cmp_to_key(note_compare)))
             start = beginning_note.start_time
-            end = start + beginning_note.duration
-            if len(notes) > 1:
-                end_note = notes[-1]
-                end = end_note.start_time + end_note.duration
+            end = (start + beginning_note.duration)
+            if (len(notes) > 1):
+                end_note = notes[(- 1)]
+                end = (end_note.start_time + end_note.duration)
             return (start, end)
-        return (
-         time, time + self._get_step_length())
+        else:
+            return (time, (time + self._get_step_length()))
 
     def _release_active_steps(self):
         for step in self._pressed_steps + self._modified_steps:
@@ -576,8 +578,7 @@ class NoteEditorComponent(Component):
         time = self.get_step_start_time(step)
         notes = self._time_step(time).filter_notes(self._clip_notes)
         pitches = [note.pitch for note in notes]
-        return (
-         time, notes, pitches)
+        return (time, notes, pitches)
 
     def toggle_pitch_for_all_modified_steps(self, pitch):
         for step in set(chain(self._pressed_steps, self._modified_steps)):
@@ -624,19 +625,19 @@ class NoteEditorComponent(Component):
                     self._remove_notes_handler(self._sequencer_clip, time, self._pitches, length)
 
     def set_nudge_offset(self, value):
-        self._modify_note_property('_nudge_offset', value)
+        self._modify_note_property("_nudge_offset", value)
 
     def set_length_offset(self, value):
-        self._modify_note_property('_length_offset', value)
+        self._modify_note_property("_length_offset", value)
 
     def set_velocity_offset(self, value):
-        self._modify_note_property('_velocity_offset', value)
+        self._modify_note_property("_velocity_offset", value)
 
     def set_velocity_deviation_offset(self, value):
-        self._modify_note_property('_velocity_deviation_offset', value)
+        self._modify_note_property("_velocity_deviation_offset", value)
 
     def set_probability_offset(self, value):
-        self._modify_note_property('_probability_offset', value)
+        self._modify_note_property("_probability_offset", value)
 
     def _modify_note_property(self, note_property, value):
         if self.is_enabled():
@@ -695,8 +696,7 @@ class NoteEditorComponent(Component):
             self._replace_notes()
         else:
             if self._modified_steps:
-                notes_added = list(map(lambda step_and_pitch: (self._add_or_modify_note_in_step)(*step_and_pitch, **{'modify_existing': False})
-, product(self._modified_steps, self._pitches)))
+                notes_added = list(map((lambda step_and_pitch: (self._add_or_modify_note_in_step)(*step_and_pitch, **{"modify_existing": False})), product(self._modified_steps, self._pitches)))
                 if any(notes_added):
                     self._modify_task.restart()
                 else:

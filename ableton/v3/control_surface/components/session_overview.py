@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import depends, listens, listens_group
 from .. import Component
 from ..controls import ButtonControl, control_matrix
@@ -30,11 +29,11 @@ class SessionOverviewComponent(Component):
             if scene_offset in range(len(self.song.scenes)):
                 self._session_ring.set_offsets(track_offset, scene_offset)
 
-    @listens('offset')
+    @listens("offset")
     def __on_session_offset_changed(self, *_):
         self.update()
 
-    @listens_group('playing_slot_index')
+    @listens_group("playing_slot_index")
     def __on_playing_slot_index_changed(self, _):
         self._update_matrix()
 
@@ -67,15 +66,14 @@ class SessionOverviewComponent(Component):
                 track_offset = x * num_tracks + self._track_bank_offset
                 scene_offset = y * num_scenes + self._scene_bank_offset
                 if track_offset not in range(len(tracks)) or scene_offset not in range(len(self.song.scenes)):
-                    self.matrix.get_control(y, x).color = 'Zooming.Empty'
+                    self.matrix.get_control(y, x).color = "Zooming.Empty"
                     continue
                 if self._block_is_within_selection(x, y, num_tracks, num_scenes):
-                    self.matrix.get_control(y, x).color = 'Zooming.Selected'
+                    self.matrix.get_control(y, x).color = "Zooming.Selected"
+                elif self._block_has_playing_clips(tracks, num_tracks, num_scenes, track_offset, scene_offset):
+                    self.matrix.get_control(y, x).color = "Zooming.Playing"
                 else:
-                    if self._block_has_playing_clips(tracks, num_tracks, num_scenes, track_offset, scene_offset):
-                        self.matrix.get_control(y, x).color = 'Zooming.Playing'
-                    else:
-                        self.matrix.get_control(y, x).color = 'Zooming.Stopped'
+                    self.matrix.get_control(y, x).color = "Zooming.Stopped"
 
     def _update_bank_offsets(self):
         scene_bank_size = self.matrix.height * self._session_ring.num_scenes

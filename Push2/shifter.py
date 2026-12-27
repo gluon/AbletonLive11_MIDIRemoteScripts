@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.builtins import unicode
 import Live
 from ableton.v2.base import EventObject, listens
@@ -14,21 +13,20 @@ class ShifterDeviceDecorator(LiveObjectDecorator, EventObject):
 
     def __init__(self, *a, **k):
         (super(ShifterDeviceDecorator, self).__init__)(*a, **k)
-        self._pitch_mode_parameter = EnumWrappingParameter(name='Pitch Mode',
+        self._pitch_mode_parameter = EnumWrappingParameter(name="Pitch Mode",
           parent=self,
           values_host=(self._live_object),
           index_property_host=self,
-          values_property='pitch_mode_list',
-          index_property='pitch_mode_index')
-        self._pitch_bend_range_parameter = IntegerParameter(name='Pitch Bend Range',
+          values_property="pitch_mode_list",
+          index_property="pitch_mode_index")
+        self._pitch_bend_range_parameter = IntegerParameter(name="Pitch Bend Range",
           parent=self,
           integer_value_host=(self._live_object),
-          integer_value_property_name='pitch_bend_range',
+          integer_value_property_name="pitch_bend_range",
           min_value=(self.MIN_PITCH_BEND_RANGE),
           max_value=(self.MAX_PITCH_BEND_RANGE),
           show_as_quantized=False,
-          display_value_conversion=(lambda x: unicode(x) + ' st'
-))
+          display_value_conversion=(lambda x: unicode(x) + " st"))
         self._additional_parameters = (
          self._pitch_mode_parameter,
          self._pitch_bend_range_parameter)
@@ -52,14 +50,14 @@ class ShifterDeviceDecorator(LiveObjectDecorator, EventObject):
     def parameters(self):
         return tuple(self._live_object.parameters) + self._additional_parameters
 
-    @listens('value')
+    @listens("value")
     def on_pitch_mode_change(self):
         pitch_bend_state = ParameterState.enabled if self._pitch_mode_parameter.value == 1 else ParameterState.disabled
         self._pitch_bend_range_parameter.state = pitch_bend_state
 
 
 class ShifterDeviceComponent(DeviceComponentWithTrackColorViewData):
-    LFO_VISUALISATION_CONFIGURATION_IN_BANKS = {1: ButtonRange(1, 4)}
+    LFO_VISUALISATION_CONFIGURATION_IN_BANKS = {1: (ButtonRange(1, 4))}
     _PRIMARY_LFO_PARAMETERS = frozenset(('Amount', 'Duty Cycle', 'Offset', 'Rate',
                                          'S. Rate', 'Waveform'))
     _SECONDARY_LFO_PARAMETERS = frozenset(('Amount', 'Duty Cycle', 'Offset', 'Phase',
@@ -105,7 +103,7 @@ class ShifterDeviceComponent(DeviceComponentWithTrackColorViewData):
 
     @property
     def _configuration_view_data(self):
-        lfo_left, lfo_right = self._calculate_view_size(self.LFO_VISUALISATION_CONFIGURATION_IN_BANKS)
+        (lfo_left, lfo_right) = self._calculate_view_size(self.LFO_VISUALISATION_CONFIGURATION_IN_BANKS)
         return {'LfoLeft':lfo_left, 
          'LfoRight':lfo_right}
 

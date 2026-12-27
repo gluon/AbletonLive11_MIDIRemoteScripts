@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .simple_display import SimpleDisplayElement, adjust_string, as_ascii
 from .sysex import NAME_LENGTH, NAME_TERMINATOR
 

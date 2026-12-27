@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .consts import *
 TRANSPORT_CONTROLS = {
   'STOP': GENERIC_STOP,
@@ -63,8 +62,8 @@ BANK_CONTROLS = {
   'BANK6': -1,
   'BANK7': -1,
   'BANK8': -1}
-CONTROLLER_DESCRIPTIONS = {'INPUTPORT':'PhotonX25', 
- 'OUTPUTPORT':'PhotonX25', 
+CONTROLLER_DESCRIPTIONS = {'INPUTPORT':"PhotonX25", 
+ 'OUTPUTPORT':"PhotonX25", 
  'CHANNEL':0}
 MIXER_OPTIONS = {
   'NUMSENDS': 2,

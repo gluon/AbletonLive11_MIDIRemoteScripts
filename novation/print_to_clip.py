@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, range
 from past.utils import old_div
 from operator import itemgetter
 import Live
@@ -34,8 +32,8 @@ BYTES_PER_NOTE = 6
 TIME_FACTOR = 500.0
 RESET_PACKET_ID_TASK_DELAY = 0.1
 WRAPPED_NOTE_OFFSET = 0.1
-LIMITATION_ERROR_MESSAGE = 'Print to clip failed: No more scenes can be inserted for this version of Live.'
-PACKET_ERROR_MESSAGE = 'Print to clip failed: Transmission error detected. Please try again.'
+LIMITATION_ERROR_MESSAGE = "Print to clip failed: No more scenes can be inserted for this version of Live."
+PACKET_ERROR_MESSAGE = "Print to clip failed: Transmission error detected. Please try again."
 
 def sum_multi_byte_value(data_bytes, bits_per_byte=7):
     return sum([b << i * bits_per_byte for i, b in enumerate(reversed(data_bytes))])
@@ -78,35 +76,33 @@ class PrintToClipComponent(Component):
         num_bytes = len(data_bytes)
         transfer_type = data_bytes[MESSAGE_TYPE_INDEX]
         if transfer_type == MessageType.begin:
-            self._clip_data = {'notes': []}
-        else:
-            if transfer_type == MessageType.data and num_bytes >= MIN_DATA_PACKET_LENGTH:
-                self._handle_data_packet(data_bytes)
-            else:
-                if transfer_type == MessageType.end:
-                    self._print_data_to_clip()
+            self._clip_data = {"notes": []}
+        elif transfer_type == MessageType.data and num_bytes >= MIN_DATA_PACKET_LENGTH:
+            self._handle_data_packet(data_bytes)
+        elif transfer_type == MessageType.end:
+            self._print_data_to_clip()
         self._last_packet_id = packet_id
 
     def _handle_data_packet(self, data_bytes):
         payload = data_bytes[PAYLOAD_START_INDEX:]
         if len(payload) == BYTES_PER_GROUP_OFFSET:
-            self._clip_data['length'] = to_absolute_beat_time(payload)
+            self._clip_data["length"] = to_absolute_beat_time(payload)
         else:
             group_offset = to_absolute_beat_time(payload[:BYTES_PER_GROUP_OFFSET])
             payload = payload[BYTES_PER_GROUP_OFFSET:]
             payload_length = len(payload)
             if payload_length % BYTES_PER_NOTE == 0:
-                self._clip_data['notes'].extend([create_note(payload[i:i + BYTES_PER_NOTE], group_offset) for i in range(0, payload_length, BYTES_PER_NOTE)])
+                self._clip_data["notes"].extend([create_note(payload[i:i + BYTES_PER_NOTE], group_offset) for i in range(0, payload_length, BYTES_PER_NOTE)])
 
     def _reset_last_packet_id(self):
         self._last_packet_id = -1
 
     def _print_data_to_clip(self):
-        if 'length' in self._clip_data:
-            clip = self._create_clip(self._clip_data['length'])
+        if "length" in self._clip_data:
+            clip = self._create_clip(self._clip_data["length"])
             if liveobj_valid(clip):
                 self._wrap_trailing_notes()
-                note_data = sorted((self._clip_data['notes']), key=(itemgetter(1)))
+                note_data = sorted((self._clip_data["notes"]), key=(itemgetter(1)))
                 notes = tuple((Live.Clip.MidiNoteSpecification(pitch=(note[Note.pitch]), start_time=(note[Note.start]), duration=(note[Note.length]), velocity=(note[Note.velocity]), mute=(note[Note.mute])) for note in note_data))
                 clip.add_new_notes(notes)
 
@@ -130,18 +126,18 @@ class PrintToClipComponent(Component):
             return
 
     def _wrap_trailing_notes(self):
-        for note in self._clip_data['notes'][:]:
+        for note in self._clip_data["notes"][:]:
             note_end_position = note[Note.start] + note[Note.length]
-            if note_end_position > self._clip_data['length']:
-                wrapped_note_length = note_end_position - self._clip_data['length'] + WRAPPED_NOTE_OFFSET
-                self._clip_data['notes'].append((
+            if note_end_position > self._clip_data["length"]:
+                wrapped_note_length = note_end_position - self._clip_data["length"] + WRAPPED_NOTE_OFFSET
+                self._clip_data["notes"].append((
                  note[Note.pitch],
                  -WRAPPED_NOTE_OFFSET,
                  wrapped_note_length,
                  note[Note.velocity],
                  note[Note.mute]))
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         can_print = self.song.view.selected_track.has_midi_input
         self.print_to_clip_control.enabled = can_print

@@ -1,9 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Capabilities import CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, REMOTE, SCRIPT, SYNC, controller_id, inport, outport
 from .Launchpad_MK2 import Launchpad_MK2
 
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: controller_id(vendor_id=4661,
+    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=4661,
                           product_ids=[
                          105,
                          106,
@@ -22,22 +21,22 @@ def get_capabilities():
                          119,
                          120],
                           model_name=[
-                         'Launchpad MK2',
-                         'Launchpad MK2 2',
-                         'Launchpad MK2 3',
-                         'Launchpad MK2 4',
-                         'Launchpad MK2 5',
-                         'Launchpad MK2 6',
-                         'Launchpad MK2 7',
-                         'Launchpad MK2 8',
-                         'Launchpad MK2 9',
-                         'Launchpad MK2 10',
-                         'Launchpad MK2 11',
-                         'Launchpad MK2 12',
-                         'Launchpad MK2 13',
-                         'Launchpad MK2 14',
-                         'Launchpad MK2 15',
-                         'Launchpad MK2 16']), 
+                         "Launchpad MK2",
+                         "Launchpad MK2 2",
+                         "Launchpad MK2 3",
+                         "Launchpad MK2 4",
+                         "Launchpad MK2 5",
+                         "Launchpad MK2 6",
+                         "Launchpad MK2 7",
+                         "Launchpad MK2 8",
+                         "Launchpad MK2 9",
+                         "Launchpad MK2 10",
+                         "Launchpad MK2 11",
+                         "Launchpad MK2 12",
+                         "Launchpad MK2 13",
+                         "Launchpad MK2 14",
+                         "Launchpad MK2 15",
+                         "Launchpad MK2 16"])), 
      
      PORTS_KEY: [
                  inport(props=[NOTES_CC, SCRIPT, REMOTE]),

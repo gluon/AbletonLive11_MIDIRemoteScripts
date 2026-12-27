@@ -1,11 +1,10 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from novation.blinking_button import BlinkingButtonControl
 from novation.transport import TransportComponent as TransportComponentBase
 
 class TransportComponent(TransportComponentBase):
-    capture_midi_button = BlinkingButtonControl(color='Transport.CaptureOff',
-      blink_on_color='Transport.CaptureOn',
-      blink_off_color='Transport.CaptureOff')
+    capture_midi_button = BlinkingButtonControl(color="Transport.CaptureOff",
+      blink_on_color="Transport.CaptureOn",
+      blink_off_color="Transport.CaptureOff")
 
     @capture_midi_button.pressed
     def capture_midi_button(self, _):

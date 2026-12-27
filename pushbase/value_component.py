@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import str
 from past.utils import old_div
 from ableton.v2.base import listenable_property, listens
 from ableton.v2.control_surface import Component, ParameterSlot
@@ -14,7 +12,7 @@ def convert_value_to_graphic(value):
     if index is not None and index < len(consts.GRAPH_VOL):
         graphic_display_string = consts.GRAPH_VOL[index]
     else:
-        graphic_display_string = ' '
+        graphic_display_string = " "
     return graphic_display_string
 
 
@@ -70,7 +68,7 @@ class ValueComponentBase(Component):
         encoder.touched = ValueComponentBase._ValueComponentBase__on_encoder_touched
         encoder.released = ValueComponentBase._ValueComponentBase__on_encoder_released
         encoder.value = ValueComponentBase._ValueComponentBase__on_encoder_value
-        self.add_control('encoder', encoder)
+        self.add_control("encoder", encoder)
         self._display = self.create_display_component(display_label=display_label,
           display_seg_start=display_seg_start)
         self._display.set_enabled(False)
@@ -190,7 +188,7 @@ class ParameterValueDisplayComponent(ValueDisplayComponentBase):
     def get_graphic_string(self):
         return convert_parameter_value_to_graphic(self._on_value_changed.subject)
 
-    @listens('value')
+    @listens("value")
     def _on_value_changed(self):
         self.update()
         self.notify_value_string()

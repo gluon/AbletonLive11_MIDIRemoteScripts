@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from _Framework.Control import RadioButtonControl, control_list
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.SubjectSlot import subject_slot
 AVAILABLE_QUANTIZATION = [
  Live.Song.Quantization.q_no_q,
@@ -24,12 +23,12 @@ class QuantizationComponent(ControlSurfaceComponent):
 
     @quantization_buttons.checked
     def quantization_buttons(self, button):
-        if 0<= button.index < len(AVAILABLE_QUANTIZATION):
+        if 0 <= button.index < len(AVAILABLE_QUANTIZATION):
             quantization = AVAILABLE_QUANTIZATION[button.index]
             if quantization != self.song().clip_trigger_quantization:
                 self.song().clip_trigger_quantization = quantization
 
-    @subject_slot('clip_trigger_quantization')
+    @subject_slot("clip_trigger_quantization")
     def _on_clip_trigger_quantization_changed(self):
         self._get_button(self.song().clip_trigger_quantization).is_checked = True
 

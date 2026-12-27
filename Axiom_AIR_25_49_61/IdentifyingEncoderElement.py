@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.EncoderElement import EncoderElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
 
 class IdentifyingEncoderElement(EncoderElement):
@@ -47,15 +46,16 @@ class IdentifyingEncoderElement(EncoderElement):
         self.send_value(self._off_value)
 
     def send_value(self, value, force=False):
-        if force or (self._force_next_value or value) != self._last_sent_value and self._is_being_forwarded:
+        if (force
+                or self._force_next_value
+                or value != self._last_sent_value and self._is_being_forwarded):
             data_byte1 = self._original_identifier + self._identifier_send_offset
             data_byte2 = value
             status_byte = self._send_channel if self._send_channel else self._original_channel
             if self._msg_type == MIDI_NOTE_TYPE:
                 status_byte += MIDI_NOTE_ON_STATUS
-            else:
-                if self._msg_type == MIDI_CC_TYPE:
-                    status_byte += MIDI_CC_STATUS
+            elif self._msg_type == MIDI_CC_TYPE:
+                status_byte += MIDI_CC_STATUS
             if self.send_midi((status_byte, data_byte1, data_byte2)):
                 self._last_sent_message = (
                  value, None)
@@ -80,8 +80,7 @@ class IdentifyingEncoderElement(EncoderElement):
     def _update_led(self):
         if self.is_mapped_manually():
             self.send_value((self._on_value), force=True)
+        elif self._parameter_to_map_to != None:
+            self.send_value((self._on_value), force=True)
         else:
-            if self._parameter_to_map_to != None:
-                self.send_value((self._on_value), force=True)
-            else:
-                self.send_value((self._off_value), force=True)
+            self.send_value((self._off_value), force=True)

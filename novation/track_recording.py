@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import const, depends, listens
 from ableton.v2.control_surface.components import SessionRecordingComponent as SessionRecordingComponentBase
@@ -20,15 +19,15 @@ class TrackRecordingComponent(SessionRecordingComponentBase):
 
     def _record_to_track(self, track):
         playing_slot = track_playing_slot(track)
-        if not track_is_recording(track) or playing_slot is not None:
+        if not track_is_recording(track) and playing_slot is not None:
             self.song.overdub = not self.song.overdub
-            self.song.is_playing = self.song.is_playing or True
+            if not self.song.is_playing:
+                self.song.is_playing = True
+        elif not self._stop_recording():
+            self._prepare_new_slot(track)
+            self._start_recording()
         else:
-            if not self._stop_recording():
-                self._prepare_new_slot(track)
-                self._start_recording()
-            else:
-                self._TrackRecordingComponent__on_fired_slot_index_changed.subject = track
+            self._TrackRecordingComponent__on_fired_slot_index_changed.subject = track
 
     def _prepare_new_slot(self, track):
         try:
@@ -41,10 +40,10 @@ class TrackRecordingComponent(SessionRecordingComponentBase):
     def _track_can_record(self, track):
         return track in self.song.tracks and track.can_be_armed
 
-    @listens('fired_slot_index')
+    @listens("fired_slot_index")
     def __on_fired_slot_index_changed(self):
         if self._target_track_component.target_track.fired_slot_index >= 0:
-            self.record_button.color = 'Recording.Transition'
+            self.record_button.color = "Recording.Transition"
 
 
 class FixedLengthTrackRecordingComponent(TrackRecordingComponent):

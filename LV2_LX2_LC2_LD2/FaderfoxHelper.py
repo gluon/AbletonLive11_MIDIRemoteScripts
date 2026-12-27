@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, range
 from past.builtins import cmp
 from past.utils import old_div
 import Live
@@ -10,7 +8,7 @@ from .Params import *
 
 class FaderfoxHelper(object):
     __module__ = __name__
-    __doc__ = 'General Live helper'
+    __doc__ = "General Live helper"
 
     def __init__(self, parent):
         self.parent = parent
@@ -45,10 +43,10 @@ class FaderfoxHelper(object):
                 slot = track.clip_slots[clip_idx]
                 if slot.has_clip:
                     clip = slot.clip
-                    if not clip.is_playing:
-                        if not clip.is_triggered:
-                            clip.fire()
-                            return 1
+                    if not clip.is_playing and not clip.is_triggered:
+                        clip.fire()
+                        return 1
+                    else:
                         clip.stop()
                         return 0
                     self.song().view.selected_scene = self.song().scenes[clip_idx]
@@ -86,11 +84,11 @@ class FaderfoxHelper(object):
         return -1
 
     def switch_monitor_track(self, track):
-        if old_hasattr(track, 'current_monitoring_state'):
+        if old_hasattr(track, "current_monitoring_state"):
             track.current_monitoring_state = (track.current_monitoring_state + 1) % len(track.monitoring_states.values)
 
     def switch_crossfader_ab(self, track):
-        if old_hasattr(track.mixer_device, 'crossfade_assign'):
+        if old_hasattr(track.mixer_device, "crossfade_assign"):
             track.mixer_device.crossfade_assign = (track.mixer_device.crossfade_assign - 1) % len(track.mixer_device.crossfade_assignments.values)
 
     def toggle_track_attribute(self, track, attr):
@@ -111,7 +109,7 @@ class FaderfoxHelper(object):
 
     def arm_track(self, track):
         tracks = tuple(self.song().tracks) + tuple(self.song().return_tracks)
-        if track.arm or not track.can_be_armed:
+        if not track.can_be_armed or track.arm:
             for track2 in tracks:
                 if track2.can_be_armed:
                     track2.arm = 0
@@ -129,13 +127,14 @@ class FaderfoxHelper(object):
 
     def get_track(self, idx):
         real_idx = idx
-        tracks = tuple(self.song().tracks) + tuple(self.song().return_tracks)
-        if idx < len(tracks):
+        tracks = (tuple(self.song().tracks) + tuple(self.song().return_tracks))
+        if (idx < len(tracks)):
             return tracks[idx]
-        if self.is_master_track_selected():
-            new_idx = min(15, len(tracks) - 1)
-            return self.get_track(new_idx)
-        return self.song().master_track
+        else:
+            if self.is_master_track_selected():
+                new_idx = min(15, (len(tracks) - 1))
+                return self.get_track(new_idx)
+            return self.song().master_track
 
     def selected_track_idx(self):
 
@@ -149,14 +148,15 @@ class FaderfoxHelper(object):
     def device_name(self, device):
         if old_hasattr(device, 'class_name'):
             return device.class_name
-        if device.name in FIVETOSIX_DICT:
-            return FIVETOSIX_DICT[device.name]
-        return device.name
+        else:
+            if (device.name in FIVETOSIX_DICT):
+                return FIVETOSIX_DICT[device.name]
+            return device.name
 
     def track_find_last_eq(self, track):
 
         def is_eq(device):
-            return self.device_name(device) == 'Eq8' or self.device_name(device) == 'FilterEQ3'
+            return self.device_name(device) == "Eq8" or self.device_name(device) == "FilterEQ3"
 
         result = None
         for device in track.devices:
@@ -166,34 +166,31 @@ class FaderfoxHelper(object):
         return result
 
     def eq_params(self, eq):
-        if self.device_name(eq) == 'Eq8':
-            return [self.get_parameter_by_name(eq, name) for name in ('3 Gain A', '4 Gain A',
-                                                                      '5 Gain A',
-                                                                      '6 Gain A')]
-        if self.device_name(eq) == 'FilterEQ3':
-            return [self.get_parameter_by_name(eq, name) for name in ('GainLo', 'GainMid',
-                                                                      'GainHi', '')]
-        return [
-         None, None, None, None]
+        if (self.device_name(eq) == 'Eq8'):
+            return [self.get_parameter_by_name(eq, name) for name in ('3 Gain A', '4 Gain A', '5 Gain A', '6 Gain A')]
+        else:
+            if (self.device_name(eq) == 'FilterEQ3'):
+                return [self.get_parameter_by_name(eq, name) for name in ('GainLo', 'GainMid', 'GainHi', '')]
+            return [None, None, None, None]
 
     def device_is_plugin(self, device):
         return self.device_name(device) in ('AuPluginDevice', 'PluginDevice')
 
     def current_q_step(self):
-        q_map = {Live.Song.Quantization.q_no_q: 0.03125, 
-         Live.Song.Quantization.q_8_bars: 32.0, 
-         Live.Song.Quantization.q_4_bars: 16.0, 
-         Live.Song.Quantization.q_2_bars: 8.0, 
-         Live.Song.Quantization.q_bar: 4.0, 
-         Live.Song.Quantization.q_half: 2.0, 
-         Live.Song.Quantization.q_half_triplet: 1.0 + old_div(1.0, 3), 
-         Live.Song.Quantization.q_quarter: 1.0, 
-         Live.Song.Quantization.q_quarter_triplet: 2 * old_div(1.0, 3), 
-         Live.Song.Quantization.q_eight: 0.5, 
-         Live.Song.Quantization.q_eight_triplet: old_div(1.0, 3), 
-         Live.Song.Quantization.q_sixtenth: 0.25, 
-         Live.Song.Quantization.q_sixtenth_triplet: old_div(1.0, 6), 
-         Live.Song.Quantization.q_thirtytwoth: 0.125}
+        q_map = {(Live.Song.Quantization.q_no_q): 0.03125, 
+         (Live.Song.Quantization.q_8_bars): 32.0, 
+         (Live.Song.Quantization.q_4_bars): 16.0, 
+         (Live.Song.Quantization.q_2_bars): 8.0, 
+         (Live.Song.Quantization.q_bar): 4.0, 
+         (Live.Song.Quantization.q_half): 2.0, 
+         (Live.Song.Quantization.q_half_triplet): (1.0 + old_div(1.0, 3)), 
+         (Live.Song.Quantization.q_quarter): 1.0, 
+         (Live.Song.Quantization.q_quarter_triplet): (2 * old_div(1.0, 3)), 
+         (Live.Song.Quantization.q_eight): 0.5, 
+         (Live.Song.Quantization.q_eight_triplet): (old_div(1.0, 3)), 
+         (Live.Song.Quantization.q_sixtenth): 0.25, 
+         (Live.Song.Quantization.q_sixtenth_triplet): (old_div(1.0, 6)), 
+         (Live.Song.Quantization.q_thirtytwoth): 0.125}
         return q_map[self.song().clip_trigger_quantization]
 
     def number_of_parameter_banks(self, device):

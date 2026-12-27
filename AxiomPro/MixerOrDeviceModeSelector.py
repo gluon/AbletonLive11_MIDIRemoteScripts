@@ -1,10 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ButtonElement import ButtonElement
-from _Framework.DisplayDataSource import DisplayDataSource
-from _Framework.LogicalDisplaySegment import LogicalDisplaySegment
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
-from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.DisplayDataSource import DisplayDataSource as DisplayDataSource
+from _Framework.LogicalDisplaySegment import LogicalDisplaySegment as LogicalDisplaySegment
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
 from .EncoderMixerModeSelector import EncoderMixerModeSelector
 from .PageableDeviceComponent import PageableDeviceComponent
 
@@ -23,7 +21,7 @@ class MixerOrDeviceModeSelector(ModeSelectorComponent):
         self._page_displays = None
         self._device_dummy_source = DisplayDataSource()
         self._parameter_source = DisplayDataSource()
-        self._device_dummy_source.set_display_string('Mixer')
+        self._device_dummy_source.set_display_string("Mixer")
         self._clean_value_display_in = -1
         self._must_update_encoder_display = False
         self._register_timer_callback(self._on_timer)
@@ -89,42 +87,41 @@ class MixerOrDeviceModeSelector(ModeSelectorComponent):
                         self._page_displays[index].segment(0).set_data_source(self._mixer_modes.page_name_data_source(index))
                         self._page_displays[index].update()
 
+            elif self._mode_index == 1:
+                self._mixer_modes.set_controls(None)
+                self._mixer_modes.set_modes_buttons(None)
+                self._device.set_parameter_controls(self._encoders)
+                self._device.set_bank_buttons(self._page_buttons)
+                if self._device_display != None:
+                    self._device_display.segment(0).set_data_source(self._device.device_name_data_source())
+                    self._device_display.update()
+                if self._encoders_display != None:
+                    for index in range(len(self._encoders)):
+                        self._encoders_display.segment(index).set_data_source(self._device.parameter_name_data_source(index))
+
+                    self._encoders_display.update()
+                if self._page_displays != None:
+                    for index in range(len(self._page_displays)):
+                        self._page_displays[index].segment(0).set_data_source(self._device.page_name_data_source(index))
+                        self._page_displays[index].update()
+
             else:
-                if self._mode_index == 1:
-                    self._mixer_modes.set_controls(None)
-                    self._mixer_modes.set_modes_buttons(None)
-                    self._device.set_parameter_controls(self._encoders)
-                    self._device.set_bank_buttons(self._page_buttons)
-                    if self._device_display != None:
-                        self._device_display.segment(0).set_data_source(self._device.device_name_data_source())
-                        self._device_display.update()
-                    if self._encoders_display != None:
-                        for index in range(len(self._encoders)):
-                            self._encoders_display.segment(index).set_data_source(self._device.parameter_name_data_source(index))
-
-                        self._encoders_display.update()
-                    if self._page_displays != None:
-                        for index in range(len(self._page_displays)):
-                            self._page_displays[index].segment(0).set_data_source(self._device.page_name_data_source(index))
-                            self._page_displays[index].update()
-
-                else:
-                    print('Invalid mode index')
+                print("Invalid mode index")
 
     def _parameter_value(self, value, control):
         if self.is_enabled():
             parameter = control.mapped_parameter()
             if parameter != None:
-                self._parameter_source.set_display_string(parameter.name + ': ' + parameter.__str__())
+                self._parameter_source.set_display_string(parameter.name + ": " + parameter.__str__())
             else:
-                self._parameter_source.set_display_string('<unmapped>')
+                self._parameter_source.set_display_string("<unmapped>")
             self._clean_value_display_in = 20
 
     def _on_timer(self):
         if self._clean_value_display_in > 0:
             self._clean_value_display_in -= 1
             if self._clean_value_display_in == 0:
-                self._parameter_source.set_display_string('')
+                self._parameter_source.set_display_string("")
                 self._clean_value_display_in = -1
         if self._must_update_encoder_display:
             self._encoders_display.update()

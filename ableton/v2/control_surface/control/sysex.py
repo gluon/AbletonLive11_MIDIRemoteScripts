@@ -1,10 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .control import Control, control_color
 
 class ColorSysexControl(Control):
 
     class State(Control.State):
-        color = control_color('DefaultButton.Disabled')
+        color = control_color("DefaultButton.Disabled")
 
         def __init__(self, color=None, *a, **k):
             (super(ColorSysexControl.State, self).__init__)(*a, **k)

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from ableton.v2.base import EventObject, depends, listenable_property, listens, liveobj_valid, mixin
 from ableton.v2.control_surface import EnumWrappingParameter, LiveObjectDecorator, get_parameter_by_name
 from .device_component import DeviceComponentWithTrackColorViewData
@@ -17,9 +15,9 @@ class CompressorDeviceDecorator(LiveObjectDecorator, EventObject):
         (super(CompressorDeviceDecorator, self).__init__)(*a, **k)
         for event, func in (
          (
-          'input_routing_type', self.notify_input_routing_type_index),
+          "input_routing_type", self.notify_input_routing_type_index),
          (
-          'input_routing_channel', self.notify_input_routing_channel_index)):
+          "input_routing_channel", self.notify_input_routing_channel_index)):
             self.register_slot(event_name=event, subject=(self._live_object), listener=func)
 
         make_option = lambda option_name, parameter_name: DeviceOnOffOption(name=option_name,
@@ -34,10 +32,10 @@ class CompressorDeviceDecorator(LiveObjectDecorator, EventObject):
           index_property_host=self,
           values_property=values,
           index_property=index)
-        self._position_parameter = make_parameter('Position', 'input_channel_positions', 'input_channel_position_index')
+        self._position_parameter = make_parameter("Position", "input_channel_positions", "input_channel_position_index")
         self._additional_parameters = self.register_disconnectables((
-         make_parameter('Input Type', 'available_input_routing_types', 'input_routing_type_index'),
-         make_parameter('Input Channel', 'available_input_routing_channels', 'input_routing_channel_index'),
+         make_parameter("Input Type", "available_input_routing_types", "input_routing_type_index"),
+         make_parameter("Input Channel", "available_input_routing_channels", "input_routing_channel_index"),
          self._position_parameter))
 
     def set_routing_infrastructure(self, input_router, type_list, channel_list, position_list):
@@ -53,8 +51,7 @@ class CompressorDeviceDecorator(LiveObjectDecorator, EventObject):
     def __setattr__(self, attribute, value):
         selector = dict(input_routing_type_index=(self._set_input_routing_type_index),
           input_routing_channel_index=(self._set_input_routing_channel_index),
-          input_channel_position_index=(self._set_input_channel_position_index)).get(attribute, lambda v: super(CompressorDeviceDecorator, self).__setattr__(attribute, v)
-)
+          input_channel_position_index=(self._set_input_channel_position_index)).get(attribute, lambda v: super(CompressorDeviceDecorator, self).__setattr__(attribute, v))
         selector(value)
 
     @property
@@ -77,9 +74,9 @@ class CompressorDeviceDecorator(LiveObjectDecorator, EventObject):
 
     @property
     def available_input_routing_channels(self):
-        return tuple([t.name for t in self._channel_list.targets] or [''])
+        return tuple([t.name for t in self._channel_list.targets] or [""])
 
-    @listens('has_input_channel_position')
+    @listens("has_input_channel_position")
     def __on_has_positions_changed(self, has_positions):
         self._position_parameter.is_enabled = has_positions
         self.notify_input_channel_position_index()
@@ -98,7 +95,7 @@ class CompressorDeviceDecorator(LiveObjectDecorator, EventObject):
     @listenable_property
     def input_channel_positions(self):
         return tuple(self._input_router.input_channel_positions if self._input_router.has_input_channel_position else [
-         ''])
+         ""])
 
     @property
     def options(self):
@@ -160,7 +157,7 @@ class CompressorInputRouterMixin(object):
     def _register_listeners(self):
         self._registered_listeners = [
          self.register_slot(subject=(self._get_routing_host()),
-           event_name=('available_%ss' % self._current_target_property),
+           event_name=("available_%ss" % self._current_target_property),
            listener=(self.notify_routing_targets)),
          self.register_slot(subject=(self._get_routing_host()),
            event_name=(self._current_target_property),
@@ -183,7 +180,7 @@ class CompressorDeviceComponent(DeviceComponentWithTrackColorViewData):
     @depends(real_time_mapper=None, register_real_time_data=None)
     def __init__(self, real_time_mapper=None, register_real_time_data=None, *a, **k):
         (super(CompressorDeviceComponent, self).__init__)(*a, **k)
-        self._input_channel_router, self._input_type_router = self.register_disconnectables([
+        (self._input_channel_router, self._input_type_router) = self.register_disconnectables([
          mixin(CompressorInputRouterMixin, InputChannelRouter)(song=(self.song)),
          mixin(CompressorInputRouterMixin, InputTypeRouter)(song=(self.song))])
         self._input_router = self.register_disconnectable(InputChannelAndPositionRouter(input_channel_router=(self._input_channel_router),
@@ -199,14 +196,14 @@ class CompressorDeviceComponent(DeviceComponentWithTrackColorViewData):
     def _parameter_touched(self, parameter):
         if liveobj_valid(self._decorated_device):
             if liveobj_valid(parameter):
-                if parameter.name == 'Threshold':
-                    self._update_visualisation_view_data({'AdjustingThreshold': True})
+                if parameter.name == "Threshold":
+                    self._update_visualisation_view_data({"AdjustingThreshold": True})
 
     def _parameter_released(self, parameter):
         if liveobj_valid(self._decorated_device):
             if liveobj_valid(parameter):
-                if parameter.name == 'Threshold':
-                    self._update_visualisation_view_data({'AdjustingThreshold': False})
+                if parameter.name == "Threshold":
+                    self._update_visualisation_view_data({"AdjustingThreshold": False})
 
     def _set_device_for_subcomponents(self, device):
         super(CompressorDeviceComponent, self)._set_device_for_subcomponents(device)
@@ -223,9 +220,9 @@ class CompressorDeviceComponent(DeviceComponentWithTrackColorViewData):
 
     def _initial_visualisation_view_data(self):
         view_data = super(CompressorDeviceComponent, self)._initial_visualisation_view_data()
-        view_data['AdjustingThreshold'] = False
-        view_data['VisualisationLeft'] = VisualisationGuides.light_left_x(0)
-        view_data['VisualisationWidth'] = VisualisationGuides.button_right_x(3) - VisualisationGuides.light_left_x(0)
+        view_data["AdjustingThreshold"] = False
+        view_data["VisualisationLeft"] = VisualisationGuides.light_left_x(0)
+        view_data["VisualisationWidth"] = VisualisationGuides.button_right_x(3) - VisualisationGuides.light_left_x(0)
         return view_data
 
     @property

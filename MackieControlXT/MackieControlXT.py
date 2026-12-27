@@ -1,9 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 import Live
-from MackieControl.ChannelStrip import ChannelStrip
+from MackieControl.ChannelStrip import ChannelStrip as ChannelStrip
 from MackieControl.consts import *
-from MackieControl.MainDisplay import MainDisplay
+from MackieControl.MainDisplay import MainDisplay as MainDisplay
 
 class MackieControlXT(object):
 
@@ -140,10 +138,10 @@ class MackieControlXT(object):
         return False
 
     def suggest_input_port(self):
-        return ''
+        return ""
 
     def suggest_output_port(self):
-        return ''
+        return ""
 
     def suggest_map_mode(self, cc_no, channel):
         result = Live.MidiMap.MapMode.absolute

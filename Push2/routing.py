@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map, range
 from functools import partial
 import Live
 from ableton.v2.base import EventObject, MultiSlot, const, depends, find_if, listenable_property, listens, listens_group, liveobj_valid, nop, old_hasattr, task
@@ -10,10 +8,10 @@ from ableton.v2.control_surface.mode import ModesComponent, SetAttributeMode
 from pushbase.song_utils import is_return_track
 from .mixable_utilities import is_chain
 from .real_time_channel import RealTimeDataComponent
-MASTER_OUTPUT_TARGET_ID = 'Master'
-NO_INPUT_TARGET_ID = 'No Input'
+MASTER_OUTPUT_TARGET_ID = "Master"
+NO_INPUT_TARGET_ID = "No Input"
 AUDIO_CHANNEL_POSITION_POSTFIXES = [
- 'Pre FX', 'Post FX', 'Post Mixer']
+ "Pre FX", "Post FX", "Post Mixer"]
 MIDI_CHANNEL_POSITION_POSTFIXES = AUDIO_CHANNEL_POSITION_POSTFIXES[:2]
 
 class RoutingMeterRealTimeChannelAssigner(Component):
@@ -26,7 +24,7 @@ class RoutingMeterRealTimeChannelAssigner(Component):
         self._half_window_size = sliding_window_size // 2
         self._routing_channels = []
         self._selected_index = -1
-        self.real_time_channels = [RealTimeDataComponent(parent=self, channel_type='meter', real_time_mapper=real_time_mapper, register_real_time_data=register_real_time_data) for _ in range(sliding_window_size)]
+        self.real_time_channels = [RealTimeDataComponent(parent=self, channel_type="meter", real_time_mapper=real_time_mapper, register_real_time_data=register_real_time_data) for _ in range(sliding_window_size)]
 
     def disconnect(self):
         super(RoutingMeterRealTimeChannelAssigner, self).disconnect()
@@ -60,13 +58,11 @@ class RoutingMeterRealTimeChannelAssigner(Component):
         to_be_detached = attached_routing_channels - visible_routing_channels
         to_be_attached = visible_routing_channels - attached_routing_channels
         for routing_channel in to_be_detached:
-            rt_assignment = find_if(lambda rt: rt.attached_object == routing_channel
-, self.real_time_channels)
+            rt_assignment = find_if((lambda rt: rt.attached_object == routing_channel), self.real_time_channels)
             rt_assignment.set_data(None)
 
         for routing_channel in to_be_attached:
-            free_channel = find_if(lambda rt: rt.attached_object is None
-, self.real_time_channels)
+            free_channel = find_if((lambda rt: rt.attached_object is None), self.real_time_channels)
             free_channel.set_data(routing_channel)
 
         self._update_list_index_to_pool_index_mapping()
@@ -77,12 +73,11 @@ class RoutingMeterRealTimeChannelAssigner(Component):
         return self._routing_channels[window_start:window_end]
 
     def _attached_routing_channels(self):
-        return list(filter(liveobj_valid, map(lambda real_time_assignment: real_time_assignment.attached_object
-, self.real_time_channels)))
+        return list(filter(liveobj_valid, map((lambda real_time_assignment: real_time_assignment.attached_object), self.real_time_channels)))
 
     def _update_list_index_to_pool_index_mapping(self):
         new_mapping = {}
-        for index, rt_assignment in enumerate(self.real_time_channels):
+        for (index, rt_assignment) in enumerate(self.real_time_channels):
             if liveobj_valid(rt_assignment.attached_object):
                 list_index = self._routing_channels.index(rt_assignment.attached_object)
                 new_mapping[list_index] = index
@@ -97,13 +92,13 @@ class TrackOrRoutingControlChooserComponent(ModesComponent):
         self._tracks_provider = tracks_provider
         self._track_mixer = track_mixer_component
         self._routing_control = routing_control_component
-        self.add_mode('mix', track_mixer_component)
-        self.add_mode('routing', routing_control_component)
-        self.selected_mode = 'mix'
+        self.add_mode("mix", track_mixer_component)
+        self.add_mode("routing", routing_control_component)
+        self.selected_mode = "mix"
         for mode in ('mix', 'routing'):
             button = self.get_mode_button(mode)
-            button.mode_selected_color = 'MixOrRoutingChooser.ModeActive'
-            button.mode_unselected_color = 'MixOrRoutingChooser.ModeInactive'
+            button.mode_selected_color = "MixOrRoutingChooser.ModeActive"
+            button.mode_unselected_color = "MixOrRoutingChooser.ModeInactive"
 
         self._routing_previously_available = False
         self._update_buttons(False)
@@ -127,7 +122,7 @@ class TrackOrRoutingControlChooserComponent(ModesComponent):
         if self.is_enabled():
             self._update_routing_mode_availability()
 
-    @listens('selected_item')
+    @listens("selected_item")
     def __on_selected_item_changed(self):
         if self.is_enabled():
             self._update_routing_mode_availability()
@@ -136,10 +131,10 @@ class TrackOrRoutingControlChooserComponent(ModesComponent):
         is_available = self._can_enable_routing_mode()
         if is_available != self._routing_previously_available:
             self._update_buttons(enable_buttons=is_available)
-            if is_available and 'routing' in self.active_modes:
-                self.pop_mode('mix')
+            if is_available and "routing" in self.active_modes:
+                self.pop_mode("mix")
             else:
-                self.push_mode('mix')
+                self.push_mode("mix")
             self.notify_routing_mode_available()
             self._routing_previously_available = is_available
 
@@ -154,13 +149,12 @@ class TrackOrRoutingControlChooserComponent(ModesComponent):
 def reorder_routing_targets(targets, desired_first_target_display_name):
     targets = list(targets)
     index_of_desired_first_target = None
-    index_of_desired_first_target = index_if(lambda target: target.display_name == desired_first_target_display_name
-, targets)
-    if index_of_desired_first_target >= 0:
-        if index_of_desired_first_target < len(targets):
-            return [
-             targets[index_of_desired_first_target]] + targets[:index_of_desired_first_target] + targets[index_of_desired_first_target + 1:]
-    return targets
+    index_of_desired_first_target = index_if((lambda target: target.display_name == desired_first_target_display_name), targets)
+    if index_of_desired_first_target >= 0 and index_of_desired_first_target < len(targets):
+        return [
+         targets[index_of_desired_first_target]] + targets[:index_of_desired_first_target] + targets[index_of_desired_first_target + 1:]
+    else:
+        return targets
 
 
 class Router(EventObject):
@@ -169,7 +163,7 @@ class Router(EventObject):
     def __init__(self, routing_level=None, routing_direction=None, song=None, *a, **k):
         (super(Router, self).__init__)(*a, **k)
         self._song = song
-        self._current_target_property = '%s_routing_%s' % (
+        self._current_target_property = "%s_routing_%s" % (
          routing_direction,
          routing_level)
         self._register_listeners()
@@ -178,12 +172,12 @@ class Router(EventObject):
     def _register_listeners(self):
         self.register_slot(MultiSlot(subject=(self._song.view),
           event_name_list=(
-         'selected_track', self._current_target_property),
+         "selected_track", self._current_target_property),
           listener=(self._Router__on_current_routing_changed)))
         self.register_slot(MultiSlot(subject=(self._song.view),
           event_name_list=(
-         'selected_track',
-         'available_%ss' % self._current_target_property),
+         "selected_track",
+         "available_%ss" % self._current_target_property),
           listener=(self._Router__on_routings_changed)))
 
     @listenable_property
@@ -255,7 +249,7 @@ class InputChannelRouter(Router):
 
 
 def _target_has_postfix(target_and_postfix):
-    target, postfix = target_and_postfix
+    (target, postfix) = target_and_postfix
     return target.display_name.endswith(postfix)
 
 
@@ -296,18 +290,18 @@ class InputChannelAndPositionRouter(EventObject):
         self._InputChannelAndPositionRouter__on_current_target_index_changed.subject = input_channel_router
         self._InputChannelAndPositionRouter__on_input_type_changed.subject = input_type_router
 
-    @listens('current_target_index')
+    @listens("current_target_index")
     def __on_input_type_changed(self, _):
         self._update_channel_grouping()
         self.notify_routing_targets()
         self.notify_input_channel_position_index()
 
-    @listens('routing_targets')
+    @listens("routing_targets")
     def __on_routing_targets_changed(self):
         self._update_channel_grouping()
         self.notify_routing_targets()
 
-    @listens('current_target_index')
+    @listens("current_target_index")
     def __on_current_target_index_changed(self, _):
         if self.has_input_channel_position:
             if self._last_input_channel_position_index != self.input_channel_position_index:
@@ -321,16 +315,18 @@ class InputChannelAndPositionRouter(EventObject):
         if self.has_input_channel_position:
             slice_size = len(self.live_position_postfixes)
             index_in_complete_list = self._input_channel_router.current_target_index
-            return complete_list[index_in_complete_list % slice_size::slice_size]
-        return complete_list
+            return complete_list[(index_in_complete_list % slice_size)::slice_size]
+        else:
+            return complete_list
 
     @listenable_property
     def current_target_index(self):
         index_in_complete_list = self._input_channel_router.current_target_index
         if self.has_input_channel_position:
             slice_size = len(self.live_position_postfixes)
-            return index_in_complete_list // slice_size
-        return index_in_complete_list
+            return (index_in_complete_list // slice_size)
+        else:
+            return index_in_complete_list
 
     @listenable_property
     def current_target(self):
@@ -364,11 +360,11 @@ class InputChannelAndPositionRouter(EventObject):
     def input_type_name(self):
         current_target = self._input_type_router.current_target
         if current_target:
-            return getattr(current_target.attached_object, 'name', '')
-        return ''
+            return getattr(current_target.attached_object, "name", "")
+        return ""
 
     def _update_channel_grouping(self):
-        attached_object = getattr(self._input_type_router.current_target, 'attached_object', None)
+        attached_object = getattr(self._input_type_router.current_target, "attached_object", None)
         original_channels = self._input_channel_router.routing_targets
         if can_combine_targets(original_channels[:len(AUDIO_CHANNEL_POSITION_POSTFIXES)], AUDIO_CHANNEL_POSITION_POSTFIXES):
             postfixes = AUDIO_CHANNEL_POSITION_POSTFIXES
@@ -401,7 +397,7 @@ class RoutingTarget(EventObject):
         return self._name
 
     def __eq__(self, other):
-        return other is not None and self._live_target == getattr(other, '_live_target', None)
+        return other is not None and self._live_target == getattr(other, "_live_target", None)
 
     def __ne__(self, other):
         return not self.__eq__(other)
@@ -414,7 +410,7 @@ class RoutingTarget(EventObject):
         return hash(self)
 
     def __repr__(self):
-        return '<%s name=%s>' % (self.__class__.__name__, self._name)
+        return "<%s name=%s>" % (self.__class__.__name__, self._name)
 
 
 class RoutingChannel(RoutingTarget):
@@ -423,9 +419,9 @@ class RoutingChannel(RoutingTarget):
     def __init__(self, realtime_channel=None, *a, **k):
         (super(RoutingChannel, self).__init__)(*a, **k)
         self.realtime_channel = realtime_channel
-        self._layout_names = {Live.Track.RoutingChannelLayout.mono: 'mono', 
-         Live.Track.RoutingChannelLayout.midi: 'midi', 
-         Live.Track.RoutingChannelLayout.stereo: 'stereo'}
+        self._layout_names = {(Live.Track.RoutingChannelLayout.mono): "mono", 
+         (Live.Track.RoutingChannelLayout.midi): "midi", 
+         (Live.Track.RoutingChannelLayout.stereo): "stereo"}
 
     @property
     def layout(self):
@@ -471,11 +467,11 @@ class RoutingTargetList(EventObject):
             return self._targets.index(self._selected_target)
         return -1
 
-    @listens('routing_targets')
+    @listens("routing_targets")
     def __on_routing_targets_changed(self):
         self._update_targets()
 
-    @listens('current_target_index')
+    @listens("current_target_index")
     def __on_current_target_index_changed(self, *a):
         self._update_selected_target()
 
@@ -488,7 +484,7 @@ class RoutingTargetList(EventObject):
     def _update_selected_target(self):
         self._apply_selection_task.kill()
         index = self._router.current_target_index
-        if 0<= index < len(self._targets):
+        if 0 <= index < len(self._targets):
             new_target = self._targets[index]
         else:
             new_target = None
@@ -527,11 +523,11 @@ class RoutingTypeList(RoutingTargetList):
         if isinstance(attached_object, Live.Track.Track):
             return attached_object
 
-    @listens('routing_targets')
+    @listens("routing_targets")
     def __on_routing_targets_changed(self):
         self.notify_selected_track()
 
-    @listens('current_target_index')
+    @listens("current_target_index")
     def __on_current_target_index_changed(self, *a):
         self.notify_selected_track()
 
@@ -572,20 +568,20 @@ class RoutingChannelList(RoutingTargetList):
             pool_index = mapping[list_index]
             return self._rt_channel_assigner.real_time_channels[pool_index]
 
-    @listens('routing_targets')
+    @listens("routing_targets")
     def __on_routing_targets_changed(self):
         self._rt_channel_assigner.routing_channels = self._router.routing_targets
 
-    @listens('selected_index')
+    @listens("selected_index")
     def __on_selected_index_changed(self, *a):
         self._rt_channel_assigner.selected_index = self.selected_index
 
-    @listens('list_index_to_pool_index_mapping')
+    @listens("list_index_to_pool_index_mapping")
     def __on_list_index_to_pool_index_mapping_changed(self, *a):
         self._reassign_realtime_channels()
 
     def _reassign_realtime_channels(self):
-        for list_index, routing_channel in enumerate(self._targets):
+        for (list_index, routing_channel) in enumerate(self._targets):
             routing_channel.realtime_channel = self._get_realtime_channel(list_index)
 
 
@@ -610,16 +606,16 @@ class RoutingChannelPositionList(EventObject):
             return -1
         return self._input_channel_router.input_channel_position_index
 
-    @listens('has_input_channel_position')
+    @listens("has_input_channel_position")
     def __on_has_input_channel_position_changed(self, _):
         self._update_targets()
         self.notify_selected_index()
 
-    @listens('input_channel_positions')
+    @listens("input_channel_positions")
     def __on_input_channel_positions_changed(self):
         self._update_targets()
 
-    @listens('input_channel_position_index')
+    @listens("input_channel_position_index")
     def __on_input_channel_position_index_changed(self):
         self.notify_selected_index()
 
@@ -663,7 +659,7 @@ class RoutingControlComponent(ModesComponent):
         self._active_channel_router = input_channel_and_position_router
         self._can_route = can_set_input_routing
         self._update_can_route()
-        self._routing_type_list, self._routing_channel_list = self.register_disconnectables([
+        (self._routing_type_list, self._routing_channel_list) = self.register_disconnectables([
          RoutingTypeList(parent_task_group=(self._tasks),
            router=(self._active_type_router)),
          RoutingChannelList(parent_task_group=(self._tasks),
@@ -672,21 +668,20 @@ class RoutingControlComponent(ModesComponent):
         self._RoutingControlComponent__on_input_channel_position_index_changed.subject = input_channel_and_position_router
         self._routing_channel_position_list = None
         self._update_routing_channel_position_list()
-        self.add_mode('input', [
-         SetAttributeMode(self, '_can_route', can_set_input_routing),
+        self.add_mode("input", [
+         SetAttributeMode(self, "_can_route", can_set_input_routing),
          partial(self._set_active_routers, input_type_router, input_channel_and_position_router),
          self._real_time_channel_assigner])
-        self.add_mode('output', [
-         SetAttributeMode(self, '_can_route', lambda *a: True
-),
+        self.add_mode("output", [
+         SetAttributeMode(self, "_can_route", (lambda *a: True)),
          partial(self._set_active_routers, output_type_router, output_channel_router),
          self._real_time_channel_assigner])
-        self.selected_mode = 'input'
+        self.selected_mode = "input"
         self._RoutingControlComponent__on_selected_track_changed.subject = self.song.view
         self._RoutingControlComponent__on_selected_track_changed()
         self._connect_monitoring_state_encoder()
         self.input_output_choice_encoder.connect_static_list(self,
-          'selected_mode', list_values=['input', 'output'])
+          "selected_mode", list_values=["input", "output"])
         self._RoutingControlComponent__on_selected_mode_changed.subject = self
         self._RoutingControlComponent__on_tracks_changed.subject = self.song
         self._RoutingControlComponent__on_return_tracks_changed.subject = self.song
@@ -695,7 +690,7 @@ class RoutingControlComponent(ModesComponent):
     @listenable_property
     def can_monitor(self):
         track = self.song.view.selected_track
-        return old_hasattr(track, 'current_monitoring_state') and not track.is_frozen and track.can_be_armed
+        return old_hasattr(track, "current_monitoring_state") and not track.is_frozen and track.can_be_armed
 
     @listenable_property
     def monitoring_state_index(self):
@@ -704,7 +699,7 @@ class RoutingControlComponent(ModesComponent):
 
     @listenable_property
     def is_choosing_output(self):
-        return self.selected_mode == 'output'
+        return self.selected_mode == "output"
 
     @listenable_property
     def routing_type_list(self):
@@ -718,23 +713,23 @@ class RoutingControlComponent(ModesComponent):
     def routing_channel_position_list(self):
         return self._routing_channel_position_list
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed(self):
         self._update_track_listeners()
 
-    @listens('return_tracks')
+    @listens("return_tracks")
     def __on_return_tracks_changed(self):
         self._update_track_listeners()
 
-    @listens('selected_mode')
+    @listens("selected_mode")
     def __on_selected_mode_changed(self, _):
         self.notify_is_choosing_output()
 
-    @listens('selected_track.current_monitoring_state')
+    @listens("selected_track.current_monitoring_state")
     def __on_current_monitoring_state_changed(self):
         self.notify_monitoring_state_index()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_monitoring_state()
         self._update_can_route()
@@ -743,25 +738,25 @@ class RoutingControlComponent(ModesComponent):
         self._update_routing_channel_position_list()
         self._reconnect_selected_track_slots()
 
-    @listens_group('output_routing_type')
+    @listens_group("output_routing_type")
     def __on_any_output_routing_type_changed(self, *_a):
         self._update_monitoring_state_task.restart()
 
-    @listens('is_frozen')
+    @listens("is_frozen")
     def __on_is_frozen_changed(self):
         self._update_can_monitor()
         self._update_can_route()
 
-    @listens('input_channel_position_index')
+    @listens("input_channel_position_index")
     def __on_input_channel_position_index_changed(self):
         self._update_routing_channel_list()
 
-    @listens('has_input_channel_position')
+    @listens("has_input_channel_position")
     def __on_has_input_channel_position_changed(self, *a):
         self._update_routing_channel_position_list()
         self._connect_input_channel_position_encoder()
 
-    @listens('input_routing_type')
+    @listens("input_routing_type")
     def __on_input_routing_type_changed(self):
         self._update_can_monitor()
 
@@ -789,7 +784,7 @@ class RoutingControlComponent(ModesComponent):
     def _connect_input_channel_position_encoder(self):
         if self._active_channel_router.has_input_channel_position:
             self.routing_channel_position_encoder.connect_list_property((self._active_channel_router),
-              current_index_property_name='input_channel_position_index',
+              current_index_property_name="input_channel_position_index",
               max_index=(len(self._active_channel_router.input_channel_positions) - 1))
             self.routing_channel_position_encoder.enabled = self.can_route
         else:
@@ -803,8 +798,8 @@ class RoutingControlComponent(ModesComponent):
           router=(self._active_type_router)))
         self.notify_routing_type_list()
         self.routing_type_encoder.connect_list_property((self._routing_type_list),
-          current_value_property_name='selected_target',
-          list_property_name='targets')
+          current_value_property_name="selected_target",
+          list_property_name="targets")
 
     def _update_routing_channel_list(self):
         self.unregister_disconnectable(self._routing_channel_list)
@@ -815,8 +810,8 @@ class RoutingControlComponent(ModesComponent):
         self.notify_routing_channel_list()
         for encoder in self.routing_channel_encoders:
             encoder.connect_list_property((self._routing_channel_list),
-              current_value_property_name='selected_target',
-              list_property_name='targets')
+              current_value_property_name="selected_target",
+              list_property_name="targets")
 
     def _update_routing_channel_position_list(self):
         if self._routing_channel_position_list is not None:
@@ -830,7 +825,7 @@ class RoutingControlComponent(ModesComponent):
 
     def _connect_monitoring_state_encoder(self):
         self.monitor_state_encoder.connect_static_list((self.song.view.selected_track),
-          'current_monitoring_state',
+          "current_monitoring_state",
           list_values=[
          Live.Track.Track.monitoring_states.IN,
          Live.Track.Track.monitoring_states.AUTO,

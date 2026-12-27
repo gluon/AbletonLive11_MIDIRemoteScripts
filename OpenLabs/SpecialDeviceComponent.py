@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Framework.DeviceComponent import DeviceComponent
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
 
 class SpecialDeviceComponent(DeviceComponent):
 

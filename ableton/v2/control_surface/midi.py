@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
 from numbers import Number
 NOTE_ON_STATUS = 144
 NOTE_OFF_STATUS = 128
@@ -57,4 +55,4 @@ def extract_value(midi_bytes):
 
 def pretty_print_bytes(midi_bytes):
     hex_values = list(map(hex, midi_bytes))
-    return ' '.join(hex_values)
+    return " ".join(hex_values)

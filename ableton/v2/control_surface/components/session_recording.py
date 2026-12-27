@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ...base import EventObject, find_if, listens, liveobj_valid
 from ..component import Component
@@ -27,11 +26,11 @@ def track_will_record(track):
 
 
 class SessionRecordingComponent(Component):
-    automation_button = ToggleButtonControl(toggled_color='Automation.On',
-      untoggled_color='Automation.Off')
-    re_enable_automation_button = ButtonControl(color='Automation.On')
-    delete_automation_button = ButtonControl(color='Automation.Off')
-    record_button = ButtonControl(color='Recording.Off')
+    automation_button = ToggleButtonControl(toggled_color="Automation.On",
+      untoggled_color="Automation.Off")
+    re_enable_automation_button = ButtonControl(color="Automation.On")
+    delete_automation_button = ButtonControl(color="Automation.Off")
+    record_button = ButtonControl(color="Recording.Off")
 
     def __init__(self, view_controller=None, *a, **k):
         (super(SessionRecordingComponent, self).__init__)(*a, **k)
@@ -46,12 +45,12 @@ class SessionRecordingComponent(Component):
         self._SessionRecordingComponent__on_is_playing_changed_in_live.subject = song
         self._track_subject_slots = self.register_disconnectable(EventObject())
         self._reconnect_track_listeners()
-        self.register_slot(song, self.update, 'overdub')
-        self.register_slot(song, self.update, 'session_record_status')
-        self.register_slot(song, self._update_record_button, 'session_record')
-        self.register_slot(song.view, self.update, 'selected_track')
-        self.register_slot(song.view, self.update, 'selected_scene')
-        self.register_slot(song.view, self.update, 'detail_clip')
+        self.register_slot(song, self.update, "overdub")
+        self.register_slot(song, self.update, "session_record_status")
+        self.register_slot(song, self._update_record_button, "session_record")
+        self.register_slot(song.view, self.update, "selected_track")
+        self.register_slot(song.view, self.update, "selected_scene")
+        self.register_slot(song.view, self.update, "detail_clip")
         self._SessionRecordingComponent__on_session_automation_record_changed.subject = song
         self._SessionRecordingComponent__on_session_automation_record_changed()
         self._SessionRecordingComponent__on_re_enable_automation_enabled_changed.subject = song
@@ -75,7 +74,7 @@ class SessionRecordingComponent(Component):
     def deactivate_recording(self):
         self._stop_recording()
 
-    @listens('re_enable_automation_enabled')
+    @listens("re_enable_automation_enabled")
     def __on_re_enable_automation_enabled_changed(self):
         self.re_enable_automation_button.enabled = self.song.re_enable_automation_enabled
 
@@ -84,7 +83,7 @@ class SessionRecordingComponent(Component):
         if self.song.re_enable_automation_enabled:
             self.song.re_enable_automation()
 
-    @listens('session_automation_record')
+    @listens("session_automation_record")
     def __on_session_automation_record_changed(self):
         self._on_session_automation_record_changed()
 
@@ -120,37 +119,36 @@ class SessionRecordingComponent(Component):
                 song = self.song
                 selected_track = song.view.selected_track
                 clip_slot = song.view.highlighted_clip_slot
-                can_new = (liveobj_valid(clip_slot)) and (clip_slot.clip) or (selected_track.can_be_armed and selected_track.playing_slot_index >= 0)
-                new_button.set_light('DefaultButton.On' if can_new else 'DefaultButton.Disabled')
+                can_new = liveobj_valid(clip_slot) and clip_slot.clip or selected_track.can_be_armed and selected_track.playing_slot_index >= 0
+                new_button.set_light("DefaultButton.On" if can_new else "DefaultButton.Disabled")
 
     def _update_new_scene_button(self):
         if self._new_scene_button:
             if self.is_enabled():
                 song = self.song
-                track_is_playing = find_if(lambda x: x.playing_slot_index >= 0
-, song.tracks)
+                track_is_playing = find_if((lambda x: x.playing_slot_index >= 0), song.tracks)
                 can_new = not song.view.selected_scene.is_empty or track_is_playing
-                self._new_scene_button.set_light('DefaultButton.On' if can_new else 'DefaultButton.Disabled')
+                self._new_scene_button.set_light("DefaultButton.On" if can_new else "DefaultButton.Disabled")
 
     def _update_record_button(self):
         if self.is_enabled():
             song = self.song
             status = song.session_record_status
             if status == Live.Song.SessionRecordStatus.transition:
-                self.record_button.color = 'Recording.Transition'
+                self.record_button.color = "Recording.Transition"
             else:
                 if status == Live.Song.SessionRecordStatus.on or song.session_record:
-                    self.record_button.color = 'Recording.On'
+                    self.record_button.color = "Recording.On"
                 else:
-                    self.record_button.color = 'Recording.Off'
+                    self.record_button.color = "Recording.Off"
 
-    @listens('has_envelopes')
+    @listens("has_envelopes")
     def _on_playing_clip_has_envelopes_changed(self):
         self._update_delete_automation_button_color()
 
     def _update_delete_automation_button_color(self):
         if self._on_playing_clip_has_envelopes_changed.subject:
-            self.delete_automation_button.color = 'Automation.On' if self._on_playing_clip_has_envelopes_changed.subject.has_envelopes else 'Automation.Off'
+            self.delete_automation_button.color = "Automation.On" if self._on_playing_clip_has_envelopes_changed.subject.has_envelopes else "Automation.Off"
 
     def _delete_automation_value(self):
         if self.is_enabled():
@@ -177,11 +175,11 @@ class SessionRecordingComponent(Component):
     def _handle_limitation_error_on_scene_creation(self):
         pass
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed_in_live(self):
         self._reconnect_track_listeners()
 
-    @listens('is_playing')
+    @listens("is_playing")
     def __on_is_playing_changed_in_live(self):
         if self.is_enabled():
             self._update_record_button()
@@ -205,17 +203,19 @@ class SessionRecordingComponent(Component):
     def _on_record_button_released(self):
         pass
 
-    @listens('value')
+    @listens("value")
     def __on_new_scene_button_value(self, value):
-        if self.is_enabled() and value and self._prepare_new_action():
-            song = self.song
-            selected_scene_index = list(song.scenes).index(song.view.selected_scene)
-            try:
-                self._create_silent_scene(selected_scene_index)
-            except Live.Base.LimitationError:
-                self._handle_limitation_error_on_scene_creation()
+        if self.is_enabled():
+            if value:
+                if self._prepare_new_action():
+                    song = self.song
+                    selected_scene_index = list(song.scenes).index(song.view.selected_scene)
+                    try:
+                        self._create_silent_scene(selected_scene_index)
+                    except Live.Base.LimitationError:
+                        self._handle_limitation_error_on_scene_creation()
 
-    @listens('value')
+    @listens("value")
     def __on_scene_list_new_button_value(self, value):
         if self.is_enabled():
             if value:
@@ -232,7 +232,7 @@ class SessionRecordingComponent(Component):
 
                     self._view_selected_clip_detail()
 
-    @listens('value')
+    @listens("value")
     def __on_new_button_value(self, value):
         if self.is_enabled():
             if value:
@@ -257,8 +257,7 @@ class SessionRecordingComponent(Component):
             return True
 
     def _has_clip(self, scene_or_track):
-        return find_if(lambda x: liveobj_valid(x.clip)
-, scene_or_track.clip_slots) is not None
+        return find_if((lambda x: liveobj_valid(x.clip)), scene_or_track.clip_slots) is not None
 
     def _create_silent_scene(self, scene_index):
         song = self.song
@@ -300,16 +299,16 @@ class SessionRecordingComponent(Component):
         if view.highlighted_clip_slot.clip:
             view.detail_clip = view.highlighted_clip_slot.clip
         if self._view_controller is not None:
-            self._view_controller.show_view('Detail/Clip')
+            self._view_controller.show_view("Detail/Clip")
 
     def _reconnect_track_listeners(self):
         manager = self._track_subject_slots
         manager.disconnect()
         for track in self.song.tracks:
             if track.can_be_armed:
-                manager.register_slot(track, self.update, 'arm')
-                manager.register_slot(track, self.update, 'playing_slot_index')
-                manager.register_slot(track, self.update, 'fired_slot_index')
+                manager.register_slot(track, self.update, "arm")
+                manager.register_slot(track, self.update, "playing_slot_index")
+                manager.register_slot(track, self.update, "fired_slot_index")
 
     @property
     def scene_list_mode(self):

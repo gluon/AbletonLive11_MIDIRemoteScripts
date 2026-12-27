@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.CompoundComponent import CompoundComponent
+from _Framework.CompoundComponent import CompoundComponent as CompoundComponent
 from _Framework.ScrollComponent import Scrollable, ScrollComponent
 from _Framework.SubjectSlot import Subject, subject_slot
 from _Framework.Util import clamp
@@ -41,7 +39,7 @@ class SlideComponent(CompoundComponent, Scrollable):
         (super(SlideComponent, self).__init__)(*a, **k)
         slideable = slideable or self
         self._slideable = slideable
-        self._position_scroll, self._page_scroll = self.register_components(ScrollComponent(), ScrollComponent())
+        (self._position_scroll, self._page_scroll) = self.register_components(ScrollComponent(), ScrollComponent())
         self._position_scroll.scrollable = self
         self._page_scroll.can_scroll_up = self.can_scroll_page_up
         self._page_scroll.can_scroll_down = self.can_scroll_page_down
@@ -97,18 +95,17 @@ class SlideComponent(CompoundComponent, Scrollable):
             remainder = (model.position - model.page_offset) % model.page_length
             if sign > 0:
                 delta = model.page_length - remainder
+            elif remainder == 0:
+                delta = -model.page_length
             else:
-                if remainder == 0:
-                    delta = -model.page_length
-                else:
-                    delta = -remainder
+                delta = -remainder
             self._scroll_position(delta)
 
     def update(self):
         self._position_scroll.update()
         self._page_scroll.update()
 
-    @subject_slot('position')
+    @subject_slot("position")
     def _on_position_changed(self):
         self._position_scroll.update()
         self._page_scroll.update()

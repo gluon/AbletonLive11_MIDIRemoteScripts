@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import find_if, listens, liveobj_valid
 from ableton.v2.control_surface.control import ButtonControl
 from KeyLab_Essential.view_control import ViewControlComponent as ViewControlComponentBase
@@ -14,10 +13,10 @@ class ViewControlComponent(ViewControlComponentBase):
 
     @document_view_toggle_button.pressed
     def document_view_toggle_button(self, _):
-        is_session_visible = self.application.view.is_view_visible('Session',
+        is_session_visible = self.application.view.is_view_visible("Session",
           main_window_only=True)
-        self.show_view('Arranger' if is_session_visible else 'Session')
+        self.show_view("Arranger" if is_session_visible else "Session")
 
-    @listens('focused_document_view')
+    @listens("focused_document_view")
     def __on_focused_document_view_changed(self):
-        self.document_view_toggle_button.color = 'View.{}'.format(self.application.view.focused_document_view)
+        self.document_view_toggle_button.color = "View.{}".format(self.application.view.focused_document_view)

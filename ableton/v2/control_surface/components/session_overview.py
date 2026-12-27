@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from ...base import in_range, listens, liveobj_valid
 from ..component import Component
@@ -22,12 +20,12 @@ class SessionOverviewComponent(Component):
             self._enable_skinning()
 
     def _enable_skinning(self):
-        self.set_stopped_value('Zooming.Stopped')
-        self.set_selected_value('Zooming.Selected')
-        self.set_playing_value('Zooming.Playing')
-        self.set_empty_value('Zooming.Empty')
+        self.set_stopped_value("Zooming.Stopped")
+        self.set_selected_value("Zooming.Selected")
+        self.set_playing_value("Zooming.Playing")
+        self.set_empty_value("Zooming.Empty")
 
-    @listens('scenes')
+    @listens("scenes")
     def __on_scene_list_changed(self):
         self.update()
 
@@ -97,7 +95,7 @@ class SessionOverviewComponent(Component):
                     else:
                         self._buttons.set_light(x, y, value_to_send)
 
-    @listens('offset')
+    @listens("offset")
     def __on_session_offset_changes(self, track_offset, scene_offset):
         self._update_bank_index(track_offset, scene_offset)
 
@@ -108,7 +106,7 @@ class SessionOverviewComponent(Component):
                 self._scene_bank_index = int(old_div(old_div(scene_offset, self._session_ring.num_scenes), self._buttons.height()))
         self.update()
 
-    @listens('value')
+    @listens("value")
     def __on_matrix_value(self, value, x, y, is_momentary):
         if self.is_enabled() and (value != 0 or not is_momentary):
             track_offset = (x + self._track_bank_index * self._buttons.width()) * self._session_ring.num_tracks

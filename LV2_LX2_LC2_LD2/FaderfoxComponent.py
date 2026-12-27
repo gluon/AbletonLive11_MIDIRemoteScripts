@@ -1,11 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 from .consts import *
 
 class FaderfoxComponent(object):
     __module__ = __name__
-    __doc__ = 'Baseclass for a subcomponent for Faderfox controllers.'
-    __filter_funcs__ = ['update_display', 'log']
+    __doc__ = "Baseclass for a subcomponent for Faderfox controllers."
+    __filter_funcs__ = ["update_display", "log"]
 
     def __init__(self, parent):
         FaderfoxComponent.realinit(self, parent)

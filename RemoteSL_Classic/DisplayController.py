@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from ableton.v3.base import as_ascii
 from .consts import *
 from .RemoteSLComponent import RemoteSLComponent
@@ -27,7 +25,7 @@ class DisplayController(RemoteSLComponent):
 
     def update_display(self):
         for row_id in (1, 2, 3, 4):
-            message_string = ''
+            message_string = ""
             if row_id == 1 or row_id == 2:
                 if row_id == 1:
                     strip_names = self._DisplayController__left_strip_names
@@ -36,19 +34,21 @@ class DisplayController(RemoteSLComponent):
                 if len(strip_names) == NUM_CONTROLS_PER_ROW:
                     for s in strip_names:
                         message_string += self._DisplayController__generate_strip_string(s)
+
                 else:
                     message_string += strip_names[0]
-            else:
-                if row_id == 3 or row_id == 4:
-                    if row_id == 3:
-                        parameters = self._DisplayController__left_strip_parameters
+            elif row_id == 3 or row_id == 4:
+                if row_id == 3:
+                    parameters = self._DisplayController__left_strip_parameters
+                else:
+                    parameters = self._DisplayController__right_strip_parameters
+                for p in parameters:
+                    if p:
+                        message_string += self._DisplayController__generate_strip_string(str(p))
                     else:
-                        parameters = self._DisplayController__right_strip_parameters
-                    for p in parameters:
-                        if p:
-                            message_string += self._DisplayController__generate_strip_string(str(p))
-                        else:
-                            message_string += self._DisplayController__generate_strip_string('')
+                        message_string += self._DisplayController__generate_strip_string("")
+
+            else:
                 pass
             self._DisplayController__send_display_string(message_string, row_id, offset=0)
 
@@ -64,13 +64,12 @@ class DisplayController(RemoteSLComponent):
         self.send_midi(start_clear_sysex + right_end_sysex)
 
     def __send_display_string(self, message, row_id, offset=0):
-        final_message = ' ' * offset + message
+        final_message = " " * offset + message
         if len(final_message) < NUM_CHARS_PER_DISPLAY_LINE:
             fill_up = NUM_CHARS_PER_DISPLAY_LINE - len(final_message)
-            final_message = final_message + ' ' * fill_up
-        else:
-            if len(final_message) >= NUM_CHARS_PER_DISPLAY_LINE:
-                final_message = final_message[0:NUM_CHARS_PER_DISPLAY_LINE]
+            final_message = final_message + " " * fill_up
+        elif len(final_message) >= NUM_CHARS_PER_DISPLAY_LINE:
+            final_message = final_message[0:NUM_CHARS_PER_DISPLAY_LINE]
         final_offset = 0
         sysex_header = (
          240,
@@ -97,18 +96,17 @@ class DisplayController(RemoteSLComponent):
 
     def __generate_strip_string(self, display_string):
         if not display_string:
-            return ' ' * NUM_CHARS_PER_DISPLAY_STRIP
+            return " " * NUM_CHARS_PER_DISPLAY_STRIP
         if len(display_string.strip()) > NUM_CHARS_PER_DISPLAY_STRIP - 1:
-            if display_string.endswith('dB'):
-                if display_string.find('.') != -1:
+            if display_string.endswith("dB"):
+                if display_string.find(".") != -1:
                     display_string = display_string[:-2]
         if len(display_string) > NUM_CHARS_PER_DISPLAY_STRIP - 1:
             for um in (' ', 'i', 'o', 'u', 'e', 'a'):
-                while len(display_string) > NUM_CHARS_PER_DISPLAY_STRIP - 1:
-                    if display_string.rfind(um, 1) != -1:
-                        um_pos = display_string.rfind(um, 1)
-                        display_string = display_string[:um_pos] + display_string[um_pos + 1:]
+                while len(display_string) > NUM_CHARS_PER_DISPLAY_STRIP - 1 and display_string.rfind(um, 1) != -1:
+                    um_pos = display_string.rfind(um, 1)
+                    display_string = display_string[:um_pos] + display_string[um_pos + 1:]
 
         else:
             display_string = display_string.center(NUM_CHARS_PER_DISPLAY_STRIP - 1)
-        return display_string[:NUM_CHARS_PER_DISPLAY_STRIP - 1] + ' '
+        return display_string[:NUM_CHARS_PER_DISPLAY_STRIP - 1] + " "

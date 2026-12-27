@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import EventObject, const, listenable_property, listens, liveobj_valid
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.mode import ModesComponent
@@ -24,7 +23,7 @@ def get_view_parameter(parameter, name):
 
 class DeviceViewConnector(Component):
 
-    def __init__(self, device_component=None, parameter_provider=None, device_type_provider=const('default'), view=None, *a, **k):
+    def __init__(self, device_component=None, parameter_provider=None, device_type_provider=const("default"), view=None, *a, **k):
         (super(DeviceViewConnector, self).__init__)(*a, **k)
         self._device_component = device_component
         self._parameter_provider = parameter_provider
@@ -47,7 +46,7 @@ class DeviceViewConnector(Component):
         self._on_parameters_changed.subject = self._value_for_state(self._parameter_provider, None)
         super(DeviceViewConnector, self).on_enabled_changed()
 
-    @listens('parameters')
+    @listens("parameters")
     def _on_parameters_changed(self):
         self.update()
 
@@ -85,13 +84,13 @@ class DeviceViewComponent(ModesComponent):
         self._get_device = device_component.device
         for view, connector, name in (
          (
-          view_model.deviceParameterView, DeviceViewConnector, 'default'),
+          view_model.deviceParameterView, DeviceViewConnector, "default"),
          (
-          view_model.simplerDeviceView, SimplerDeviceViewConnector, 'OriginalSimpler'),
+          view_model.simplerDeviceView, SimplerDeviceViewConnector, "OriginalSimpler"),
          (
           view_model.compressorDeviceView,
           CompressorDeviceViewConnector,
-          'Compressor2')):
+          "Compressor2")):
             view.visible = False
             self.add_mode(name, connector(device_component=device_component,
               parameter_provider=device_component,
@@ -115,15 +114,15 @@ class DeviceViewComponent(ModesComponent):
         device = self._get_device()
         if liveobj_valid(device):
             return device.class_name
-        return ''
+        return ""
 
     def _mode_to_select(self):
         device = self._get_device()
         device_type = device and device.class_name
         if self.get_mode(device_type) != None:
             return device_type
-        return 'default'
+        return "default"
 
-    @listens('parameters')
+    @listens("parameters")
     def _on_parameters_changed(self):
         self.selected_mode = self._mode_to_select()

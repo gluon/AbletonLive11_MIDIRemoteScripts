@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map, range, str
-from future.utils import string_types
 import logging, traceback
 from contextlib import contextmanager
 from functools import partial, wraps
@@ -31,7 +28,7 @@ def _scheduled_method(method):
     return wrapper
 
 
-CS_LIST_KEY = 'control_surfaces'
+CS_LIST_KEY = "control_surfaces"
 
 def publish_control_surface(control_surface):
     get_control_surfaces().append(control_surface)
@@ -39,12 +36,13 @@ def publish_control_surface(control_surface):
 
 def get_control_surfaces():
     if isinstance(__builtins__, dict):
-        if CS_LIST_KEY not in list(__builtins__.keys()):
+        if (CS_LIST_KEY not in list(__builtins__.keys())):
             __builtins__[CS_LIST_KEY] = []
         return __builtins__[CS_LIST_KEY]
-    if not old_hasattr(__builtins__, CS_LIST_KEY):
-        setattr(__builtins__, CS_LIST_KEY, [])
-    return getattr(__builtins__, CS_LIST_KEY)
+    else:
+        if (not old_hasattr(__builtins__, CS_LIST_KEY)):
+            setattr(__builtins__, CS_LIST_KEY, [])
+        return getattr(__builtins__, CS_LIST_KEY)
 
 
 class ControlSurface(Subject, SlotManager):
@@ -56,10 +54,10 @@ class ControlSurface(Subject, SlotManager):
         self.canonical_parent = None
         publish_control_surface(self)
         self._c_instance = c_instance
-        self.log_message('Initializing...')
+        self.log_message("Initializing...")
         self._pad_translations = None
-        self._suggested_input_port = str('')
-        self._suggested_output_port = str('')
+        self._suggested_input_port = str("")
+        self._suggested_output_port = str("")
         self._components = []
         self._displays = []
         self.controls = []
@@ -89,10 +87,10 @@ class ControlSurface(Subject, SlotManager):
           set_pad_translations=(const(self.set_pad_translations)),
           send_midi=(const(self._send_midi)),
           song=(self.song)).everywhere()
-        self.register_slot(self.song(), self._on_track_list_changed, 'visible_tracks')
-        self.register_slot(self.song(), self._on_scene_list_changed, 'scenes')
-        self.register_slot(self.song().view, self._on_selected_track_changed, 'selected_track')
-        self.register_slot(self.song().view, self._on_selected_scene_changed, 'selected_scene')
+        self.register_slot(self.song(), self._on_track_list_changed, "visible_tracks")
+        self.register_slot(self.song(), self._on_scene_list_changed, "scenes")
+        self.register_slot(self.song().view, self._on_selected_track_changed, "selected_track")
+        self.register_slot(self.song().view, self._on_selected_scene_changed, "selected_scene")
 
     @property
     def components(self):
@@ -201,8 +199,8 @@ class ControlSurface(Subject, SlotManager):
         self._c_instance.show_message(message)
 
     def log_message(self, *message):
-        message = '(%s) %s' % (self.__class__.__name__, ' '.join(map(str, message)))
-        console_message = 'LOG: ' + message
+        message = "(%s) %s" % (self.__class__.__name__, " ".join(map(str, message)))
+        console_message = "LOG: " + message
         logger.info(console_message)
         if self._c_instance:
             self._c_instance.log_message(message)
@@ -281,19 +279,16 @@ class ControlSurface(Subject, SlotManager):
         recipient = self.get_recipient_for_nonsysex_midi_message(midi_bytes)
         if recipient is not None:
             recipient.receive_value(value)
-        else:
-            if self.received_midi_listener_count() == 0:
-                self.log_message('Got unknown message: ' + str(midi_bytes))
+        elif self.received_midi_listener_count() == 0:
+            self.log_message("Got unknown message: " + str(midi_bytes))
 
     def handle_sysex(self, midi_bytes):
-        result = find_if(lambda id__: midi_bytes[:len(id__[0])] == id__[0]
-, iter(self._forwarding_long_identifier_registry.items()))
+        result = find_if((lambda id__: midi_bytes[:len(id__[0])] == id__[0]), iter(self._forwarding_long_identifier_registry.items()))
         if result != None:
-            id, control = result
+            (id, control) = result
             control.receive_value(midi_bytes[len(id):-1])
-        else:
-            if self.received_midi_listener_count() == 0:
-                self.log_message('Got unknown sysex message: ' + str(midi_bytes))
+        elif self.received_midi_listener_count() == 0:
+            self.log_message("Got unknown sysex message: " + str(midi_bytes))
 
     def set_device_component(self, device_component):
         if self._device_component is not None:
@@ -361,7 +356,7 @@ class ControlSurface(Subject, SlotManager):
 
     def _process_remaining_scheduled_messages(self):
         current_scheduled_messages = tuple(self._remaining_scheduled_messages)
-        for message, in current_scheduled_messages:
+        for (message,) in current_scheduled_messages:
             message(None)
 
     def set_feedback_channels(self, channels):
@@ -416,8 +411,7 @@ class ControlSurface(Subject, SlotManager):
     @profile
     def call_listeners(self, listeners):
         with self.component_guard():
-            for listener in filter(lambda l: l != None
-, listeners):
+            for listener in filter((lambda l: l != None), listeners):
                 listener()
 
     @contextmanager
@@ -429,8 +423,7 @@ class ControlSurface(Subject, SlotManager):
                 self._flush_midi_messages()
 
     def get_control_by_name(self, control_name):
-        return find_if(lambda c: c.name == control_name
-, self.controls)
+        return find_if((lambda c: c.name == control_name), self.controls)
 
     def _send_midi(self, midi_event_bytes, optimized=True):
         if self._accumulate_midi_messages:
@@ -446,7 +439,7 @@ class ControlSurface(Subject, SlotManager):
         return True
 
     def _flush_midi_messages(self):
-        for _, message in sorted((chain(self._midi_message_list, iter(self._midi_message_dict.values()))),
+        for (_, message) in sorted((chain(self._midi_message_list, iter(self._midi_message_dict.values()))),
           key=first):
             self._do_send_midi(message)
 
@@ -458,11 +451,11 @@ class ControlSurface(Subject, SlotManager):
         try:
             self._c_instance.send_midi(midi_event_bytes)
         except:
-            self.log_message('Error while sending midi message', midi_event_bytes)
+            self.log_message("Error while sending midi message", midi_event_bytes)
             traceback.print_exc()
             return False
-        else:
-            return True
+
+        return True
 
     def _install_mapping(self, midi_map_handle, control, parameter, feedback_delay, feedback_map):
         success = False
@@ -471,25 +464,21 @@ class ControlSurface(Subject, SlotManager):
             feedback_rule = Live.MidiMap.NoteFeedbackRule()
             feedback_rule.note_no = control.message_identifier()
             feedback_rule.vel_map = feedback_map
-        else:
-            if control.message_type() is MIDI_CC_TYPE:
-                feedback_rule = Live.MidiMap.CCFeedbackRule()
-                feedback_rule.cc_no = control.message_identifier()
-                feedback_rule.cc_value_map = feedback_map
-            else:
-                if control.message_type() is MIDI_PB_TYPE:
-                    feedback_rule = Live.MidiMap.PitchBendFeedbackRule()
-                    feedback_rule.value_pair_map = feedback_map
+        elif control.message_type() is MIDI_CC_TYPE:
+            feedback_rule = Live.MidiMap.CCFeedbackRule()
+            feedback_rule.cc_no = control.message_identifier()
+            feedback_rule.cc_value_map = feedback_map
+        elif control.message_type() is MIDI_PB_TYPE:
+            feedback_rule = Live.MidiMap.PitchBendFeedbackRule()
+            feedback_rule.value_pair_map = feedback_map
         feedback_rule.channel = control.message_channel()
         feedback_rule.delay_in_ms = feedback_delay
         if control.message_type() is MIDI_NOTE_TYPE:
             success = Live.MidiMap.map_midi_note_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), feedback_rule)
-        else:
-            if control.message_type() is MIDI_CC_TYPE:
-                success = Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), control.message_map_mode(), feedback_rule, not control.needs_takeover(), control.mapping_sensitivity)
-            else:
-                if control.message_type() is MIDI_PB_TYPE:
-                    success = Live.MidiMap.map_midi_pitchbend_with_feedback_map(midi_map_handle, parameter, control.message_channel(), feedback_rule, not control.needs_takeover())
+        elif control.message_type() is MIDI_CC_TYPE:
+            success = Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), control.message_map_mode(), feedback_rule, not control.needs_takeover(), control.mapping_sensitivity)
+        elif control.message_type() is MIDI_PB_TYPE:
+            success = Live.MidiMap.map_midi_pitchbend_with_feedback_map(midi_map_handle, parameter, control.message_channel(), feedback_rule, not control.needs_takeover())
         if success:
             Live.MidiMap.send_feedback_for_parameter(midi_map_handle, parameter)
         return success
@@ -498,14 +487,12 @@ class ControlSurface(Subject, SlotManager):
         success = False
         if control.message_type() is MIDI_NOTE_TYPE:
             success = Live.MidiMap.forward_midi_note(self._c_instance.handle(), midi_map_handle, control.message_channel(), control.message_identifier())
+        elif control.message_type() is MIDI_CC_TYPE:
+            success = Live.MidiMap.forward_midi_cc(self._c_instance.handle(), midi_map_handle, control.message_channel(), control.message_identifier())
+        elif control.message_type() is MIDI_PB_TYPE:
+            success = Live.MidiMap.forward_midi_pitchbend(self._c_instance.handle(), midi_map_handle, control.message_channel())
         else:
-            if control.message_type() is MIDI_CC_TYPE:
-                success = Live.MidiMap.forward_midi_cc(self._c_instance.handle(), midi_map_handle, control.message_channel(), control.message_identifier())
-            else:
-                if control.message_type() is MIDI_PB_TYPE:
-                    success = Live.MidiMap.forward_midi_pitchbend(self._c_instance.handle(), midi_map_handle, control.message_channel())
-                else:
-                    success = True
+            success = True
         if success:
             forwarding_keys = control.identifier_bytes()
             for key in forwarding_keys:
@@ -517,11 +504,10 @@ class ControlSurface(Subject, SlotManager):
     def _translate_message(self, type, from_identifier, from_channel, to_identifier, to_channel):
         if type == MIDI_CC_TYPE:
             self._c_instance.set_cc_translation(from_identifier, from_channel, to_identifier, to_channel)
+        elif type == MIDI_NOTE_TYPE:
+            self._c_instance.set_note_translation(from_identifier, from_channel, to_identifier, to_channel)
         else:
-            if type == MIDI_NOTE_TYPE:
-                self._c_instance.set_note_translation(from_identifier, from_channel, to_identifier, to_channel)
-            else:
-                pass
+            pass
 
     def _set_session_highlight(self, track_offset, scene_offset, width, height, include_return_tracks):
         if list((track_offset, scene_offset, width, height)).count(-1) != 4:
@@ -572,5 +558,5 @@ class OptimizedControlSurface(ControlSurface):
 
     def _register_control(self, control):
         super(OptimizedControlSurface, self)._register_control(control)
-        if old_hasattr(control, '_is_resource_based'):
+        if old_hasattr(control, "_is_resource_based"):
             control._is_resource_based = True

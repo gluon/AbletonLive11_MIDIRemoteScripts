@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems
 from ..base import NamedTuple, depends, infinite_context_manager, is_contextmanager, is_iterable, lazy_attribute, listenable_property, listens, old_hasattr, task
 from . import defaults
 from .component import Component
@@ -36,8 +34,7 @@ def tomode(thing):
 
 
 def to_camel_case_name(mode_name, separator=''):
-    return separator.join(map(lambda s: s.capitalize()
-, mode_name.split('_')))
+    return separator.join(map((lambda s: s.capitalize()), mode_name.split("_")))
 
 
 def pop_last_mode(component, mode):
@@ -78,7 +75,7 @@ class ContextManagerMode(Mode):
 
 def generator_mode(function):
     makecontext = infinite_context_manager(function)
-    return lambda *a, **k: ContextManagerMode(makecontext(*a, **k))
+    return (lambda *a, **k: ContextManagerMode(makecontext(*a, **k)))
 
 
 class EnablingMode(Mode):
@@ -208,9 +205,9 @@ class DelayMode(Mode):
 class ModeButtonControl(ButtonControlBase):
 
     class State(ButtonControlBase.State):
-        mode_selected_color = control_color('DefaultButton.On')
-        mode_unselected_color = control_color('DefaultButton.Off')
-        mode_group_active_color = control_color('DefaultButton.On')
+        mode_selected_color = control_color("DefaultButton.On")
+        mode_unselected_color = control_color("DefaultButton.Off")
+        mode_group_active_color = control_color("DefaultButton.On")
 
         def __init__(self, modes_component=None, mode_name=None, mode_selected_color=None, mode_unselected_color=None, mode_group_active_color=None, *a, **k):
             self._modes_component = modes_component
@@ -228,7 +225,7 @@ class ModeButtonControl(ButtonControlBase):
         def mode_name(self):
             return self._mode_name
 
-        @listens('selected_mode')
+        @listens("selected_mode")
         def __on_selected_mode_changed(self, mode):
             self._send_current_color()
 
@@ -238,11 +235,10 @@ class ModeButtonControl(ButtonControlBase):
             selected_groups = self._modes_component.get_mode_groups(selected_mode)
             if selected_mode == self._mode_name:
                 self._control_element.set_light(self.mode_selected_color)
+            elif bool(groups & selected_groups):
+                self._control_element.set_light(self.mode_group_active_color)
             else:
-                if bool(groups & selected_groups):
-                    self._control_element.set_light(self.mode_group_active_color)
-                else:
-                    self._control_element.set_light(self.mode_unselected_color)
+                self._control_element.set_light(self.mode_unselected_color)
 
 
 class ModeButtonBehaviour(object):
@@ -425,12 +421,12 @@ class ModesComponent(Component):
     def add_mode_button_control(self, mode_name, behaviour):
         colors = {}
         if self._enable_skinning:
-            mode_color_basename = 'Mode.' + to_camel_case_name(mode_name)
-            colors = {'mode_selected_color':mode_color_basename + '.On', 
-             'mode_unselected_color':mode_color_basename + '.Off', 
-             'mode_group_active_color':mode_color_basename + '.On'}
+            mode_color_basename = "Mode." + to_camel_case_name(mode_name)
+            colors = {'mode_selected_color':mode_color_basename + ".On", 
+             'mode_unselected_color':mode_color_basename + ".Off", 
+             'mode_group_active_color':mode_color_basename + ".On"}
         button_control = make_mode_button_control(self, mode_name, behaviour, **colors)
-        self.add_control('%s_button' % mode_name, button_control)
+        self.add_control("%s_button" % mode_name, button_control)
         self._update_mode_buttons(self.selected_mode)
 
     def _get_mode_behaviour(self, name):
@@ -444,11 +440,11 @@ class ModesComponent(Component):
         return entry and entry.mode
 
     def get_mode_button(self, name):
-        return getattr(self, '%s_button' % name)
+        return getattr(self, "%s_button" % name)
 
     def _update_mode_buttons(self, selected):
         if self.is_enabled():
-            for name, entry in iteritems(self._mode_map):
+            for (name, entry) in self._mode_map.items():
                 self._get_mode_behaviour(name).update_button(self, name, selected)
 
     @cycle_mode_button.pressed
@@ -493,9 +489,8 @@ class ModesComponent(Component):
         if not self.is_enabled():
             self._last_selected_mode = self.selected_mode
             self._mode_stack.release_all()
-        else:
-            if self._last_selected_mode:
-                self.push_mode(self._last_selected_mode)
+        elif self._last_selected_mode:
+            self.push_mode(self._last_selected_mode)
 
 
 class EnablingModesComponent(ModesComponent):
@@ -503,6 +498,6 @@ class EnablingModesComponent(ModesComponent):
     def __init__(self, component=None, enabled_color='DefaultButton.On', disabled_color='DefaultButton.Off', *a, **k):
         (super(EnablingModesComponent, self).__init__)(*a, **k)
         component.set_enabled(False)
-        self.add_mode('disabled', None, disabled_color)
-        self.add_mode('enabled', component, enabled_color)
-        self.selected_mode = 'disabled'
+        self.add_mode("disabled", None, disabled_color)
+        self.add_mode("enabled", component, enabled_color)
+        self.selected_mode = "disabled"

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range, zip
 from functools import partial
 from ableton.v2.base import Event, EventObject, in_range
 from ableton.v2.base.abl_signal import short_circuit_signal
@@ -9,16 +7,16 @@ from . import consts
 
 class ScrollableListComponent(Component):
     __events__ = (
-     Event(name='change_option',
-       doc=' Event signaled when the selected option changes '),
-     Event(name='press_option',
+     Event(name="change_option",
+       doc=" Event signaled when the selected option changes "),
+     Event(name="press_option",
        signal=short_circuit_signal,
-       doc='\n       Event signaled when an option is pressed getting the option as\n       parameter.  The ScrollableListComponent is connected to it, if\n       you want to override selection behaviour, connect to the front\n       and return True from your handler.\n       '))
+       doc="\n       Event signaled when an option is pressed getting the option as\n       parameter.  The ScrollableListComponent is connected to it, if\n       you want to override selection behaviour, connect to the front\n       and return True from your handler.\n       "))
     num_segments = 8
     display_line = 3
     jump_size = 3
-    ARROW_LEFT = '   <<   '
-    ARROW_RIGHT = '   >>   '
+    ARROW_LEFT = "   <<   "
+    ARROW_RIGHT = "   >>   "
 
     def __init__(self, *a, **k):
         (super(ScrollableListComponent, self).__init__)(*a, **k)
@@ -28,7 +26,7 @@ class ScrollableListComponent(Component):
         self._option_names = []
         self._select_buttons = []
         self._select_button_slots = self.register_disconnectable(EventObject())
-        self.register_slot(self, self._set_selected_option, 'press_option')
+        self.register_slot(self, self._set_selected_option, "press_option")
 
     def set_display_line(self, line):
         if line:
@@ -42,7 +40,7 @@ class ScrollableListComponent(Component):
         self._select_buttons = buttons or []
         for b in self._select_buttons:
             self._select_button_slots.register_slot(b,
-              (self._on_select_value), 'value', extra_kws=dict(identify_sender=True))
+              (self._on_select_value), "value", extra_kws=dict(identify_sender=True))
 
         self.update()
 
@@ -64,8 +62,7 @@ class ScrollableListComponent(Component):
         self._normalize_offset()
         self.update()
 
-    option_names = property(_get_option_names, lambda self, x: self._set_option_names(x)
-)
+    option_names = property(_get_option_names, (lambda self, x: self._set_option_names(x)))
 
     def _get_selected_option(self):
         return self._selected_option
@@ -82,9 +79,10 @@ class ScrollableListComponent(Component):
         return len(self._select_buttons) == self.num_segments and self._select_buttons[index] != None
 
     def _maximal_offset(self):
-        if len(self._option_names) > self.num_segments:
-            return len(self._option_names) - self.num_segments + 1
-        return 0
+        if (len(self._option_names) > self.num_segments):
+            return ((len(self._option_names) - self.num_segments) + 1)
+        else:
+            return 0
 
     def _normalize_offset(self):
         quantized_offset = self._offset_index - self._offset_index % -self.jump_size
@@ -105,20 +103,19 @@ class ScrollableListComponent(Component):
         index = list(self._select_buttons).index(sender)
         if index == 0 and self._offset_index != 0:
             self.scroll_left()
+        elif index == self.num_segments - 1 and self._offset_index < self._maximal_offset():
+            self.scroll_right()
+        elif self._offset_index == 0:
+            self.notify_press_option(index if index < len(self._option_names) else None)
         else:
-            if index == self.num_segments - 1 and self._offset_index < self._maximal_offset():
-                self.scroll_right()
-            else:
-                if self._offset_index == 0:
-                    self.notify_press_option(index if index < len(self._option_names) else None)
-                else:
-                    self.notify_press_option(index + self._offset_index - 1)
+            self.notify_press_option(index + self._offset_index - 1)
 
     def _get_display_string(self, option_index):
-        if option_index < len(self._option_names):
-            decorator = consts.CHAR_SELECT if option_index == self.selected_option else ''
-            return decorator + self._option_names[option_index]
-        return ''
+        if (option_index < len(self._option_names)):
+            decorator = (consts.CHAR_SELECT if (option_index == self.selected_option) else '')
+            return (decorator + self._option_names[option_index])
+        else:
+            return ''
 
     def update(self):
         super(ScrollableListComponent, self).update()
@@ -128,23 +125,23 @@ class ScrollableListComponent(Component):
         if self._offset_index > 0:
             self._data_sources[0].set_display_string(self.ARROW_LEFT)
             if self._has_select_button(0):
-                self._select_buttons[0].set_light('List.ScrollerOn')
+                self._select_buttons[0].set_light("List.ScrollerOn")
             first_segment = 1
         if self._offset_index < self._maximal_offset():
             self._data_sources[-1].set_display_string(self.ARROW_RIGHT)
             if self._has_select_button(-1):
-                self._select_buttons[-1].set_light('List.ScrollerOn')
+                self._select_buttons[-1].set_light("List.ScrollerOn")
             max_segment -= 1
-        for i, j in zip(range(first_segment, max_segment), range(self._offset_index, self._offset_index + self.num_segments)):
+        for (i, j) in zip(range(first_segment, max_segment), range(self._offset_index, self._offset_index + self.num_segments)):
             self._data_sources[i].set_display_string(self._get_display_string(j))
             if self._has_select_button(i):
                 if i < len(self.option_names):
                     if j == self.selected_option:
-                        self._select_buttons[i].set_light('Option.Selected')
+                        self._select_buttons[i].set_light("Option.Selected")
                     else:
-                        self._select_buttons[i].set_light('Option.Unselected')
+                        self._select_buttons[i].set_light("Option.Unselected")
                 else:
-                    self._select_buttons[i].set_light('Option.Unused')
+                    self._select_buttons[i].set_light("Option.Unused")
 
 
 class ScrollableListWithTogglesComponent(ScrollableListComponent):
@@ -154,14 +151,14 @@ class ScrollableListWithTogglesComponent(ScrollableListComponent):
         (super(ScrollableListWithTogglesComponent, self).__init__)(*a, **k)
 
         def create_state_slot(idx):
-            return self.register_slot(None, partial(self._on_state_button_value, idx), 'value')
+            return self.register_slot(None, partial(self._on_state_button_value, idx), "value")
 
         self._state_button_slots = list(map(create_state_slot, range(self.num_segments)))
         self._option_states = []
 
     def set_state_buttons(self, state_buttons):
         state_buttons = state_buttons or [None for _ in range(self.num_segments)]
-        for slot, button in zip(self._state_button_slots, state_buttons):
+        for (slot, button) in zip(self._state_button_slots, state_buttons):
             slot.subject = button
 
         self._update_state_buttons()
@@ -207,18 +204,18 @@ class ScrollableListWithTogglesComponent(ScrollableListComponent):
         if buttons[0]:
             first_button, max_button = 0, len(buttons)
             if self._offset_index > 0:
-                buttons[0].set_light('Option.Off')
+                buttons[0].set_light("Option.Off")
                 first_button = 1
             if self._offset_index < self._maximal_offset():
-                buttons[-1].set_light('Option.Off')
+                buttons[-1].set_light("Option.Off")
                 max_button -= 1
-            for state, button in zip(self._option_states[self._offset_index:], buttons[first_button:max_button]):
+            for (state, button) in zip(self._option_states[self._offset_index:], buttons[first_button:max_button]):
                 if button != None:
                     if state:
-                        button.set_light('Option.On')
+                        button.set_light("Option.On")
                     else:
-                        button.set_light('Option.Off')
+                        button.set_light("Option.Off")
 
             for button in buttons[len(self._option_states):]:
                 if button != None:
-                    button.set_light('Option.Off')
+                    button.set_light("Option.Off")

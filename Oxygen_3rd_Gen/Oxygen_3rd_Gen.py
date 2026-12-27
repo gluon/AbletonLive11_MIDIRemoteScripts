@@ -1,19 +1,17 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ChannelStripComponent import ChannelStripComponent
-from _Framework.ClipSlotComponent import ClipSlotComponent
-from _Framework.ControlElement import ControlElement
-from _Framework.ControlSurface import ControlSurface
-from _Framework.DeviceComponent import DeviceComponent
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
+from _Framework.ClipSlotComponent import ClipSlotComponent as ClipSlotComponent
+from _Framework.ControlElement import ControlElement as ControlElement
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
-from _Framework.SceneComponent import SceneComponent
-from _Framework.SessionComponent import SessionComponent
-from _Framework.SliderElement import SliderElement
-from _Framework.TransportComponent import TransportComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
+from _Framework.SceneComponent import SceneComponent as SceneComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
+from _Framework.TransportComponent import TransportComponent as TransportComponent
 from .SpecialMixerComponent import SpecialMixerComponent
 from .TransportViewModeSelector import TransportViewModeSelector
 IDENTITY_REQUEST = (240, 126, 127, 6, 1, 247)
@@ -27,8 +25,8 @@ class Oxygen_3rd_Gen(ControlSurface):
         ControlSurface.__init__(self, c_instance)
         with self.component_guard():
             is_momentary = True
-            self._suggested_input_port = 'Oxygen'
-            self._suggested_output_port = 'Oxygen'
+            self._suggested_input_port = "Oxygen"
+            self._suggested_output_port = "Oxygen"
             self._has_slider_section = True
             self._shift_button = ButtonElement(is_momentary, MIDI_CC_TYPE, GLOBAL_CHANNEL, 57)
             self._shift_button.add_value_listener(self._shift_value)

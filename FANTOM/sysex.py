@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 SYSEX_START_BYTE = 240
 SYSEX_END_BYTE = 247
 HEADER = (

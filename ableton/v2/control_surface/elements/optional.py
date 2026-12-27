@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import listens
 from .combo import ToggleElement
 
@@ -9,7 +8,7 @@ class ChoosingElement(ToggleElement):
         self._ChoosingElement__on_flag_changed.subject = flag
         self._ChoosingElement__on_flag_changed(flag.value)
 
-    @listens('value')
+    @listens("value")
     def __on_flag_changed(self, value):
         self.set_toggled(value)
 

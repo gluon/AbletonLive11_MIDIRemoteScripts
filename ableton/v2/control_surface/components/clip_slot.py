@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ...base import listens, liveobj_valid
 from ..component import Component
@@ -30,15 +29,15 @@ class ClipSlotComponent(Component):
     def __init__(self, *a, **k):
         (super(ClipSlotComponent, self).__init__)(*a, **k)
         self._clip_slot = None
-        self._triggered_to_play_color = 'Session.ClipTriggeredPlay'
-        self._triggered_to_record_color = 'Session.ClipTriggeredRecord'
-        self._started_value = 'Session.ClipStarted'
-        self._recording_color = 'Session.ClipRecording'
-        self._stopped_value = 'Session.ClipStopped'
+        self._triggered_to_play_color = "Session.ClipTriggeredPlay"
+        self._triggered_to_record_color = "Session.ClipTriggeredRecord"
+        self._started_value = "Session.ClipStarted"
+        self._recording_color = "Session.ClipRecording"
+        self._stopped_value = "Session.ClipStopped"
         self._clip_palette = []
         self._clip_rgb_table = None
-        self._record_button_color = 'Session.RecordButton'
-        self._empty_slot_color = 'Session.ClipEmpty'
+        self._record_button_color = "Session.RecordButton"
+        self._empty_slot_color = "Session.ClipEmpty"
         self._delete_button = None
         self._select_button = None
         self._duplicate_button = None
@@ -133,53 +132,53 @@ class ClipSlotComponent(Component):
         self._ClipSlotComponent__on_recording_state_changed.subject = clip
         self._ClipSlotComponent__on_clip_color_changed.subject = clip
 
-    @listens('has_clip')
+    @listens("has_clip")
     def __on_clip_state_changed(self):
         self._update_clip_property_slots()
         self._update_launch_button_color()
 
-    @listens('controls_other_clips')
+    @listens("controls_other_clips")
     def __on_controls_other_clips_changed(self):
         self._update_clip_property_slots()
         self._update_launch_button_color()
 
-    @listens('color')
+    @listens("color")
     def __on_clip_color_changed(self):
         self._update_launch_button_color()
 
-    @listens('color')
+    @listens("color")
     def __on_clip_slot_color_changed(self):
         self._update_launch_button_color()
 
-    @listens('playing_status')
+    @listens("playing_status")
     def __on_slot_playing_state_changed(self):
         self._update_launch_button_color()
 
-    @listens('playing_status')
+    @listens("playing_status")
     def __on_clip_playing_state_changed(self):
         self._update_launch_button_color()
 
-    @listens('is_recording')
+    @listens("is_recording")
     def __on_recording_state_changed(self):
         self._update_launch_button_color()
 
-    @listens('arm')
+    @listens("arm")
     def __on_arm_value_changed(self):
         self._update_launch_button_color()
 
-    @listens('implicit_arm')
+    @listens("implicit_arm")
     def __on_implicit_arm_value_changed(self):
         self._update_launch_button_color()
 
-    @listens('input_routing_type')
+    @listens("input_routing_type")
     def __on_input_routing_type_changed(self):
         self._update_launch_button_color()
 
-    @listens('has_stop_button')
+    @listens("has_stop_button")
     def __on_has_stop_button_changed(self):
         self._update_launch_button_color()
 
-    @listens('is_triggered')
+    @listens("is_triggered")
     def __on_slot_triggered_changed(self):
         if not self.has_clip():
             self._update_launch_button_color()
@@ -191,26 +190,26 @@ class ClipSlotComponent(Component):
     def _on_launch_button_pressed(self):
         if is_button_pressed(self._select_button):
             self._do_select_clip(self._clip_slot)
-        else:
-            if liveobj_valid(self._clip_slot):
-                if is_button_pressed(self._duplicate_button):
-                    self._do_duplicate_clip()
-                else:
-                    if is_button_pressed(self._delete_button):
-                        self._do_delete_clip()
-                    else:
-                        self._do_launch_clip(True)
-                        self._show_launched_clip_as_highlighted_clip()
+        elif liveobj_valid(self._clip_slot):
+            if is_button_pressed(self._duplicate_button):
+                self._do_duplicate_clip()
+            elif is_button_pressed(self._delete_button):
+                self._do_delete_clip()
+            else:
+                self._do_launch_clip(True)
+                self._show_launched_clip_as_highlighted_clip()
 
     @launch_button.released
     def launch_button(self, button):
         self._on_launch_button_released()
 
     def _on_launch_button_released(self):
-        if self.launch_button.is_momentary and (not is_button_pressed(self._select_button)) and liveobj_valid(self._clip_slot):
-            if not is_button_pressed(self._duplicate_button):
-                if not is_button_pressed(self._delete_button):
-                    self._do_launch_clip(False)
+        if self.launch_button.is_momentary:
+            if not is_button_pressed(self._select_button):
+                if liveobj_valid(self._clip_slot):
+                    if not is_button_pressed(self._duplicate_button):
+                        if not is_button_pressed(self._delete_button):
+                            self._do_launch_clip(False)
 
     def _do_delete_clip(self):
         if self._clip_slot:
@@ -231,15 +230,16 @@ class ClipSlotComponent(Component):
         pass
 
     def _do_duplicate_clip(self):
-        if self._clip_slot and self._clip_slot.has_clip:
-            try:
-                track = self._clip_slot.canonical_parent
-                track.duplicate_clip_slot(list(track.clip_slots).index(self._clip_slot))
-                self._on_clip_duplicated()
-            except Live.Base.LimitationError:
-                pass
-            except RuntimeError:
-                pass
+        if self._clip_slot:
+            if self._clip_slot.has_clip:
+                try:
+                    track = self._clip_slot.canonical_parent
+                    track.duplicate_clip_slot(list(track.clip_slots).index(self._clip_slot))
+                    self._on_clip_duplicated()
+                except Live.Base.LimitationError:
+                    pass
+                except RuntimeError:
+                    pass
 
     def _on_clip_duplicated(self):
         pass

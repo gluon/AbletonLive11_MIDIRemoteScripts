@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 import math
 from ableton.v2.base import clamp, const, depends, listens, task
@@ -67,9 +66,8 @@ class TimeDisplayControl(Control):
                     num_digits = num_beat_digits
                 if not display_bars:
                     dots = (0, )
+                elif num_beat_digits >= 2:
+                    dots = (1, )
                 else:
-                    if num_beat_digits >= 2:
-                        dots = (1, )
-                    else:
-                        dots = (2, )
+                    dots = (2, )
                 self._control_element.display_time(digits, NUM_DIGITS_TO_BYTE[num_digits], dots)

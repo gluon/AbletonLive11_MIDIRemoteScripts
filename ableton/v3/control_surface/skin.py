@@ -1,12 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Optional
 from . import BasicColors
 ON_SUFFIXES = ('enabled', 'on', 'pressed', 'selected')
 
 class OptionalSkinEntry(NamedTuple):
     name: str
-    fallback_name: str
+    fallback_name = None
+    fallback_name: Optional[str]
 
 
 class LiveObjSkinEntry(NamedTuple):
@@ -23,17 +23,20 @@ class Skin:
             self._fill_colors(colors)
 
     def _fill_colors(self, colors, pathname=''):
-        if getattr(colors, '__bases__', None):
+        if getattr(colors, "__bases__", None):
             for base in colors.__bases__:
                 self._fill_colors(base, pathname=pathname)
+
         for k, v in vars(colors).items():
-            if k[:1] != '_':
+            if k[:1] != "_":
                 if callable(v):
-                    self._fill_colors(v, '{}{}.'.format(pathname, k))
-                self.colors['{}{}'.format(pathname, k)] = v
+                    self._fill_colors(v, "{}{}.".format(pathname, k))
+                self.colors["{}{}".format(pathname, k)] = v
 
     def __getitem__(self, key):
         key = self._from_wrapper(key)
+        if key is None:
+            return
         if isinstance(key, LiveObjSkinEntry):
             key_name = self._from_wrapper(key.name)
             color = self.colors[key_name]
@@ -56,6 +59,5 @@ class Skin:
 
 def merge_skins(*skins):
     skin = Skin()
-    skin.colors = dict(chain(*map(lambda s: s.colors.items()
-, skins)))
+    skin.colors = dict(chain(*map((lambda s: s.colors.items()), skins)))
     return skin

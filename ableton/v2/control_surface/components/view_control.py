@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ...base import depends, in_range, liveobj_valid
 from ..component import Component
@@ -117,13 +116,13 @@ class ViewControlComponent(Component):
         self._scroll_scenes = ScrollComponent((self._create_scene_scroller()), parent=self)
         song = self.song
         view = song.view
-        self.register_slot(song, self._scroll_tracks.update, 'visible_tracks')
-        self.register_slot(song, self._scroll_tracks.update, 'return_tracks')
-        self.register_slot(song, self._scroll_scenes.update, 'scenes')
-        self.register_slot(song, self._scroll_scene_list.update, 'scenes')
-        self.register_slot(view, self._scroll_tracks.update, 'selected_track')
-        self.register_slot(view, self._scroll_scenes.update, 'selected_scene')
-        self.register_slot(view, self._scroll_scene_list.update, 'selected_scene')
+        self.register_slot(song, self._scroll_tracks.update, "visible_tracks")
+        self.register_slot(song, self._scroll_tracks.update, "return_tracks")
+        self.register_slot(song, self._scroll_scenes.update, "scenes")
+        self.register_slot(song, self._scroll_scene_list.update, "scenes")
+        self.register_slot(view, self._scroll_tracks.update, "selected_track")
+        self.register_slot(view, self._scroll_scenes.update, "selected_scene")
+        self.register_slot(view, self._scroll_scene_list.update, "selected_scene")
 
     def _create_track_scroller(self):
         return TrackScroller()
@@ -152,10 +151,9 @@ class ViewControlComponent(Component):
     def show_view(self, view):
         app_view = self.application.view
         try:
-            if not view == 'Detail/DeviceChain':
-                pass
-            if not app_view.is_view_visible('Detail'):
-                app_view.show_view('Detail')
+            if view == "Detail/DeviceChain" or "Detail/Clip":
+                if not app_view.is_view_visible("Detail"):
+                    app_view.show_view("Detail")
             if not app_view.is_view_visible(view):
                 app_view.show_view(view)
         except RuntimeError:
@@ -163,9 +161,8 @@ class ViewControlComponent(Component):
 
     def focus_view(self, view):
         app_view = self.application.view
-        if not view == 'Detail/DeviceChain':
-            pass
-        if not app_view.is_view_visible('Detail'):
-            app_view.show_view('Detail')
+        if view == "Detail/DeviceChain" or "Detail/Clip":
+            if not app_view.is_view_visible("Detail"):
+                app_view.show_view("Detail")
         if not app_view.is_view_visible(view):
             app_view.focus_view(view)

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems, with_metaclass
 from past.builtins import long, unicode
 from itertools import count
 from ableton.v2.base import old_hasattr
@@ -74,10 +72,10 @@ class view_property(property_declaration):
         depends = depends
 
     def __repr__(self):
-        return '<%s %r>' % (self.__class__.__name__, self.property_type)
+        return "<%s %r>" % (self.__class__.__name__, self.property_type)
 
     def visit(self, name, visitor):
-        if name == 'id':
+        if name == "id":
             raise WrongIdPropertyDeclaration
         visitor.visit_view_property(name, self)
 
@@ -89,7 +87,7 @@ class custom_property(view_property):
         self.wrapper_class = wrapper_class
 
     def visit(self, name, visitor):
-        if name == 'id':
+        if name == "id":
             raise WrongIdPropertyDeclaration
         visitor.visit_custom_property(name, self)
 
@@ -101,14 +99,14 @@ class id_property(property_declaration):
 
     @staticmethod
     def id_attribute_getter(obj):
-        if old_hasattr(obj, '__id__'):
+        if old_hasattr(obj, "__id__"):
             return unicode(obj.__id__)
-        if old_hasattr(obj, '_live_ptr'):
+        if old_hasattr(obj, "_live_ptr"):
             return unicode(obj._live_ptr)
         return unicode(id(obj))
 
     def visit(self, name, visitor):
-        if name != 'id':
+        if name != "id":
             raise WrongIdPropertyDeclaration
         visitor.visit_id_property(name, self)
 
@@ -120,7 +118,7 @@ class listof(object):
         self.property_type = property_type
 
     def __repr__(self):
-        return '<%s %r>' % (self.__class__.__name__, self.property_type)
+        return "<%s %r>" % (self.__class__.__name__, self.property_type)
 
 
 class listmodel(listof):
@@ -142,9 +140,8 @@ class ModelVisitor(object):
         self.visit_class_declarations(class_)
 
     def visit_class_declarations(self, class_):
-        view_properties = ((name, decl) for name, decl in iteritems(class_.__dict__) if isinstance(decl, property_declaration))
-        for name, decl in sorted(view_properties, key=(lambda item: item[1].order
-)):
+        view_properties = ((name, decl) for name, decl in class_.__dict__.items() if isinstance(decl, property_declaration))
+        for name, decl in sorted(view_properties, key=(lambda item: item[1].order)):
             decl.visit(name, self)
 
     def visit_id_property(self, name, decl):
@@ -166,7 +163,7 @@ class ModelVisitor(object):
                         if is_list_property_decl(decl):
                             self.visit_list_property(name, decl)
                         else:
-                            raise Exception('Invalid property declaration')
+                            raise Exception("Invalid property declaration")
 
     def visit_reference_property(self, name, decl):
         pass
@@ -193,7 +190,7 @@ class ModelVisitor(object):
                     if is_view_model_property_decl(decl.property_type):
                         self.visit_complex_list_property(name, decl, decl.property_type.property_type)
                     else:
-                        raise Exception('Invalid property declaration')
+                        raise Exception("Invalid property declaration")
 
     def visit_value_list_property(self, name, decl, value_type):
         pass
@@ -217,7 +214,7 @@ class ModelMeta(type):
         visitor.visit_class(cls)
 
 
-class ViewModel(with_metaclass(ModelMeta, object)):
+class ViewModel(metaclass=ModelMeta):
     pass
 
 

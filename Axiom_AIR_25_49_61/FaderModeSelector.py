@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import *
 
 class FaderModeSelector(ModeSelectorComponent):
@@ -54,25 +52,25 @@ class FaderModeSelector(ModeSelectorComponent):
                 self._fader_button_modes.set_mix_mode()
                 self._mixer.master_strip().set_select_button(None)
                 self._master_fader_button.turn_off()
+            elif self._mode_index == 1:
+                self._modes_buttons[0].send_value(GRN_FULL, True)
+                self._modes_buttons[1].send_value(LED_OFF, True)
+                self._fader_button_modes.set_track_select_mode()
+                self._mixer.master_strip().set_select_button(self._master_fader_button)
             else:
-                if self._mode_index == 1:
-                    self._modes_buttons[0].send_value(GRN_FULL, True)
-                    self._modes_buttons[1].send_value(LED_OFF, True)
-                    self._fader_button_modes.set_track_select_mode()
-                    self._mixer.master_strip().set_select_button(self._master_fader_button)
-                else:
-                    self._modes_buttons[0].send_value(LED_OFF, True)
-                    self._modes_buttons[1].send_value(RED_FULL, True)
-                    self._device.set_parameter_controls(self._faders)
-                    self._fader_button_modes.set_track_select_mode()
-                    self._mixer.master_strip().set_select_button(self._master_fader_button)
+                self._modes_buttons[0].send_value(LED_OFF, True)
+                self._modes_buttons[1].send_value(RED_FULL, True)
+                self._device.set_parameter_controls(self._faders)
+                self._fader_button_modes.set_track_select_mode()
+                self._mixer.master_strip().set_select_button(self._master_fader_button)
             self._device.set_allow_update(True)
             self._mixer.set_allow_update(True)
 
     def _mode_value(self, value, sender):
-        if not (self.is_enabled() and value is not 0 or sender.is_momentary()) and self._modes_buttons.index(sender) == 0:
-            if self._mode_index != self.number_of_modes() - 1:
-                self._submode_index = (self._submode_index + 1) % (self.number_of_modes() - 1)
-            self.set_mode(self._submode_index)
-        else:
-            self.set_mode(self.number_of_modes() - 1)
+        if (self.is_enabled() and ((value != 0) or (not sender.is_momentary()))):
+            if (self._modes_buttons.index(sender) == 0):
+                if (self._mode_index != (self.number_of_modes() - 1)):
+                    self._submode_index = ((self._submode_index + 1) % (self.number_of_modes() - 1))
+                self.set_mode(self._submode_index)
+            else:
+                self.set_mode((self.number_of_modes() - 1))

@@ -1,16 +1,14 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ChannelStripComponent import ChannelStripComponent
-from _Framework.ControlSurface import ControlSurface
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE
-from _Framework.MixerComponent import MixerComponent
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
-from _Framework.SessionComponent import SessionComponent
-from _Framework.TransportComponent import TransportComponent
-from Axiom_DirectLink.BestBankDeviceComponent import BestBankDeviceComponent
+from _Framework.MixerComponent import MixerComponent as MixerComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.TransportComponent import TransportComponent as TransportComponent
+from Axiom_DirectLink.BestBankDeviceComponent import BestBankDeviceComponent as BestBankDeviceComponent
 from .DeviceNavComponent import DeviceNavComponent
 from .EncoderMixerModeSelector import EncoderMixerModeSelector
 from .MixerOrDeviceModeSelector import MixerOrDeviceModeSelector
@@ -38,8 +36,8 @@ class AxiomAirMini32(ControlSurface):
     def __init__(self, c_instance):
         ControlSurface.__init__(self, c_instance)
         with self.component_guard():
-            self._suggested_input_port = 'HyperControl'
-            self._suggested_output_port = 'HyperControl'
+            self._suggested_input_port = "HyperControl"
+            self._suggested_output_port = "HyperControl"
             self.set_pad_translations(PAD_TRANSLATIONS)
             stop_button = make_button(116)
             play_button = make_button(117)

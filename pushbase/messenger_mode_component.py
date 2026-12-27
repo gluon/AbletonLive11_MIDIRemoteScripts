@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import BooleanContext
 from ableton.v2.control_surface.mode import ModesComponent
 from .message_box_component import Messenger
@@ -19,11 +18,11 @@ class MessengerModesComponent(ModesComponent, Messenger):
         self._default_and_alternative_mode_map[name] = (default_mode, alternative_mode)
 
     def get_mode_message(self):
-        message = self._mode_message_map.get(self.selected_mode, '')
+        message = self._mode_message_map.get(self.selected_mode, "")
         return message
 
     def get_default_mode_and_alternative_mode(self):
-        default_mode, alternative_mode = self._default_and_alternative_mode_map.get(self.selected_mode, '')
+        (default_mode, alternative_mode) = self._default_and_alternative_mode_map.get(self.selected_mode, "")
         return (
          default_mode, alternative_mode)
 

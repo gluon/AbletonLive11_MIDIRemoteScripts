@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import clamp, listens
 from ableton.v2.control_surface.control import ButtonControl, ColorSysexControl, control_list
 from ableton.v2.control_surface.mode import ModesComponent, to_camel_case_name
@@ -34,7 +33,7 @@ class NavigatableModesComponent(ModesComponent):
         self.selected_mode = self._mode_list[new_index]
         self._update_mode_nav_buttons()
 
-    @listens('selected_mode')
+    @listens("selected_mode")
     def __on_selected_mode_changed(self, _):
         self._update_selected_mode()
 
@@ -55,9 +54,9 @@ class DisplayingNavigatableModesComponent(NavigatableModesComponent):
     def _update_mode_displays(self):
         if self.selected_mode:
             for display, color_field, name in zip_longest((self.display_1, self.display_2), (
-             self.color_field_1, self.color_field_2), self.selected_mode.split('_')[:2]):
-                display[0] = name.capitalize() if name else ''
-                color_field.color = 'Mode.{}.On'.format(name.capitalize()) if name else 'DefaultButton.Disabled'
+             self.color_field_1, self.color_field_2), self.selected_mode.split("_")[:2]):
+                display[0] = name.capitalize() if name else ""
+                color_field.color = "Mode.{}.On".format(name.capitalize()) if name else "DefaultButton.Disabled"
 
 
 class DisplayingSkinableModesComponent(ModesComponent):
@@ -73,10 +72,10 @@ class DisplayingSkinableModesComponent(ModesComponent):
     def add_mode_button_control(self, mode_name, behaviour):
         super().add_mode_button_control(mode_name, behaviour)
         self.mode_display[len(self._mode_list) - 1] = to_camel_case_name(mode_name,
-          separator=' ')
-        self.mode_color_fields[len(self._mode_list) - 1].color = 'Mode.' + to_camel_case_name(mode_name) + '.On'
+          separator=" ")
+        self.mode_color_fields[len(self._mode_list) - 1].color = "Mode." + to_camel_case_name(mode_name) + ".On"
 
-    @listens('selected_mode')
+    @listens("selected_mode")
     def __on_selected_mode_changed(self, _):
         self._update_selection_fields()
         self._update_selected_mode_color_field()
@@ -86,4 +85,4 @@ class DisplayingSkinableModesComponent(ModesComponent):
             field.is_on = mode == self.selected_mode
 
     def _update_selected_mode_color_field(self):
-        self.selected_mode_color_field.color = 'Mode.{}.On'.format(to_camel_case_name(self.selected_mode)) if self.selected_mode else 'DefaultButton.Disabled'
+        self.selected_mode_color_field.color = "Mode.{}.On".format(to_camel_case_name(self.selected_mode)) if self.selected_mode else "DefaultButton.Disabled"

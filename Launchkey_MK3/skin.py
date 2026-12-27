@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface import Skin, merge_skins
 from novation.colors import Mono, Rgb
 from novation.skin import skin as base_skin

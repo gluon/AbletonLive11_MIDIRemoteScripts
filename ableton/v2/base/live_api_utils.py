@@ -1,4 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
+
 
 def liveobj_changed(obj, other):
     return obj != other or type(obj) != type(other)
@@ -13,11 +13,12 @@ def is_parameter_bipolar(param):
 
 
 def duplicate_clip_loop(clip):
-    if liveobj_valid(clip) and clip.is_midi_clip:
-        try:
-            clip.duplicate_loop()
-        except RuntimeError:
-            pass
+    if liveobj_valid(clip):
+        if clip.is_midi_clip:
+            try:
+                clip.duplicate_loop()
+            except RuntimeError:
+                pass
 
 
 def move_current_song_time(song, delta, truncate_to_beat=True):

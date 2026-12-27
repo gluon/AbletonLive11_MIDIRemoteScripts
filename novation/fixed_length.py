@@ -1,9 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from past.utils import old_div
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.control import ButtonControl, control_list
-from .fixed_length_recording import FixedLengthRecording
 NUM_LENGTHS = 8
 
 class FixedLengthSetting(object):
@@ -36,7 +33,7 @@ class FixedLengthSetting(object):
 
 
 class FixedLengthComponent(Component):
-    fixed_length_button = ButtonControl(color='FixedLength.Off')
+    fixed_length_button = ButtonControl(color="FixedLength.Off")
 
     def __init__(self, fixed_length_setting=None, *a, **k):
         (super(FixedLengthComponent, self).__init__)(*a, **k)
@@ -47,7 +44,7 @@ class FixedLengthComponent(Component):
 
     @fixed_length_button.pressed
     def fixed_length_button(self, button):
-        button.color = 'FixedLength.On'
+        button.color = "FixedLength.On"
 
     @fixed_length_button.released_immediately
     def fixed_length_button(self, _):
@@ -58,7 +55,7 @@ class FixedLengthComponent(Component):
     def fixed_length_button(self, button):
         self._fixed_length_setting.enabled = True
         self.settings_component.set_enabled(True)
-        button.color = 'FixedLength.Held'
+        button.color = "FixedLength.Held"
 
     @fixed_length_button.released
     def fixed_length_button(self, _):
@@ -66,12 +63,12 @@ class FixedLengthComponent(Component):
         self.settings_component.set_enabled(False)
 
     def _update_fixed_length_button(self):
-        self.fixed_length_button.color = 'FixedLength.{}'.format('On' if self._fixed_length_setting.enabled else 'Off')
+        self.fixed_length_button.color = "FixedLength.{}".format("On" if self._fixed_length_setting.enabled else "Off")
 
 
 class FixedLengthSettingComponent(Component):
     length_option_buttons = control_list(ButtonControl,
-      color='FixedLength.Option', control_count=NUM_LENGTHS)
+      color="FixedLength.Option", control_count=NUM_LENGTHS)
 
     def __init__(self, fixed_length_setting=None, *a, **k):
         (super(FixedLengthSettingComponent, self).__init__)(*a, **k)
@@ -88,8 +85,8 @@ class FixedLengthSettingComponent(Component):
         self._update_length_option_buttons()
 
     def _update_length_option_buttons(self):
-        for index, button in enumerate(self.length_option_buttons):
+        for (index, button) in enumerate(self.length_option_buttons):
             if button.is_pressed:
-                button.color = 'FixedLength.OptionHeld'
+                button.color = "FixedLength.OptionHeld"
             else:
-                button.color = 'FixedLength.{}'.format('OptionInRange' if index <= self._fixed_length_setting.selected_index else 'Option')
+                button.color = "FixedLength.{}".format("OptionInRange" if index <= self._fixed_length_setting.selected_index else "Option")

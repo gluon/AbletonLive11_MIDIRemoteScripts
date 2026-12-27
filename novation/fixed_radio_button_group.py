@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface.control import RadioButtonGroup
 
 class FixedRadioButtonGroup(RadioButtonGroup):
@@ -15,5 +14,5 @@ class FixedRadioButtonGroup(RadioButtonGroup):
         @active_control_count.setter
         def active_control_count(self, control_count):
             self._active_control_count = control_count
-            for index, control in enumerate(self._controls):
+            for (index, control) in enumerate(self._controls):
                 control._get_state(self._manager).enabled = index < control_count

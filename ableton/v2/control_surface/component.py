@@ -1,12 +1,10 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
 import Live
 from ..base import BooleanContext, depends, is_iterable, lazy_attribute, task
 from .control import ControlManager
 
 class Component(ControlManager):
     __events__ = ('enabled', )
-    name = ''
+    name = ""
     canonical_parent = None
     is_private = False
     _has_task_group = False

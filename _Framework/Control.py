@@ -1,8 +1,6 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, range
-from future.moves.itertools import zip_longest
 from past.utils import old_div
 from functools import partial
+from itertools import zip_longest
 from ableton.v2.base import old_hasattr
 from . import Task
 from .Defaults import MOMENTARY_DELAY
@@ -41,7 +39,7 @@ def control_event(event_name):
 
 
 class Control(object):
-    value = control_event('value')
+    value = control_event("value")
 
     class State(SlotManager):
         enabled = True
@@ -49,7 +47,7 @@ class Control(object):
         def __init__(self, control=None, manager=None, channel=None, identifier=None, *a, **k):
             (super(Control.State, self).__init__)(*a, **k)
             self._manager = manager
-            self._value_listener = control._event_listeners.get('value', None)
+            self._value_listener = control._event_listeners.get("value", None)
             self._event_listeners = control._event_listeners
             self._control_element = None
             self._value_slot = None
@@ -71,7 +69,7 @@ class Control(object):
 
         def _register_value_slot(self, manager, control):
             if self._event_listener_required():
-                self._value_slot = self.register_slot(None, self._on_value, 'value')
+                self._value_slot = self.register_slot(None, self._on_value, "value")
 
         def _event_listener_required(self):
             return len(self._event_listeners) > 0
@@ -122,7 +120,7 @@ class Control(object):
         return self._get_state(manager)
 
     def __set__(self, manager, owner):
-        raise RuntimeError('Cannot change control.')
+        raise RuntimeError("Cannot change control.")
 
     def _get_state(self, manager):
         if self not in manager._control_states:
@@ -130,7 +128,7 @@ class Control(object):
             manager._control_states[self] = (self.State)(
  self, manager, *(self._extra_args), **self._extra_kws)
         if manager._control_states[self] is None:
-            raise RuntimeError('Cannot fetch state during construction of controls.')
+            raise RuntimeError("Cannot fetch state during construction of controls.")
         return manager._control_states[self]
 
     def _clear_state(self, manager):
@@ -175,26 +173,26 @@ class MappedControl(Control):
 class ButtonControl(Control):
     DELAY_TIME = MOMENTARY_DELAY
     REPEAT_RATE = 0.1
-    pressed = control_event('pressed')
-    released = control_event('released')
-    pressed_delayed = control_event('pressed_delayed')
-    released_delayed = control_event('released_delayed')
-    released_immediately = control_event('released_immediately')
+    pressed = control_event("pressed")
+    released = control_event("released")
+    pressed_delayed = control_event("pressed_delayed")
+    released_delayed = control_event("released_delayed")
+    released_immediately = control_event("released_immediately")
 
     class State(Control.State):
 
         def __init__(self, control=None, manager=None, color=None, pressed_color=None, disabled_color=None, repeat=False, enabled=True, *a, **k):
             (super(ButtonControl.State, self).__init__)(control, manager, *a, **k)
-            self._pressed_listener = control._event_listeners.get('pressed', None)
-            self._released_listener = control._event_listeners.get('released', None)
-            self._pressed_delayed_listener = control._event_listeners.get('pressed_delayed', None)
-            self._released_delayed_listener = control._event_listeners.get('released_delayed', None)
-            self._released_immediately_listener = control._event_listeners.get('released_immediately', None)
+            self._pressed_listener = control._event_listeners.get("pressed", None)
+            self._released_listener = control._event_listeners.get("released", None)
+            self._pressed_delayed_listener = control._event_listeners.get("pressed_delayed", None)
+            self._released_delayed_listener = control._event_listeners.get("released_delayed", None)
+            self._released_immediately_listener = control._event_listeners.get("released_immediately", None)
             self._repeat = repeat
             self._is_pressed = False
             self._enabled = enabled
-            self._color = color if color is not None else 'DefaultButton.On'
-            self._disabled_color = disabled_color if disabled_color is not None else 'DefaultButton.Disabled'
+            self._color = color if color is not None else "DefaultButton.On"
+            self._disabled_color = disabled_color if disabled_color is not None else "DefaultButton.Disabled"
             self._pressed_color = pressed_color
 
         def _get_color(self):
@@ -257,22 +255,20 @@ class ButtonControl(Control):
             if self._control_element:
                 if not self._enabled:
                     self._control_element.set_light(self._disabled_color)
+                elif self._pressed_color and self.is_pressed:
+                    self._control_element.set_light(self._pressed_color)
                 else:
-                    if self._pressed_color and self.is_pressed:
-                        self._control_element.set_light(self._pressed_color)
-                    else:
-                        self._control_element.set_light(self._color)
+                    self._control_element.set_light(self._color)
 
         def _on_value(self, value, *a, **k):
             if self._notifications_enabled():
                 if not self.is_momentary:
                     self._press_button()
                     self._release_button()
+                elif value:
+                    self._press_button()
                 else:
-                    if value:
-                        self._press_button()
-                    else:
-                        self._release_button()
+                    self._release_button()
                 (super(ButtonControl.State, self)._on_value)(value, *a, **k)
             self._send_current_color()
 
@@ -329,16 +325,16 @@ class ButtonControl(Control):
 
 
 class ToggleButtonControl(Control):
-    toggled = control_event('toggled')
+    toggled = control_event("toggled")
 
     class State(Control.State):
 
         def __init__(self, control=None, manager=None, untoggled_color=None, toggled_color=None, *a, **k):
             (super(ToggleButtonControl.State, self).__init__)(control, manager, *a, **k)
-            self._untoggled_color = untoggled_color or 'DefaultButton.Off'
-            self._toggled_color = toggled_color or 'DefaultButton.On'
+            self._untoggled_color = untoggled_color or "DefaultButton.Off"
+            self._toggled_color = toggled_color or "DefaultButton.On"
             self._is_toggled = False
-            self._toggled_listener = control._event_listeners.get('toggled', None)
+            self._toggled_listener = control._event_listeners.get("toggled", None)
 
         def _get_is_toggled(self):
             return self._is_toggled
@@ -399,16 +395,16 @@ class ToggleButtonControl(Control):
 
 
 class RadioButtonControl(Control):
-    checked = control_event('checked')
+    checked = control_event("checked")
 
     class State(Control.State):
 
         def __init__(self, control, manager=None, unchecked_color=None, checked_color=None, *a, **k):
             (super(RadioButtonControl.State, self).__init__)(control, manager, *a, **k)
-            self._unchecked_color = unchecked_color or 'DefaultButton.Off'
-            self._checked_color = checked_color or 'DefaultButton.On'
+            self._unchecked_color = unchecked_color or "DefaultButton.Off"
+            self._checked_color = checked_color or "DefaultButton.On"
             self._checked = False
-            self._checked_listener = control._event_listeners.get('checked', None)
+            self._checked_listener = control._event_listeners.get("checked", None)
             self._on_checked = nop
 
         def _get_is_checked(self):
@@ -457,7 +453,7 @@ class RadioButtonControl(Control):
                 if checked:
                     if not self._checked:
                         self.is_checked = True
-                super(RadioButtonControl.State, self)._on_value(value, *a, **k)
+                (super(RadioButtonControl.State, self)._on_value)(value, *a, **k)
 
         def _notify_checked(self):
             if self._checked:
@@ -475,20 +471,20 @@ class RadioButtonControl(Control):
 
 class EncoderControl(Control):
     TOUCH_TIME = 0.5
-    touched = control_event('touched')
-    released = control_event('released')
+    touched = control_event("touched")
+    released = control_event("released")
 
     class State(Control.State):
 
         def __init__(self, control=None, manager=None, *a, **k):
             (super(EncoderControl.State, self).__init__)(control, manager, *a, **k)
             self._is_touched = False
-            self._touched_listener = control._event_listeners.get('touched', None)
-            self._released_listener = control._event_listeners.get('released', None)
+            self._touched_listener = control._event_listeners.get("touched", None)
+            self._released_listener = control._event_listeners.get("released", None)
             self._touch_value_slot = None
             self._timer_based = False
             if self._touched_listener or self._released_listener:
-                self._touch_value_slot = self.register_slot(None, self._on_touch_value, 'touch_value')
+                self._touch_value_slot = self.register_slot(None, self._on_touch_value, "touch_value")
 
         @lazy_attribute
         def _release_task(self):
@@ -505,7 +501,7 @@ class EncoderControl(Control):
             if self._touch_value_slot:
                 self._touch_value_slot.subject = control_element
             if control_element:
-                if old_hasattr(control_element, 'is_pressed'):
+                if old_hasattr(control_element, "is_pressed"):
                     if control_element.is_pressed():
                         self._touch_encoder()
 
@@ -532,9 +528,8 @@ class EncoderControl(Control):
                     self._timer_based = True
                     self._touch_encoder()
                     self._release_task.restart()
-                else:
-                    if self._timer_based:
-                        self._release_task.restart()
+                elif self._timer_based:
+                    self._release_task.restart()
                 if self._value_listener:
                     if self._control_element:
                         normalized_value = self._control_element.normalize_value(value)
@@ -628,7 +623,7 @@ class ControlList(Control):
         def _set_unavailable_color(self, value):
             self._unavailable_color = value
             control_elements = self._control_elements or []
-            for control, element in zip_longest(self._controls, control_elements):
+            for (control, element) in zip_longest(self._controls, control_elements):
                 if not control:
                     if element:
                         self._send_unavailable_color(element)
@@ -648,7 +643,7 @@ class ControlList(Control):
             control = (self._control_type)(*self._extra_args, **self._extra_kws)
             control._event_listeners = self._event_listeners
             control_state = control._get_state(self._manager)
-            if not old_hasattr(control_state, 'index'):
+            if not old_hasattr(control_state, "index"):
                 control_state.index = index
             else:
                 raise RuntimeError("Cannot set 'index' attribute. Attribute already set.")
@@ -671,7 +666,7 @@ class ControlList(Control):
                     self._send_unavailable_color(element)
 
         def _send_unavailable_color(self, element):
-            if old_hasattr(element, 'set_light'):
+            if old_hasattr(element, "set_light"):
                 element.set_light(self._unavailable_color)
 
         def __getitem__(self, index):
@@ -747,7 +742,7 @@ class MatrixControl(ControlList):
         def _make_control(self, index):
             control = super(MatrixControl.State, self)._make_control(index)
             control_state = control._get_state(self._manager)
-            if not old_hasattr(control_state, 'coordinate'):
+            if not old_hasattr(control_state, "coordinate"):
                 control_state.coordinate = (int(old_div(index, self.width)),
                  index % self.width)
             else:
@@ -756,20 +751,18 @@ class MatrixControl(ControlList):
 
         def set_control_element(self, control_elements):
             dimensions = (None, None)
-            if old_hasattr(control_elements, 'width') and old_hasattr(control_elements, 'height'):
+            if old_hasattr(control_elements, "width") and old_hasattr(control_elements, "height"):
                 dimensions = (control_elements.height(), control_elements.width())
                 if not self._dynamic_create:
                     control_elements = [control_elements.get_button(col, row) for row, col in product(range(self.height), range(self.width))]
-            else:
-                if is_matrix(control_elements):
-                    dimensions = (
-                     len(control_elements), len(first(control_elements)))
-                    if not self._dynamic_create:
-                        control_elements = [row[0:self.width] for row in control_elements]
-                    control_elements = [_ for _ in flatten(control_elements)]
-                else:
-                    if control_elements is not None:
-                        raise RuntimeError('Control Elements must be a matrix')
+            elif is_matrix(control_elements):
+                dimensions = (
+                 len(control_elements), len(first(control_elements)))
+                if not self._dynamic_create:
+                    control_elements = [row[0:self.width] for row in control_elements]
+                control_elements = [_ for _ in flatten(control_elements)]
+            elif control_elements is not None:
+                raise RuntimeError("Control Elements must be a matrix")
             if self._dynamic_create:
                 if None not in dimensions:
                     self._dimensions = dimensions

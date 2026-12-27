@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, str
-from future.utils import raise_
 from itertools import repeat
 from .ControlElement import ControlElementClient
 from .Disconnectable import Disconnectable
@@ -40,14 +37,14 @@ class LayerClient(ControlElementClient):
             control_element = None
         for name in names:
             try:
-                handler = getattr(owner, 'set_' + name)
+                handler = getattr(owner, "set_" + name)
             except AttributeError:
                 try:
                     control = getattr(owner, name)
                     handler = control.set_control_element
                 except AttributeError:
-                    if name[0] != '_':
-                        raise_(UnhandledControlError, 'Component %s has no handler for control_element %s' % (
+                    if name[0] != "_":
+                        raise UnhandledControlError("Component %s has no handler for control_element %s" % (
                          str(owner), name))
                     else:
                         handler = nop
@@ -86,7 +83,7 @@ class Layer(LayerBase, ExclusiveResource):
         self._name_to_controls = dict(zip(iter(controls.keys()), repeat(None)))
         self._control_to_names = dict()
         self._control_clients = dict()
-        for name, control in controls.items():
+        for (name, control) in controls.items():
             self._control_to_names.setdefault(control, []).append(name)
 
     def __add__(self, other):
@@ -117,7 +114,7 @@ class Layer(LayerBase, ExclusiveResource):
 
     def on_received(self, client, *a, **k):
         for control in self._control_to_names.keys():
-            k.setdefault('priority', self._priority)
+            k.setdefault("priority", self._priority)
             (control.resource.grab)(self._get_control_client(client), *a, **k)
 
     def on_lost(self, client):

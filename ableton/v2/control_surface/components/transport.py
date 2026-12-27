@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 from functools import partial
 import Live
@@ -12,12 +11,12 @@ TEMPO_FINE_RANGE = 2.56
 SEEK_SPEED = 10.0
 
 class TransportComponent(Component):
-    play_button = ToggleButtonControl(toggled_color='Transport.PlayOn',
-      untoggled_color='Transport.PlayOff')
+    play_button = ToggleButtonControl(toggled_color="Transport.PlayOn",
+      untoggled_color="Transport.PlayOff")
     stop_button = ButtonControl()
     continue_playing_button = ButtonControl()
-    tap_tempo_button = ButtonControl(color='DefaultButton.On',
-      pressed_color='DefaultButton.Off')
+    tap_tempo_button = ButtonControl(color="DefaultButton.On",
+      pressed_color="DefaultButton.Off")
 
     def __init__(self, *a, **k):
         (super(TransportComponent, self).__init__)(*a, **k)
@@ -33,20 +32,20 @@ class TransportComponent(Component):
         self._end_undo_step_task = self._tasks.add(task.sequence(task.wait(1.5), task.run(self.song.end_undo_step)))
         self._end_undo_step_task.kill()
         song = self.song
-        self._loop_toggle = ToggleComponent('loop', song, parent=self)
-        self._punch_in_toggle = ToggleComponent('punch_in',
+        self._loop_toggle = ToggleComponent("loop", song, parent=self)
+        self._punch_in_toggle = ToggleComponent("punch_in",
           song, is_momentary=True, parent=self)
-        self._punch_out_toggle = ToggleComponent('punch_out',
+        self._punch_out_toggle = ToggleComponent("punch_out",
           song, is_momentary=True, parent=self)
-        self._record_toggle = ToggleComponent('record_mode', song, parent=self)
-        self._nudge_down_toggle = ToggleComponent('nudge_down',
+        self._record_toggle = ToggleComponent("record_mode", song, parent=self)
+        self._nudge_down_toggle = ToggleComponent("nudge_down",
           song, is_momentary=True, parent=self)
-        self._nudge_up_toggle = ToggleComponent('nudge_up',
+        self._nudge_up_toggle = ToggleComponent("nudge_up",
           song, is_momentary=True, parent=self)
-        self._metronome_toggle = ToggleComponent('metronome', song, parent=self)
-        self._arrangement_overdub_toggle = ToggleComponent('arrangement_overdub',
+        self._metronome_toggle = ToggleComponent("metronome", song, parent=self)
+        self._arrangement_overdub_toggle = ToggleComponent("arrangement_overdub",
           song, parent=self)
-        self._overdub_toggle = ToggleComponent('overdub', song, parent=self)
+        self._overdub_toggle = ToggleComponent("overdub", song, parent=self)
         self._TransportComponent__on_is_playing_changed.subject = song
         self._TransportComponent__on_is_playing_changed()
 
@@ -58,7 +57,7 @@ class TransportComponent(Component):
         else:
             song.stop_playing()
 
-    @listens('is_playing')
+    @listens("is_playing")
     def __on_is_playing_changed(self):
         self._update_button_states()
 
@@ -147,7 +146,7 @@ class TransportComponent(Component):
             self._fine_tempo_needs_pickup = True
             self._prior_fine_tempo_value = -1
 
-    @listens('value')
+    @listens("value")
     def __ffwd_value_slot(self, value):
         self._ffwd_value(value)
 
@@ -156,11 +155,10 @@ class TransportComponent(Component):
             self._ffwd_task.kill()
             if value:
                 self._ffwd_task = self._tasks.add(partial(self._move_current_song_time, SEEK_SPEED))
-        else:
-            if self.is_enabled():
-                self.song.current_song_time += 1
+        elif self.is_enabled():
+            self.song.current_song_time += 1
 
-    @listens('value')
+    @listens("value")
     def __rwd_value_slot(self, value):
         self._rwd_value(value)
 
@@ -169,10 +167,9 @@ class TransportComponent(Component):
             self._rwd_task.kill()
             if value:
                 self._rwd_task = self._tasks.add(partial(self._move_current_song_time, -SEEK_SPEED))
-        else:
-            if self.is_enabled():
-                song = self.song
-                song.current_song_time = max(0.0, song.current_song_time - 1)
+        elif self.is_enabled():
+            song = self.song
+            song.current_song_time = max(0.0, song.current_song_time - 1)
 
     def _move_current_song_time(self, speed, delta):
         song = self.song
@@ -186,13 +183,13 @@ class TransportComponent(Component):
         self._end_undo_step_task.restart()
         self.song.tap_tempo()
 
-    @listens('value')
+    @listens("value")
     def __tempo_value(self, value):
         if self.is_enabled():
             fraction = old_div(TEMPO_TOP - TEMPO_BOTTOM, 127.0)
             self.song.tempo = fraction * value + TEMPO_BOTTOM
 
-    @listens('value')
+    @listens("value")
     def __tempo_fine_value(self, value):
         if self.is_enabled():
             if self._fine_tempo_needs_pickup:

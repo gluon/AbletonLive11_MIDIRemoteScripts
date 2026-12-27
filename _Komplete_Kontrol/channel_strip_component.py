@@ -1,12 +1,10 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import round, str
 import re
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.components import ChannelStripComponent as ChannelStripComponentBase
 from ableton.v2.control_surface.control import SendValueControl
 from ableton.v2.control_surface.elements import DisplayDataSource
 from .sysex import DEFAULT_TRACK_TYPE_VALUE, EMPTY_TRACK_TYPE_VALUE, MASTER_TRACK_TYPE_VALUE
-volume_pattern = re.compile('-*\\d+.\\d+')
+volume_pattern = re.compile("-*\\d+.\\d+")
 
 class ChannelStripComponent(ChannelStripComponentBase):
     track_type_display = SendValueControl()
@@ -49,34 +47,34 @@ class ChannelStripComponent(ChannelStripComponentBase):
         super(ChannelStripComponent, self)._on_solo_changed()
         self.track_solo_display.value = int(self._track.solo) if (liveobj_valid(self._track)) and (self._track != self.song.master_track) else 0
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         selected_track = self.song.view.selected_track
         self.track_selection_display.value = int(self._track == selected_track) if liveobj_valid(self._track) else 0
 
-    @listens('muted_via_solo')
+    @listens("muted_via_solo")
     def __on_muted_via_solo_changed(self):
         self.track_muted_via_solo_display.value = int(self._track.muted_via_solo) if (liveobj_valid(self._track)) and (self._track != self.song.master_track) else 0
 
-    @listens('value')
+    @listens("value")
     def __on_volume_value_changed(self):
         self._update_track_volume_data_source()
 
-    @listens('value')
+    @listens("value")
     def __on_panning_value_changed(self):
         self._update_track_panning_data_source()
 
     def _update_track_volume_data_source(self):
-        volume_string = ''
+        volume_string = ""
         if liveobj_valid(self._track):
             volume_string = str(self._track.mixer_device.volume)
-            found_string = ''.join(volume_pattern.findall(volume_string))
+            found_string = "".join(volume_pattern.findall(volume_string))
             if found_string:
-                volume_string = '%s dB' % round(float(found_string), 1)
+                volume_string = "%s dB" % round(float(found_string), 1)
         self._track_volume_data_source.set_display_string(volume_string)
 
     def _update_track_panning_data_source(self):
-        pan_string = ''
+        pan_string = ""
         if liveobj_valid(self._track):
             pan_string = str(self._track.mixer_device.panning)
         self._track_panning_data_source.set_display_string(pan_string)

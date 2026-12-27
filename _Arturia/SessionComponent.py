@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Control import EncoderControl
 from _Framework.SessionComponent import SessionComponent as SessionComponentBase
 
@@ -22,10 +21,9 @@ class SessionComponent(SessionComponentBase):
         current_index = list(all_scenes).index(selected_scene)
         if value > 0 and selected_scene != all_scenes[-1]:
             self.song().view.selected_scene = all_scenes[current_index + 1]
-        else:
-            if value < 0:
-                if selected_scene != all_scenes[0]:
-                    self.song().view.selected_scene = all_scenes[current_index - 1]
+        elif value < 0:
+            if selected_scene != all_scenes[0]:
+                self.song().view.selected_scene = all_scenes[current_index - 1]
 
     def on_selected_scene_changed(self):
         super(SessionComponent, self).on_selected_scene_changed()

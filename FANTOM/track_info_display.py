@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.base import depends
 from .simple_display import SimpleDisplayElement, adjust_string, as_ascii
 from .sysex import NAME_LENGTH, NAME_TERMINATOR
@@ -15,7 +14,7 @@ class TrackInfoDisplayElement(SimpleDisplayElement):
 
     @depends(song=None)
     def __init__(self, *a, **k):
-        self.song = k.pop('song')
+        self.song = k.pop("song")
         (super().__init__)(*a, **k)
 
     def display_data(self, data):

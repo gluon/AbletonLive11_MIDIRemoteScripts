@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from .colors import Rgb, create_color_for_liveobj
 

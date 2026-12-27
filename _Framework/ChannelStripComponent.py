@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import chain
 import Live
 from .ControlSurfaceComponent import ControlSurfaceComponent
@@ -63,27 +61,27 @@ class ChannelStripComponent(ControlSurfaceComponent):
 
         def make_property_slot(name, alias=None):
             alias = alias or name
-            return self.register_slot(None, getattr(self, '_on_%s_changed' % alias), name)
+            return self.register_slot(None, getattr(self, "_on_%s_changed" % alias), name)
 
         self._track_property_slots = [
-         make_property_slot('mute'),
-         make_property_slot('solo'),
-         make_property_slot('arm'),
-         make_property_slot('input_routing_type', 'input_routing'),
-         make_property_slot('name', 'track_name')]
+         make_property_slot("mute"),
+         make_property_slot("solo"),
+         make_property_slot("arm"),
+         make_property_slot("input_routing_type", "input_routing"),
+         make_property_slot("name", "track_name")]
         self._mixer_device_property_slots = [
-         make_property_slot('crossfade_assign', 'cf_assign'),
-         make_property_slot('sends')]
+         make_property_slot("crossfade_assign", "cf_assign"),
+         make_property_slot("sends")]
 
         def make_button_slot(name):
-            return self.register_slot(None, getattr(self, '_%s_value' % name), 'value')
+            return self.register_slot(None, getattr(self, "_%s_value" % name), "value")
 
-        self._select_button_slot = make_button_slot('select')
-        self._mute_button_slot = make_button_slot('mute')
-        self._solo_button_slot = make_button_slot('solo')
-        self._arm_button_slot = make_button_slot('arm')
-        self._shift_button_slot = make_button_slot('shift')
-        self._crossfade_toggle_slot = make_button_slot('crossfade_toggle')
+        self._select_button_slot = make_button_slot("select")
+        self._mute_button_slot = make_button_slot("mute")
+        self._solo_button_slot = make_button_slot("solo")
+        self._arm_button_slot = make_button_slot("arm")
+        self._shift_button_slot = make_button_slot("shift")
+        self._crossfade_toggle_slot = make_button_slot("crossfade_toggle")
 
     def disconnect(self):
         ChannelStripComponent._active_instances.remove(self)
@@ -99,7 +97,7 @@ class ChannelStripComponent(ControlSurfaceComponent):
         for control in self._all_controls():
             release_control(control)
 
-        self._track_name_data_source.set_display_string('')
+        self._track_name_data_source.set_display_string("")
         self._select_button = None
         self._mute_button = None
         self._solo_button = None
@@ -141,7 +139,7 @@ class ChannelStripComponent(ControlSurfaceComponent):
         reset_button(button)
 
     def _update_track_name_data_source(self):
-        self._track_name_data_source.set_display_string(self._track.name if self._track != None else ' - ')
+        self._track_name_data_source.set_display_string(self._track.name if self._track != None else " - ")
 
     def set_send_controls(self, controls):
         for control in list(self._send_controls or []):
@@ -251,16 +249,17 @@ class ChannelStripComponent(ControlSurfaceComponent):
                         send_control.connect_to(self._track.mixer_device.sends[index])
                     else:
                         send_control.release_parameter()
-                        self._empty_control_slots.register_slot(send_control, nop, 'value')
+                        self._empty_control_slots.register_slot(send_control, nop, "value")
                 index += 1
 
     def _all_controls(self):
-        return [self._pan_control, self._volume_control] + list(self._send_controls or [])
+        return [
+         self._pan_control, self._volume_control] + list(self._send_controls or [])
 
     def _disconnect_parameters(self):
         for control in self._all_controls():
             release_control(control)
-            self._empty_control_slots.register_slot(control, nop, 'value')
+            self._empty_control_slots.register_slot(control, nop, "value")
 
     def update(self):
         super(ChannelStripComponent, self).update()
@@ -296,8 +295,10 @@ class ChannelStripComponent(ControlSurfaceComponent):
     def update_solo_state(self, solo_exclusive, new_value, respect_multi_selection, track):
         if track == self._track or respect_multi_selection and track.is_part_of_selection:
             track.solo = new_value
-        elif solo_exclusive and track.solo:
-            track.solo = False
+        else:
+            if solo_exclusive:
+                if track.solo:
+                    track.solo = False
 
     def _solo_value(self, value):
         if self.is_enabled():
@@ -340,34 +341,37 @@ class ChannelStripComponent(ControlSurfaceComponent):
             self.update()
 
     def _on_mute_changed(self):
-        if self.is_enabled() and self._mute_button != None:
-            if self._track != None or self.empty_color == None:
-                if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.mute != self._invert_mute_feedback:
-                    self._mute_button.turn_on()
+        if self.is_enabled():
+            if self._mute_button != None:
+                if self._track != None or self.empty_color == None:
+                    if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.mute != self._invert_mute_feedback:
+                        self._mute_button.turn_on()
+                    else:
+                        self._mute_button.turn_off()
                 else:
-                    self._mute_button.turn_off()
-            else:
-                self._mute_button.set_light(self.empty_color)
+                    self._mute_button.set_light(self.empty_color)
 
     def _on_solo_changed(self):
-        if self.is_enabled() and self._solo_button != None:
-            if self._track != None or self.empty_color == None:
-                if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.solo:
-                    self._solo_button.turn_on()
+        if self.is_enabled():
+            if self._solo_button != None:
+                if self._track != None or self.empty_color == None:
+                    if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.solo:
+                        self._solo_button.turn_on()
+                    else:
+                        self._solo_button.turn_off()
                 else:
-                    self._solo_button.turn_off()
-            else:
-                self._solo_button.set_light(self.empty_color)
+                    self._solo_button.set_light(self.empty_color)
 
     def _on_arm_changed(self):
-        if self.is_enabled() and self._arm_button != None:
-            if self._track != None or self.empty_color == None:
-                if self._track in self.song().tracks and self._track.can_be_armed and self._track.arm:
-                    self._arm_button.turn_on()
+        if self.is_enabled():
+            if self._arm_button != None:
+                if self._track != None or self.empty_color == None:
+                    if self._track in self.song().tracks and self._track.can_be_armed and self._track.arm:
+                        self._arm_button.turn_on()
+                    else:
+                        self._arm_button.turn_off()
                 else:
-                    self._arm_button.turn_off()
-            else:
-                self._arm_button.set_light(self.empty_color)
+                    self._arm_button.set_light(self.empty_color)
 
     def _on_track_name_changed(self):
         if self._track != None:

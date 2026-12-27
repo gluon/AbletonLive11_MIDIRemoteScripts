@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import liveobj_valid
 from ableton.v2.control_surface.control import ControlList, SendValueControl
 from novation.launchpad_elements import SESSION_WIDTH

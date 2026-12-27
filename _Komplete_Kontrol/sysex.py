@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface import midi
 HEADER = (
  midi.SYSEX_START, 0, 33, 9, 0, 0, 68, 67, 1, 0)

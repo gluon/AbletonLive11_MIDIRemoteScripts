@@ -1,19 +1,16 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import chr, map, range
 from functools import partial
 from itertools import chain
 import Live
 from _Framework import Task
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.EncoderElement import EncoderElement
-from _Framework.IdentifiableControlSurface import IdentifiableControlSurface
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
+from _Framework.IdentifiableControlSurface import IdentifiableControlSurface as IdentifiableControlSurface
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
-from _Framework.Layer import Layer
-from _Framework.ModesComponent import AddLayerMode, ModeButtonBehaviour, ModesComponent
-from _Framework.SessionComponent import SessionComponent
-from _Framework.SliderElement import SliderElement
+from _Framework.Layer import Layer as Layer
+from _Framework.ModesComponent import AddLayerMode, ModesComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
 from _Framework.SubjectSlot import subject_slot
-from _Framework.Util import nop
 from .ButtonElement import ButtonElement
 from .DeviceComponent import DeviceComponent, DeviceModeComponent
 from .MixerComponent import MixerComponent
@@ -67,32 +64,32 @@ class LaunchControlXL(IdentifiableControlSurface):
             return SliderElement(MIDI_CC_TYPE, LIVE_CHANNEL, identifier, name=name)
 
         self._send_encoders = ButtonMatrixElement(rows=[
-         [make_encoder(13 + i, 'Top_Send_%d' % (i + 1)) for i in range(8)],
-         [make_encoder(29 + i, 'Bottom_Send_%d' % (i + 1)) for i in range(8)]])
+         [make_encoder(13 + i, "Top_Send_%d" % (i + 1)) for i in range(8)],
+         [make_encoder(29 + i, "Bottom_Send_%d" % (i + 1)) for i in range(8)]])
         self._pan_device_encoders = ButtonMatrixElement(rows=[
-         [make_encoder(49 + i, 'Pan_Device_%d' % (i + 1)) for i in range(8)]])
+         [make_encoder(49 + i, "Pan_Device_%d" % (i + 1)) for i in range(8)]])
         self._volume_faders = ButtonMatrixElement(rows=[
-         [make_slider(77 + i, 'Volume_%d' % (i + 1)) for i in range(8)]])
-        self._pan_device_mode_button = make_button(105, 'Pan_Device_Mode', MIDI_NOTE_TYPE)
-        self._mute_mode_button = make_button(106, 'Mute_Mode', MIDI_NOTE_TYPE)
-        self._solo_mode_button = make_button(107, 'Solo_Mode', MIDI_NOTE_TYPE)
-        self._arm_mode_button = make_button(108, 'Arm_Mode', MIDI_NOTE_TYPE)
-        self._up_button = make_button(104, 'Up')
-        self._down_button = make_button(105, 'Down')
-        self._left_button = make_button(106, 'Track_Left')
-        self._right_button = make_button(107, 'Track_Right')
+         [make_slider(77 + i, "Volume_%d" % (i + 1)) for i in range(8)]])
+        self._pan_device_mode_button = make_button(105, "Pan_Device_Mode", MIDI_NOTE_TYPE)
+        self._mute_mode_button = make_button(106, "Mute_Mode", MIDI_NOTE_TYPE)
+        self._solo_mode_button = make_button(107, "Solo_Mode", MIDI_NOTE_TYPE)
+        self._arm_mode_button = make_button(108, "Arm_Mode", MIDI_NOTE_TYPE)
+        self._up_button = make_button(104, "Up")
+        self._down_button = make_button(105, "Down")
+        self._left_button = make_button(106, "Track_Left")
+        self._right_button = make_button(107, "Track_Right")
         self._select_buttons = ButtonMatrixElement(rows=[
-         make_button_list(chain(range(41, 45), range(57, 61)), 'Track_Select_%d')])
+         make_button_list(chain(range(41, 45), range(57, 61)), "Track_Select_%d")])
         self._state_buttons = ButtonMatrixElement(rows=[
-         make_button_list(chain(range(73, 77), range(89, 93)), 'Track_State_%d')])
+         make_button_list(chain(range(73, 77), range(89, 93)), "Track_State_%d")])
         self._send_encoder_lights = ButtonMatrixElement(rows=[
          make_button_list([
-          13,29,45,61,77,93,109,125], 'Top_Send_Encoder_Light_%d'),
+          13,29,45,61,77,93,109,125], "Top_Send_Encoder_Light_%d"),
          make_button_list([
-          14,30,46,62,78,94,110,126], 'Bottom_Send_Encoder_Light_%d')])
+          14,30,46,62,78,94,110,126], "Bottom_Send_Encoder_Light_%d")])
         self._pan_device_encoder_lights = ButtonMatrixElement(rows=[
          make_button_list([
-          15,31,47,63,79,95,111,127], 'Pan_Device_Encoder_Light_%d')])
+          15,31,47,63,79,95,111,127], "Pan_Device_Encoder_Light_%d")])
 
     def _create_mixer(self):
         mixer = MixerComponent(NUM_TRACKS, is_enabled=True, auto_name=True)
@@ -106,16 +103,16 @@ class LaunchControlXL(IdentifiableControlSurface):
           pan_lights=(self._pan_device_encoder_lights))
         mixer.on_send_index_changed = partial(self._show_controlled_sends_message, mixer)
         for channel_strip in map(mixer.channel_strip, range(NUM_TRACKS)):
-            channel_strip.empty_color = 'Mixer.NoTrack'
+            channel_strip.empty_color = "Mixer.NoTrack"
 
         mixer_modes = ModesComponent()
-        mixer_modes.add_mode('mute', [AddLayerMode(mixer, Layer(mute_buttons=(self._state_buttons)))])
-        mixer_modes.add_mode('solo', [AddLayerMode(mixer, Layer(solo_buttons=(self._state_buttons)))])
-        mixer_modes.add_mode('arm', [AddLayerMode(mixer, Layer(arm_buttons=(self._state_buttons)))])
+        mixer_modes.add_mode("mute", [AddLayerMode(mixer, Layer(mute_buttons=(self._state_buttons)))])
+        mixer_modes.add_mode("solo", [AddLayerMode(mixer, Layer(solo_buttons=(self._state_buttons)))])
+        mixer_modes.add_mode("arm", [AddLayerMode(mixer, Layer(arm_buttons=(self._state_buttons)))])
         mixer_modes.layer = Layer(mute_button=(self._mute_mode_button),
           solo_button=(self._solo_mode_button),
           arm_button=(self._arm_mode_button))
-        mixer_modes.selected_mode = 'mute'
+        mixer_modes.selected_mode = "mute"
         return mixer
 
     def _create_session(self):
@@ -128,13 +125,13 @@ class LaunchControlXL(IdentifiableControlSurface):
         self._on_session_offset_changed.subject = session
         return session
 
-    @subject_slot('offset')
+    @subject_slot("offset")
     def _on_session_offset_changed(self):
         session = self._on_session_offset_changed.subject
         self._show_controlled_tracks_message(session)
 
     def _create_device(self):
-        device = DeviceComponent(name='Device_Component',
+        device = DeviceComponent(name="Device_Component",
           is_enabled=False,
           device_selection_follows_track_selection=True)
         device.layer = Layer(parameter_controls=(self._pan_device_encoders),
@@ -154,20 +151,21 @@ class LaunchControlXL(IdentifiableControlSurface):
     def _show_controlled_sends_message(self, mixer):
         if mixer.send_index is not None:
             send_index = mixer.send_index
-            send_name1 = chr(ord('A') + send_index)
+            send_name1 = chr(ord("A") + send_index)
             if send_index + 1 < mixer.num_sends:
-                send_name2 = chr(ord('A') + send_index + 1)
-                self.show_message('Controlling Send %s and %s' % (send_name1, send_name2))
+                send_name2 = chr(ord("A") + send_index + 1)
+                self.show_message("Controlling Send %s and %s" % (send_name1, send_name2))
             else:
-                self.show_message('Controlling Send %s' % send_name1)
+                self.show_message("Controlling Send %s" % send_name1)
 
     def _show_controlled_tracks_message(self, session):
-        start = session.track_offset() + 1
+        start = session.track_offset()
         end = min(start + 8, len(session.tracks_to_use()))
+        start += 1
         if start < end:
-            self.show_message('Controlling Track %d to %d' % (start, end))
+            self.show_message("Controlling Track %d to %d" % (start, end))
         else:
-            self.show_message('Controlling Track %d' % start)
+            self.show_message("Controlling Track %d" % start)
 
     def _send_live_template(self):
         self._send_midi(LIVE_TEMPLATE_SYSEX)

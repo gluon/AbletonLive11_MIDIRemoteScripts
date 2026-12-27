@@ -1,10 +1,10 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import EventObject, listenable_property, listens, liveobj_valid, nop, old_hasattr
 
 def to_midi_value(int_or_color):
     if old_hasattr(int_or_color, 'midi_value'):
         return int_or_color.midi_value
-    return int(int_or_color)
+    else:
+        return int(int_or_color)
 
 
 class Color(object):
@@ -52,7 +52,7 @@ class SelectedTrackColor(DynamicColorBase):
         self._SelectedTrackColor__on_color_changed.subject = song_view
         self._SelectedTrackColor__on_color_changed()
 
-    @listens('selected_track.color_index')
+    @listens("selected_track.color_index")
     def __on_color_changed(self, *a):
         self._update_midi_value(self._SelectedTrackColor__on_color_changed.subject.selected_track)
 
@@ -64,7 +64,7 @@ class SelectedClipColor(DynamicColorBase):
         self._SelectedClipColor__on_color_changed.subject = song_view
         self._SelectedClipColor__on_color_changed()
 
-    @listens('detail_clip.color_index')
+    @listens("detail_clip.color_index")
     def __on_color_changed(self, *a):
         view = self._SelectedClipColor__on_color_changed.subject
         self._update_midi_value(view.detail_clip)

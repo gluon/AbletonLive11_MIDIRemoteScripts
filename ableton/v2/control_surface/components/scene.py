@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
 import Live
 from ...base import listens, liveobj_changed, liveobj_valid
 from ..component import Component
@@ -22,16 +20,16 @@ class SceneComponent(Component):
             new_slot = self._create_clip_slot()
             self._clip_slots.append(new_slot)
 
-        self._triggered_color = 'Session.SceneTriggered'
-        self._scene_color = 'Session.Scene'
-        self._no_scene_color = 'Session.NoScene'
+        self._triggered_color = "Session.SceneTriggered"
+        self._scene_color = "Session.Scene"
+        self._no_scene_color = "Session.NoScene"
         self._track_offset = 0
         self._select_button = None
         self._delete_button = None
         self._duplicate_button = None
         self._SceneComponent__on_track_list_changed.subject = session_ring
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_track_list_changed(self):
         self._update_controlled_tracks()
 
@@ -73,7 +71,7 @@ class SceneComponent(Component):
         super(SceneComponent, self).update()
         if liveobj_valid(self._scene) and self.is_enabled():
             clip_slots_to_use = self.build_clip_slot_list()
-            for slot_wrapper, clip_slot in zip(self._clip_slots, clip_slots_to_use):
+            for (slot_wrapper, clip_slot) in zip(self._clip_slots, clip_slots_to_use):
                 slot_wrapper.set_clip_slot(clip_slot)
 
         else:
@@ -93,12 +91,10 @@ class SceneComponent(Component):
         if self._track_offset > 0:
             real_offset = 0
             visible_tracks = 0
-            while visible_tracks < self._track_offset:
-                if len(tracks) > real_offset:
-                    if tracks[real_offset].is_visible:
-                        visible_tracks += 1
-                    else:
-                        real_offset += 1
+            while visible_tracks < self._track_offset and len(tracks) > real_offset:
+                if tracks[real_offset].is_visible:
+                    visible_tracks += 1
+                real_offset += 1
 
             actual_track_offset = real_offset
         return actual_track_offset
@@ -109,9 +105,8 @@ class SceneComponent(Component):
         track_offset = self._determine_actual_track_offset(tracks)
         clip_slots = self._scene.clip_slots
         for _ in self._clip_slots:
-            while len(tracks) > track_offset:
-                if not tracks[track_offset].is_visible:
-                    track_offset += 1
+            while len(tracks) > track_offset and not tracks[track_offset].is_visible:
+                track_offset += 1
 
             if len(clip_slots) > track_offset:
                 slots_to_use.append(clip_slots[track_offset])
@@ -128,15 +123,13 @@ class SceneComponent(Component):
     def _on_launch_button_pressed(self):
         if is_button_pressed(self._select_button):
             self._do_select_scene(self._scene)
-        else:
-            if liveobj_valid(self._scene):
-                if is_button_pressed(self._duplicate_button):
-                    self._do_duplicate_scene(self._scene)
-                else:
-                    if is_button_pressed(self._delete_button):
-                        self._do_delete_scene(self._scene)
-                    else:
-                        self._do_launch_scene(True)
+        elif liveobj_valid(self._scene):
+            if is_button_pressed(self._duplicate_button):
+                self._do_duplicate_scene(self._scene)
+            elif is_button_pressed(self._delete_button):
+                self._do_delete_scene(self._scene)
+            else:
+                self._do_launch_scene(True)
 
     @launch_button.released
     def launch_button(self, value):
@@ -187,19 +180,18 @@ class SceneComponent(Component):
         if self.launch_button.is_momentary:
             self._scene.set_fire_button_state(value != 0)
             launched = value != 0
-        else:
-            if value != 0:
-                self._scene.fire()
-                launched = True
+        elif value != 0:
+            self._scene.fire()
+            launched = True
         if launched:
             if self.song.select_on_launch:
                 self.song.view.selected_scene = self._scene
 
-    @listens('is_triggered')
+    @listens("is_triggered")
     def __on_is_triggered_changed(self):
         self._update_launch_button()
 
-    @listens('color')
+    @listens("color")
     def __on_scene_color_changed(self):
         self._update_launch_button()
 

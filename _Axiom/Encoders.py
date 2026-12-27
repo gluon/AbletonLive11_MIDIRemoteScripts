@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 import Live
 from _Generic.Devices import *
 from .consts import *
@@ -59,46 +57,46 @@ class Encoders(object):
                     param_bank = device_bank[self._Encoders__bank]
                 else:
                     assignment_necessary = False
-        else:
-            pass
-        if assignment_necessary:
-            if self._Encoders__show_bank:
-                self._Encoders__show_bank = False
-                if self._Encoders__selected_device.class_name in list(DEVICE_DICT.keys()):
-                    if len(list(DEVICE_DICT[self._Encoders__selected_device.class_name])) > 1:
-                        if self._Encoders__selected_device.class_name in list(BANK_NAME_DICT.keys()):
-                            bank_names = BANK_NAME_DICT[self._Encoders__selected_device.class_name]
-                            if not bank_names or len(bank_names) > self._Encoders__bank:
-                                bank_name = bank_names[self._Encoders__bank]
-                                self._Encoders__show_bank_select(bank_name)
+            else:
+                pass
+            if assignment_necessary:
+                if self._Encoders__show_bank:
+                    self._Encoders__show_bank = False
+                    if self._Encoders__selected_device.class_name in list(DEVICE_DICT.keys()):
+                        if len(list(DEVICE_DICT[self._Encoders__selected_device.class_name])) > 1:
+                            if self._Encoders__selected_device.class_name in list(BANK_NAME_DICT.keys()):
+                                bank_names = BANK_NAME_DICT[self._Encoders__selected_device.class_name]
+                                if bank_names and len(bank_names) > self._Encoders__bank:
+                                    bank_name = bank_names[self._Encoders__bank]
+                                    self._Encoders__show_bank_select(bank_name)
+                            else:
+                                self._Encoders__show_bank_select('Best of Parameters')
                         else:
-                            self._Encoders__show_bank_select('Best of Parameters')
-                    else:
-                        self._Encoders__show_bank_select('Bank' + str(self._Encoders__bank + 1))
-            free_encoders = 0
-            for encoder in range(8):
-                parameter_index = encoder + self._Encoders__bank * 8
-                if len(device_parameters) + free_encoders >= parameter_index:
-                    feedback_rule.channel = 0
-                    feedback_rule.cc_no = AXIOM_ENCODERS[encoder]
-                    feedback_rule.cc_value_map = tuple()
-                    feedback_rule.delay_in_ms = -1.0
-                    parameter = 0
-                    if param_bank:
-                        if param_bank[encoder] != '':
-                            parameter = get_parameter_by_name(self._Encoders__selected_device, param_bank[encoder])
-                        else:
-                            free_encoders += 1
-                    else:
-                        if len(device_parameters) > parameter_index:
+                            self._Encoders__show_bank_select('Bank' + str(self._Encoders__bank + 1))
+                free_encoders = 0
+                for encoder in range(8):
+                    parameter_index = encoder + self._Encoders__bank * 8
+                    if len(device_parameters) + free_encoders >= parameter_index:
+                        feedback_rule.channel = 0
+                        feedback_rule.cc_no = AXIOM_ENCODERS[encoder]
+                        feedback_rule.cc_value_map = tuple()
+                        feedback_rule.delay_in_ms = -1.0
+                        parameter = 0
+                        if param_bank:
+                            if param_bank[encoder] != '':
+                                parameter = get_parameter_by_name(self._Encoders__selected_device, param_bank[encoder])
+                            else:
+                                free_encoders += 1
+                        elif len(device_parameters) > parameter_index:
                             parameter = device_parameters[parameter_index]
-                    if parameter:
-                        Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, 15, AXIOM_ENCODERS[encoder], Live.MidiMap.MapMode.relative_smooth_binary_offset, feedback_rule, not avoid_takeover)
-                    else:
-                        if not param_bank:
+                        if parameter:
+                            Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, 15, AXIOM_ENCODERS[encoder], Live.MidiMap.MapMode.relative_smooth_binary_offset, feedback_rule, not avoid_takeover)
+                        elif not param_bank:
                             break
+                    else:
+                        break
                 else:
-                    break
+                    pass
 
         else:
             pass

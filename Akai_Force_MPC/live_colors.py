@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface.elements import Color
 COLOR_INDICES_TO_RGB_COLORS = {0:Color((127, 74, 83)), 
  1:Color((127, 82, 20)), 

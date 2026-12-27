@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object
 from functools import partial, reduce
 from .Proxy import Proxy
 from .Util import NamedTuple, first, index_if, nop
@@ -16,8 +14,7 @@ class Resource(object):
     def get_owner(self):
         raise NotImplementedError
 
-    owner = property(lambda self: self.get_owner()
-)
+    owner = property((lambda self: self.get_owner()))
 
 
 class CompoundResource(Resource):
@@ -85,10 +82,10 @@ class ExclusiveResource(Resource):
         return self._owner
 
     def on_received(self, client, *a, **k):
-        raise NotImplemented('Override or pass callback')
+        raise NotImplemented("Override or pass callback")
 
     def on_lost(self, client):
-        raise NotImplemented('Override or pass callback')
+        raise NotImplemented("Override or pass callback")
 
 
 class SharedResource(Resource):
@@ -120,10 +117,10 @@ class SharedResource(Resource):
         pass
 
     def on_received(self, client, *a, **k):
-        raise NotImplemented('Override or pass callback')
+        raise NotImplemented("Override or pass callback")
 
     def on_lost(self, client):
-        raise NotImplemented('Override or pass callback')
+        raise NotImplemented("Override or pass callback")
 
 
 class StackingResource(Resource):
@@ -169,17 +166,15 @@ class StackingResource(Resource):
         return result
 
     def release_all(self):
-        for client, _ in list(self._clients):
+        for (client, _) in list(self._clients):
             self.release(client)
 
     def _add_client(self, client, priority):
-        idx = index_if(lambda _StackingResource__p: _StackingResource__p[1] > priority
-, self._clients)
+        idx = index_if((lambda _StackingResource__p: _StackingResource__p[1] > priority), self._clients)
         self._clients.insert(idx, (client, priority))
 
     def _remove_client(self, client):
-        idx = index_if(lambda c__: c__[0] == client
-, self._clients)
+        idx = index_if((lambda c__: c__[0] == client), self._clients)
         if idx != len(self._clients):
             del self._clients[idx]
             return True
@@ -212,10 +207,10 @@ class StackingResource(Resource):
         return self._owners
 
     def on_received(self, client):
-        raise NotImplemented('Override or pass callback')
+        raise NotImplemented("Override or pass callback")
 
     def on_lost(self, client):
-        raise NotImplemented('Override or pass callback')
+        raise NotImplemented("Override or pass callback")
 
     def release_stacked(self):
         clients = self.clients
@@ -244,15 +239,15 @@ class ProxyResource(Proxy):
         self._client_wrapper = client_wrapper
 
     def grab(self, client, *a, **k):
-        (self.__getattr__('grab'))(self._client_wrapper.wrap(client), *a, **k)
+        (self.__getattr__("grab"))(self._client_wrapper.wrap(client), *a, **k)
 
     def release(self, client, *a, **k):
-        (self.__getattr__('release'))(self._client_wrapper.wrap(client), *a, **k)
+        (self.__getattr__("release"))(self._client_wrapper.wrap(client), *a, **k)
 
     @property
     def owner(self):
-        return self._client_wrapper.unwrap(self.__getattr__('owner'))
+        return self._client_wrapper.unwrap(self.__getattr__("owner"))
 
     @property
     def owners(self):
-        return list(map(self._client_wrapper.unwrap, self.__getattr__('owners')))
+        return list(map(self._client_wrapper.unwrap, self.__getattr__("owners")))

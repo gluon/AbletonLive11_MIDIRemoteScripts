@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain, starmap
 from ableton.v2.base import forward_property, listenable_property, listens, liveobj_valid
 from ableton.v2.control_surface import Component
@@ -45,10 +44,10 @@ class StepSeqComponent(Component):
         self._accent_component = AccentComponent(parent=self)
         self._StepSeqComponent__on_accent_mode_changed.subject = self._accent_component
         self._skin = skin
-        self._playhead_color = 'NoteEditor.Playhead'
+        self._playhead_color = "NoteEditor.Playhead"
 
-    next_loop_page_button = forward_property('_loop_selector')('next_page_button')
-    prev_loop_page_button = forward_property('_loop_selector')('prev_page_button')
+    next_loop_page_button = forward_property("_loop_selector")("next_page_button")
+    prev_loop_page_button = forward_property("_loop_selector")("prev_page_button")
 
     def set_playhead(self, playhead):
         self._playhead = playhead
@@ -66,7 +65,7 @@ class StepSeqComponent(Component):
         return self._playhead_color
 
     def _set_playhead_color(self, value):
-        self._playhead_color = 'NoteEditor.' + value
+        self._playhead_color = "NoteEditor." + value
         self._update_playhead_color()
 
     playhead_color = property(_get_playhead_color, _set_playhead_color)
@@ -87,33 +86,33 @@ class StepSeqComponent(Component):
     def row_start_times(self):
         return self._note_editor.get_row_start_times()
 
-    @listens('index')
+    @listens("index")
     def __on_grid_resolution_changed(self, *a):
         if self.is_enabled():
             self.notify_row_start_times()
             self.notify_step_length()
 
-    @listens('page_index')
+    @listens("page_index")
     def _on_page_index_changed(self):
         if self.is_enabled():
             self.notify_row_start_times()
 
-    @listens('page_length')
+    @listens("page_length")
     def _on_page_length_changed(self):
         if self.is_enabled():
             self.notify_row_start_times()
 
-    @listens('active_steps')
+    @listens("active_steps")
     def _on_active_steps_changed(self):
         if self.is_enabled():
             self.notify_editing_note_regions()
 
-    @listens('modify_all_notes')
+    @listens("modify_all_notes")
     def _on_modify_all_notes_changed(self):
         if self.is_enabled():
             self.notify_editing_note_regions()
 
-    @listens('activated')
+    @listens("activated")
     def __on_accent_mode_changed(self):
         self._note_editor.full_velocity = self._accent_component.activated
 
@@ -170,7 +169,7 @@ class StepSeqComponent(Component):
             self.notify_row_start_times()
             self.notify_step_length()
 
-    @listens('detail_clip')
+    @listens("detail_clip")
     def _on_detail_clip_changed(self):
         clip = self.song.view.detail_clip
         clip = clip if (liveobj_valid(clip)) and (clip.is_midi_clip) else None
@@ -179,13 +178,13 @@ class StepSeqComponent(Component):
         self._loop_selector.set_detail_clip(clip)
         self._playhead_component.set_clip(self._detail_clip)
 
-    @listens('selected_notes')
+    @listens("selected_notes")
     def _on_selected_notes_changed(self, notes):
         if self.is_enabled():
             self._note_editor.editing_notes = notes
             self.notify_editable_pitches()
 
-    @listens('pressed_pads')
+    @listens("pressed_pads")
     def _on_pressed_pads_changed(self, _):
         self._note_editor.modify_all_notes_enabled = len(self._instrument.pressed_pads) > 0
 

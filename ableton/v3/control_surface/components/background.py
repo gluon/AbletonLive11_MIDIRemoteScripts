@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from .. import Component
 from ..controls import ButtonControl, InputControl, RadioButtonGroup
@@ -21,7 +20,7 @@ class BackgroundComponent(Component):
         pass
 
     def __getattr__(self, name):
-        if name.startswith('set_'):
+        if name.startswith("set_"):
             return partial(self._set_element_for_control, name[4:])
         raise AttributeError(name)
 
@@ -39,8 +38,8 @@ class BackgroundComponent(Component):
 
 
 class TranslatingBackgroundComponent(BackgroundComponent):
-    channel_selection_buttons = RadioButtonGroup(unchecked_color='Translation.Channel.NotSelected',
-      checked_color='Translation.Channel.Selected')
+    channel_selection_buttons = RadioButtonGroup(unchecked_color="Translation.Channel.NotSelected",
+      checked_color="Translation.Channel.Selected")
 
     def __init__(self, name='Translating_Background', translation_channel=0, *a, **k):
         (super().__init__)(*a, name=name, **k)
@@ -67,7 +66,7 @@ class ModifierBackgroundComponent(BackgroundComponent):
         (super().__init__)(*a, name=name, control_type=ButtonControl, **k)
 
     def _setup_control_state(self, name, control_state):
-        base_name = self.name.title().replace('_', '')
-        control_name = name.title().replace('_', '')
-        control_state.color = '{}.{}'.format(base_name, control_name)
-        control_state.pressed_color = '{}.{}Pressed'.format(base_name, control_name)
+        base_name = self.name.title().replace("_", "")
+        control_name = name.title().replace("_", "")
+        control_state.color = "{}.{}".format(base_name, control_name)
+        control_state.pressed_color = "{}.{}Pressed".format(base_name, control_name)

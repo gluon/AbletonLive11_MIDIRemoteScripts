@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ChannelStripComponent import ChannelStripComponent
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
 
 class SelectChanStripComponent(ChannelStripComponent):
 
@@ -14,7 +12,9 @@ class SelectChanStripComponent(ChannelStripComponent):
                 if self._track.can_be_armed:
                     track_was_armed = self._track.arm
             ChannelStripComponent._arm_value(self, value)
-            if not self._track != None and self._track.can_be_armed or self._track.arm:
-                if not track_was_armed:
-                    if self._track.view.select_instrument():
-                        self.song().view.selected_track = self._track
+            if self._track != None:
+                if self._track.can_be_armed:
+                    if self._track.arm:
+                        if not track_was_armed:
+                            if self._track.view.select_instrument():
+                                self.song().view.selected_track = self._track

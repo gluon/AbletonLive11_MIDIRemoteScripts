@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 from ...base import EventObject, listens, liveobj_valid, nop
 from ..component import Component
@@ -286,21 +285,21 @@ class ChannelStripComponent(Component):
         self._on_select_button_pressed_delayed(button)
 
     def _on_select_button_pressed_delayed(self, button):
-        return
+        pass
 
     @select_button.released
     def select_button(self, button):
         self._on_select_button_released(button)
 
     def _on_select_button_released(self, button):
-        return
+        pass
 
     @select_button.double_clicked
     def select_button(self, button):
         self._on_select_button_double_clicked(button)
 
     def _on_select_button_double_clicked(self, button):
-        return
+        pass
 
     def _mute_value(self, value):
         if self.is_enabled():

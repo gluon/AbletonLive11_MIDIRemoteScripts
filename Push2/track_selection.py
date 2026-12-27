@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 import Live
 from ableton.v2.base import EventObject, ObservablePropertyAlias, const, depends, flatten, listenable_property, listens, listens_group, liveobj_changed, liveobj_valid, nop, old_hasattr
@@ -13,15 +12,13 @@ def get_chains_recursive(track_or_chain):
     instruments = list(find_instrument_devices(track_or_chain))
     chains = []
     if instruments:
-        if old_hasattr(instruments[0], 'chains'):
+        if old_hasattr(instruments[0], "chains"):
             for chain in instruments[0].chains:
                 chains.append(chain)
                 instruments = list(find_instrument_devices(chain))
-                if instruments:
-                    if old_hasattr(instruments[0], 'chains'):
-                        if instruments[0].is_showing_chains:
-                            nested_chains = get_chains_recursive(chain)
-                            chains.extend(nested_chains)
+                if instruments and old_hasattr(instruments[0], "chains") and instruments[0].is_showing_chains:
+                    nested_chains = get_chains_recursive(chain)
+                    chains.extend(nested_chains)
 
     return chains
 
@@ -30,15 +27,13 @@ def get_racks_recursive(track_or_chain):
     instruments = list(find_instrument_devices(track_or_chain))
     racks = []
     if instruments:
-        if old_hasattr(instruments[0], 'chains'):
+        if old_hasattr(instruments[0], "chains"):
             racks.append(instruments[0])
             for chain in instruments[0].chains:
                 instruments = list(find_instrument_devices(chain))
-                if instruments:
-                    if old_hasattr(instruments[0], 'chains'):
-                        if instruments[0].can_have_chains:
-                            nested_racks = get_racks_recursive(chain)
-                            racks.extend(nested_racks)
+                if instruments and old_hasattr(instruments[0], "chains") and instruments[0].can_have_chains:
+                    nested_racks = get_racks_recursive(chain)
+                    racks.extend(nested_racks)
 
     return racks
 
@@ -72,11 +67,11 @@ class SelectedMixerTrackProvider(EventObject):
         self._on_selected_chain_changed.subject = self._view
         self._on_selected_track_changed()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def _on_selected_track_changed(self):
         self._on_selected_mixer_track_changed()
 
-    @listens('selected_chain')
+    @listens("selected_chain")
     def _on_selected_chain_changed(self):
         self._on_selected_mixer_track_changed()
 
@@ -86,7 +81,7 @@ class SelectedMixerTrackProvider(EventObject):
 
     @selected_mixer_track.setter
     def selected_mixer_track(self, track_or_chain):
-        unwrapped_track = getattr(track_or_chain, 'proxied_object', track_or_chain)
+        unwrapped_track = getattr(track_or_chain, "proxied_object", track_or_chain)
         if liveobj_changed(self._selected_mixer_track, unwrapped_track):
             if isinstance(unwrapped_track, Live.Chain.Chain):
                 self._view.selected_chain = unwrapped_track
@@ -163,7 +158,7 @@ class SessionRingTrackProvider(SessionRingComponent, ItemProvider):
         return self._decorator_factory.decorate_all_mixer_tracks(get_all_mixer_tracks(self.song))
 
     def controlled_tracks(self):
-        return [getattr(track, 'proxied_object', track) for track in self.items]
+        return [getattr(track, "proxied_object", track) for track in self.items]
 
     def set_selected_item_without_updating_view(self, item):
         all_tracks = get_all_mixer_tracks(self.song)
@@ -176,17 +171,17 @@ class SessionRingTrackProvider(SessionRingComponent, ItemProvider):
         if self._artificially_selected_item:
             self.selected_item = self._artificially_selected_item
 
-    @listens_group('is_showing_chains')
+    @listens_group("is_showing_chains")
     def _on_is_showing_chains_changed(self, _):
         self._update_track_list()
 
-    @listens_group('chains')
+    @listens_group("chains")
     def _on_chains_changed(self, _):
         if not self.song.view.selected_track.can_show_chains:
             self.selected_item = self.song.view.selected_track
         self._update_track_list()
 
-    @listens_group('devices')
+    @listens_group("devices")
     def _on_devices_changed(self, _):
         self._update_track_list()
 
@@ -210,11 +205,11 @@ class SessionRingTrackProvider(SessionRingComponent, ItemProvider):
         if clamped_offset != self.track_offset:
             self.track_offset = clamped_offset
 
-    @listens_group('return_chains')
+    @listens_group("return_chains")
     def _on_instrument_return_chains_changed(self, _):
         self._update_track_list()
 
-    @listens('selected_mixer_track')
+    @listens("selected_mixer_track")
     def _on_selected_item_changed(self, _):
         if liveobj_changed(self._selected_item_when_item_artificially_selected, self.song.view.selected_track):
             self._artificially_selected_item = None
@@ -260,15 +255,15 @@ class ViewControlComponent(ViewControlComponentBase):
         scroller = TrackScroller(tracks_provider=(self._track_provider))
         self.register_disconnectable(ObservablePropertyAlias(self,
           property_host=scroller,
-          property_name='scrolled',
-          alias_name='selection_scrolled'))
+          property_name="scrolled",
+          alias_name="selection_scrolled"))
         return scroller
 
-    @listens('items')
+    @listens("items")
     def _on_items_changed(self):
         self._update_track_scroller()
 
-    @listens('selected_item')
+    @listens("selected_item")
     def _on_selected_item_changed(self):
         self._update_track_scroller()
 

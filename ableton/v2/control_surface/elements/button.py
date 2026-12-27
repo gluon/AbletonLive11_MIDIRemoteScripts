@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.builtins import long
 import Live
 from ...base import BooleanContext, const, has_event, in_range, listens, old_hasattr
@@ -49,7 +48,7 @@ class ButtonElement(InputControlElement, ButtonElementMixin):
         self._drawing_via_skin = BooleanContext()
 
     def reset(self):
-        self.set_light('DefaultButton.Disabled')
+        self.set_light("DefaultButton.Disabled")
         self.use_default_message()
         self.suppress_script_forwarding = False
 
@@ -63,16 +62,14 @@ class ButtonElement(InputControlElement, ButtonElementMixin):
         return self._is_momentary and int(self._last_received_value) > 0
 
     def set_light(self, value):
-        if old_hasattr(value, 'draw'):
+        if old_hasattr(value, "draw"):
             value.draw(self)
+        elif type(value) in (int, long) and in_range(value, 0, 128):
+            self.send_value(value)
+        elif isinstance(value, bool):
+            self._set_skin_light("DefaultButton.On" if value else "DefaultButton.Off")
         else:
-            if type(value) in (int, long) and in_range(value, 0, 128):
-                self.send_value(value)
-            else:
-                if isinstance(value, bool):
-                    self._set_skin_light('DefaultButton.On' if value else 'DefaultButton.Off')
-                else:
-                    self._set_skin_light(value)
+            self._set_skin_light(value)
 
     def _set_skin_light(self, value):
         color = None
@@ -80,7 +77,7 @@ class ButtonElement(InputControlElement, ButtonElementMixin):
             color = self._skin[value]
             self._do_draw(color)
         finally:
-            if has_event(color, 'midi_value'):
+            if has_event(color, "midi_value"):
                 self._ButtonElement__on_midi_value_changed.subject = color
             else:
                 self._disconnect_color_listener()
@@ -89,7 +86,7 @@ class ButtonElement(InputControlElement, ButtonElementMixin):
         with self._drawing_via_skin():
             color.draw(self)
 
-    @listens('midi_value')
+    @listens("midi_value")
     def __on_midi_value_changed(self, *a):
         self._do_draw(self._ButtonElement__on_midi_value_changed.subject)
 

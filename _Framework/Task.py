@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, next, object, str
 from past.utils import old_div
 import functools, traceback
 from .Dependency import depends
@@ -97,7 +95,7 @@ class Task(object):
     def _set_parent(self, manager):
         if self._task_manager:
             if manager:
-                raise TaskError('Already attached to: ' + str(self._task_manager))
+                raise TaskError("Already attached to: " + str(self._task_manager))
         self._task_manager = manager
 
     def _task_equivalent(self, other):
@@ -140,9 +138,8 @@ class FuncTask(Task):
         action = self._func(timer)
         if not action or action == KILLED:
             self.kill()
-        else:
-            if action == PAUSED:
-                self.pause()
+        elif action == PAUSED:
+            self.pause()
 
     def _task_equivalent(self, other):
         return self == other or self._func == other or self._equivalent == other
@@ -178,9 +175,8 @@ class GeneratorTask(Task):
 
         if not action or action == KILLED:
             self.kill()
-        else:
-            if action == PAUSED:
-                self.pause()
+        elif action == PAUSED:
+            self.pause()
 
     def _task_equivalent(self, other):
         return self == other or self._orig == other or self._equivalent == other
@@ -221,19 +217,17 @@ class TaskGroup(Task):
                     task.update(timer)
                 except Exception:
                     task.kill()
-                    log_message('Error when executing task')
+                    log_message("Error when executing task")
                     traceback.print_exc()
 
         if self.auto_remove:
-            self._tasks = remove_if(lambda t: t.is_killed
-, self._tasks)
+            self._tasks = remove_if((lambda t: t.is_killed), self._tasks)
         all_killed = len([t for t in self._tasks if t.is_killed]) == self.count
         if self.auto_kill and all_killed:
             self.kill()
-        else:
-            if self.loop:
-                if all_killed:
-                    self.restart()
+        elif self.loop:
+            if all_killed:
+                self.restart()
 
     def add(self, task):
         task = totask(task)
@@ -248,8 +242,7 @@ class TaskGroup(Task):
         task._set_parent(None)
 
     def find(self, task):
-        return find_if(lambda t: t._task_equivalent(task)
-, self._tasks)
+        return find_if((lambda t: t._task_equivalent(task)), self._tasks)
 
     def restart(self):
         super(TaskGroup, self).restart()
@@ -319,8 +312,7 @@ class TimerTask(WaitTask):
 
 class FadeTask(Task):
 
-    def __init__(self, func=lambda x: x
-, duration=1.0, loop=False, init=False, *a, **k):
+    def __init__(self, func=(lambda x: x), duration=1.0, loop=False, init=False, *a, **k):
         (super(FadeTask, self).__init__)(*a, **k)
         self.func = func
         self.curr = 0.0
@@ -399,7 +391,7 @@ class TimedCallbackTask(SequenceTask):
 def totask(task):
     if not isinstance(task, Task):
         if not callable(task):
-            raise TaskError('You can add either tasks or callables. ' + str(task))
+            raise TaskError("You can add either tasks or callables. " + str(task))
         task = FuncTask(func=task)
     return task
 
@@ -433,13 +425,11 @@ fade = FadeTask
 delay = DelayTask
 
 def invfade(f, *a, **k):
-    return fade(lambda x: f(1.0 - x)
-, *a, **k)
+    return fade((lambda x: f(1.0 - x)), *a, **k)
 
 
 def linear(f, min, max, *a, **k):
-    return fade(lambda x: f(linear_fn(min, max, x))
-, *a, **k)
+    return fade((lambda x: f(linear_fn(min, max, x))), *a, **k)
 
 
 try:
@@ -447,20 +437,15 @@ try:
 
     def sinusoid(f, min=0.0, max=1.0, *a, **k):
         return fade(
- lambda x: f(min + (max - min) * math.sin(x * old_div(math.pi, 2.0)))
-, *a, **k)
+ (lambda x: f(min + (max - min) * math.sin(x * old_div(math.pi, 2.0)))), *a, **k)
 
 
 except ImportError as err:
-    try:
-        pass
-    finally:
-        err = None
-        del err
+    pass
+
 
 def run(func, *a, **k):
-    return FuncTask(lambda t: None if func(*a, **k) else None
-)
+    return FuncTask((lambda t: None if func(*a, **k) else None))
 
 
 def repeat(task):

@@ -1,9 +1,7 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, range, str
-from future.moves.itertools import zip_longest
 from past.utils import old_div
 import re
 from functools import partial
+from itertools import zip_longest
 import Live
 from ableton.v2.base import clamp, find_if, listens, listens_group, memoize, nop, task
 from ableton.v2.control_surface import Component
@@ -16,7 +14,7 @@ FilterType = Live.Browser.FilterType
 DeviceType = Live.Device.DeviceType
 
 def make_stem_cleaner(stem):
-    if stem[-1] == 's':
+    if stem[-1] == "s":
         stem = stem[:-1]
     if len(stem) > 2:
         return _memoized_stem_cleaner(stem)
@@ -27,34 +25,34 @@ def make_stem_cleaner(stem):
 def _memoized_stem_cleaner(stem):
     ellipsis = consts.CHAR_ELLIPSIS
     stem = re.escape(stem)
-    rule1 = re.compile('([a-z])' + stem + 's?([ A-Z])')
-    rule2 = re.compile('[' + ellipsis + ' \\-]' + stem + 's?([\\-' + ellipsis + ' A-Z])')
-    rule3 = re.compile('' + stem + 's?$')
+    rule1 = re.compile("([a-z])" + stem + "s?([ A-Z])")
+    rule2 = re.compile("[" + ellipsis + " \\-]" + stem + "s?([\\-" + ellipsis + " A-Z])")
+    rule3 = re.compile("" + stem + "s?$")
 
     def cleaner(short_name):
-        short_name = ' ' + short_name
-        short_name = rule1.sub('\\1' + ellipsis + '\\2', short_name)
-        short_name = rule2.sub(ellipsis + '\\1', short_name)
+        short_name = " " + short_name
+        short_name = rule1.sub("\\1" + ellipsis + "\\2", short_name)
+        short_name = rule2.sub(ellipsis + "\\1", short_name)
         short_name = rule3.sub(ellipsis, short_name)
-        return short_name.strip(' ')
+        return short_name.strip(" ")
 
     return cleaner
 
 
 def split_stem(sentence):
-    sentence = re.sub('([a-z])([A-Z])', '\\1 \\2', sentence)
+    sentence = re.sub("([a-z])([A-Z])", "\\1 \\2", sentence)
     return sentence.split()
 
 
-_stripper_double_spaces = re.compile(' [\\- ]*')
-_stripper_double_ellipsis = re.compile(consts.CHAR_ELLIPSIS + '+')
-_stripper_space_ellipsis = re.compile('[\\- ]?' + consts.CHAR_ELLIPSIS + '[\\- ]?')
+_stripper_double_spaces = re.compile(" [\\- ]*")
+_stripper_double_ellipsis = re.compile(consts.CHAR_ELLIPSIS + "+")
+_stripper_space_ellipsis = re.compile("[\\- ]?" + consts.CHAR_ELLIPSIS + "[\\- ]?")
 
 def full_strip(string):
-    string = _stripper_double_spaces.sub(' ', string)
+    string = _stripper_double_spaces.sub(" ", string)
     string = _stripper_double_ellipsis.sub(consts.CHAR_ELLIPSIS, string)
     string = _stripper_space_ellipsis.sub(consts.CHAR_ELLIPSIS, string)
-    return string.strip(' ')
+    return string.strip(" ")
 
 
 class BrowserComponent(Component):
@@ -64,8 +62,8 @@ class BrowserComponent(Component):
     enter_button = ButtonControl(**consts.SIDE_BUTTON_COLORS)
     exit_button = ButtonControl(**consts.SIDE_BUTTON_COLORS)
     shift_button = ButtonControl()
-    prehear_button = ToggleButtonControl(toggled_color='Browser.Prehear',
-      untoggled_color='Browser.PrehearOff')
+    prehear_button = ToggleButtonControl(toggled_color="Browser.Prehear",
+      untoggled_color="Browser.PrehearOff")
 
     def __init__(self, browser=None, make_browser_model=None, preferences=dict(), *a, **k):
         (super(BrowserComponent, self).__init__)(*a, **k)
@@ -77,7 +75,7 @@ class BrowserComponent(Component):
         self._last_loaded_item = None
         self._default_item_formatter = DefaultItemFormatter()
         self._list_components = [ListComponent(parent=self) for _ in range(self.NUM_COLUMNS)]
-        for i, component in enumerate(self._list_components):
+        for (i, component) in enumerate(self._list_components):
             component.do_trigger_action = lambda item: self._do_load_item(item)
             component.last_action_item = lambda: self._last_loaded_item
             component.item_formatter = partial(self._item_formatter, i)
@@ -98,7 +96,7 @@ class BrowserComponent(Component):
         self._skip_next_preselection = False
         self._browser_model_dirty = True
         self._on_content_lists_changed()
-        self.prehear_button.is_toggled = preferences.setdefault('browser_prehear', True)
+        self.prehear_button.is_toggled = preferences.setdefault("browser_prehear", True)
         self._last_selected_item = None
 
     def disconnect(self):
@@ -130,16 +128,16 @@ class BrowserComponent(Component):
         self._on_select_matrix_value.subject = buttons or None
         self._select_buttons = buttons
         buttons = buttons or (None, None, None, None, None, None, None, None)
-        for component, button in zip(self._list_components, buttons[1::2]):
-            self._set_button_if_enabled(component, 'action_button', button)
+        for (component, button) in zip(self._list_components, buttons[1::2]):
+            self._set_button_if_enabled(component, "action_button", button)
 
-        for component, button in zip(self._list_components, buttons[::2]):
+        for (component, button) in zip(self._list_components, buttons[::2]):
             if self.shift_button.is_pressed:
-                self._set_button_if_enabled(component, 'prev_page_button', button)
-                self._set_button_if_enabled(component, 'select_prev_button', None)
+                self._set_button_if_enabled(component, "prev_page_button", button)
+                self._set_button_if_enabled(component, "select_prev_button", None)
             else:
-                self._set_button_if_enabled(component, 'prev_page_button', None)
-                self._set_button_if_enabled(component, 'select_prev_button', button)
+                self._set_button_if_enabled(component, "prev_page_button", None)
+                self._set_button_if_enabled(component, "select_prev_button", button)
 
     def set_state_buttons(self, buttons):
         for button in buttons or []:
@@ -149,18 +147,18 @@ class BrowserComponent(Component):
         self._on_state_matrix_value.subject = buttons or None
         self._state_buttons = buttons
         buttons = buttons or (None, None, None, None, None, None, None, None)
-        for component, button in zip(self._list_components, buttons[::2]):
+        for (component, button) in zip(self._list_components, buttons[::2]):
             if self.shift_button.is_pressed:
-                self._set_button_if_enabled(component, 'next_page_button', button)
-                self._set_button_if_enabled(component, 'select_next_button', None)
+                self._set_button_if_enabled(component, "next_page_button", button)
+                self._set_button_if_enabled(component, "select_next_button", None)
             else:
-                self._set_button_if_enabled(component, 'next_page_button', None)
-                self._set_button_if_enabled(component, 'select_next_button', button)
+                self._set_button_if_enabled(component, "next_page_button", None)
+                self._set_button_if_enabled(component, "select_next_button", button)
 
         for button in buttons[1::2]:
             if button:
                 if self.is_enabled():
-                    button.set_light('DefaultButton.Disabled')
+                    button.set_light("DefaultButton.Disabled")
 
     @shift_button.value
     def shift_button(self, value, control):
@@ -175,7 +173,7 @@ class BrowserComponent(Component):
             control.set_control_element(None)
             if button:
                 if self.is_enabled():
-                    button.set_light('DefaultButton.Disabled')
+                    button.set_light("DefaultButton.Disabled")
 
     def set_encoder_controls(self, encoder_controls):
         if encoder_controls:
@@ -239,49 +237,41 @@ class BrowserComponent(Component):
         self.enter_button.enabled = self._scroll_offset < self._max_scroll_offset
 
     def _shorten_item_name(self, shortening_limit, list_index, item_name):
-
         def is_short_enough(item_name):
-            return len(item_name) <= 9
-
+            return (len(item_name) <= 9)
         content_lists = self._browser_model.content_lists
-        parent_lists = reversed(content_lists[max(0, list_index - 3):list_index])
+        parent_lists = reversed(content_lists[max(0, (list_index - 3)):list_index])
         for content_list in parent_lists:
             if is_short_enough(item_name):
                 break
-            else:
-                parent_name = str(content_list.selected_item)
-                stems = split_stem(parent_name)
-                for stem in stems:
-                    short_name = make_stem_cleaner(stem)(item_name)
-                    short_name = full_strip(short_name)
-                    item_name = short_name if len(short_name) > 4 else item_name
-                    if is_short_enough(item_name):
-                        break
-
-        if len(item_name) >= shortening_limit:
-            if item_name[-1] == consts.CHAR_ELLIPSIS:
-                return item_name[:-1]
+            parent_name = str(content_list.selected_item)
+            stems = split_stem(parent_name)
+            for stem in stems:
+                short_name = make_stem_cleaner(stem)(item_name)
+                short_name = full_strip(short_name)
+                item_name = (short_name if (len(short_name) > 4) else item_name)
+                if is_short_enough(item_name):
+                    break
+        if (len(item_name) >= shortening_limit):
+            if (item_name[(- 1)] == consts.CHAR_ELLIPSIS):
+                return item_name[:(- 1)]
         return item_name
 
     def _item_formatter(self, depth, index, item, action_in_progress):
-        display_string = ''
+        display_string = ""
         separator_length = len(self._data_sources[self.COLUMN_SIZE * depth].separator)
         shortening_limit = 16 - separator_length
         if item:
-            item_name = 'Loading...' if action_in_progress else self._shorten_item_name(shortening_limit, depth + self._scroll_offset, str(item))
-            if item:
-                display_string = consts.CHAR_SELECT if item.is_selected else ' '
-                display_string += item_name
-                if depth == len(self._list_components) - 1:
-                    if item.is_selected:
-                        if self._scroll_offset < self._max_hierarchy:
-                            display_string = str.ljust(display_string, old_div(consts.DISPLAY_LENGTH, 4) - 1)
-                            shortening_limit += 1
-                            display_string = display_string[:shortening_limit] + consts.CHAR_ARROW_RIGHT
-                if depth == 0:
-                    if self._scroll_offset > 0:
-                        prefix = consts.CHAR_ARROW_LEFT if index == 0 else ' '
-                        display_string = prefix + display_string
+            item_name = "Loading..." if action_in_progress else self._shorten_item_name(shortening_limit, depth + self._scroll_offset, str(item))
+            display_string = consts.CHAR_SELECT if (item and item.is_selected) else " "
+            display_string += item_name
+            if depth == len(self._list_components) - 1 and item.is_selected and self._scroll_offset < self._max_hierarchy:
+                display_string = str.ljust(display_string, old_div(consts.DISPLAY_LENGTH, 4) - 1)
+                shortening_limit += 1
+                display_string = display_string[:shortening_limit] + consts.CHAR_ARROW_RIGHT
+            if depth == 0 and self._scroll_offset > 0:
+                prefix = consts.CHAR_ARROW_LEFT if index == 0 else " "
+                display_string = prefix + display_string
         return display_string[:shortening_limit + 1]
 
     @enter_button.pressed
@@ -296,22 +286,21 @@ class BrowserComponent(Component):
     def prehear_button(self, toggled, button):
         if not toggled:
             self._browser.stop_preview()
-        else:
-            if self._last_selected_item is not None:
-                self._last_selected_item.preview()
-        self._preferences['browser_prehear'] = toggled
+        elif self._last_selected_item is not None:
+            self._last_selected_item.preview()
+        self._preferences["browser_prehear"] = toggled
 
-    @listens('hotswap_target')
+    @listens("hotswap_target")
     def _on_hotswap_target_changed(self):
         if not self._skip_next_preselection:
             self._set_scroll_offset(0)
         self._update_browser_model()
 
-    @listens('filter_type')
+    @listens("filter_type")
     def _on_filter_type_changed(self):
         self._update_browser_model()
 
-    @listens('full_refresh')
+    @listens("full_refresh")
     def _on_browser_full_refresh(self):
         self._browser_model_dirty = True
 
@@ -336,28 +325,25 @@ class BrowserComponent(Component):
         filter_type = filter_type_for_browser(self._browser)
         if filter_type != self._last_filter_type:
             self._create_browser_model_of_type(filter_type)
-        else:
-            pass
-        if self._browser_model_dirty:
+        elif self._browser_model_dirty:
             self._browser_model.update_content()
-        else:
-            if not self._skip_next_preselection:
-                self._browser_model.update_selection()
+        elif not self._skip_next_preselection:
+            self._browser_model.update_selection()
         self._skip_next_preselection = False
         self._browser_model_dirty = False
 
-    @listens_group('item_action')
+    @listens_group("item_action")
     def _on_list_item_action(self, item, _):
         self.notify_load_item(item.content)
 
-    @listens_group('selected_item')
+    @listens_group("selected_item")
     def _on_selected_item(self, item, _):
         if item is not None:
             if self.prehear_button.is_toggled:
                 item.preview()
         self._last_selected_item = item
 
-    @listens('selection_updated')
+    @listens("selection_updated")
     def _on_selection_updated(self, index):
         more_content_available = len(self._browser_model.content_lists) > self.NUM_COLUMNS + self._scroll_offset
         required_scroll_offset = index - (self.NUM_COLUMNS - 1)
@@ -366,7 +352,7 @@ class BrowserComponent(Component):
                 self._set_scroll_offset(self._scroll_offset + 1)
                 self._browser_model.update_selection()
 
-    @listens('content_lists')
+    @listens("content_lists")
     def _on_content_lists_changed(self):
         self._last_selected_item = None
         components = self._list_components
@@ -375,7 +361,7 @@ class BrowserComponent(Component):
         scroll_depth = len(self._browser_model.content_lists) - len(self._list_components)
         self._max_scroll_offset = max(0, scroll_depth + 2)
         self._max_hierarchy = max(0, scroll_depth)
-        for component, content, message in zip_longest(components, contents, messages):
+        for (component, content, message) in zip_longest(components, contents, messages):
             if component != None:
                 component.scrollable_list = content
                 component.empty_list_message = message
@@ -392,21 +378,20 @@ class BrowserComponent(Component):
             component.set_data_sources(sources)
             component.set_enabled(True)
 
-        for idx, component in enumerate(head):
+        for (idx, component) in enumerate(head):
             offset = idx * self.COLUMN_SIZE
             sources = self._data_sources[offset:offset + self.COLUMN_SIZE]
-            set_data_sources_with_separator(component, sources, '|')
+            set_data_sources_with_separator(component, sources, "|")
 
         if last:
             offset = num_head * self.COLUMN_SIZE
             scrollable_list = last[0].scrollable_list
-            if scrollable_list and find_if(lambda item: item.content.is_folder
-, scrollable_list.items):
+            if scrollable_list and find_if((lambda item: item.content.is_folder), scrollable_list.items):
                 sources = self._data_sources[offset:offset + self.COLUMN_SIZE]
                 list(map(DisplayDataSource.clear, self._data_sources[offset + self.COLUMN_SIZE:]))
             else:
                 sources = self._data_sources[offset:]
-            set_data_sources_with_separator(last[0], sources, '')
+            set_data_sources_with_separator(last[0], sources, "")
             for component in last[1:]:
                 component.set_enabled(False)
 
@@ -415,14 +400,14 @@ class BrowserComponent(Component):
         self.set_encoder_controls(self._encoder_controls)
         self._update_navigation_button_state()
 
-    @listens('value')
+    @listens("value")
     def _on_select_matrix_value(self, value, *_):
         pass
 
-    @listens('value')
+    @listens("value")
     def _on_state_matrix_value(self, value, *_):
         pass
 
-    @listens('value')
+    @listens("value")
     def _on_encoder_matrix_value(self, value, *_):
         pass

@@ -1,22 +1,21 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object
-from future.moves.itertools import zip_longest
 import re
+from itertools import zip_longest
 from ableton.v2.base import const, forward_property, listenable_property, listens, nop
-from ableton.v2.base.dependency import dependency
+from ableton.v2.base.dependency import dependency as dependency
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.components import BackgroundComponent
 from ableton.v2.control_surface.elements import DisplayDataSource
 from .consts import DISPLAY_LENGTH, MessageBoxText
-FORMAT_SPECIFIER_WITH_MARKUP_PATTERN = re.compile('[%](len=([0-9]+),)?([^%]*?[diouxXeEfFgGcrs])')
+FORMAT_SPECIFIER_WITH_MARKUP_PATTERN = re.compile("[%](len=([0-9]+),)?([^%]*?[diouxXeEfFgGcrs])")
 
 def strip_restriction_markup_and_format(text_or_text_spec):
     if isinstance(text_or_text_spec, tuple):
         format_string = text_or_text_spec[0]
         stripped_format_string = re.sub(FORMAT_SPECIFIER_WITH_MARKUP_PATTERN, '%\\g<3>', format_string)
         arguments = text_or_text_spec[1:]
-        return stripped_format_string % arguments
-    return text_or_text_spec
+        return (stripped_format_string % arguments)
+    else:
+        return text_or_text_spec
 
 
 class Notification(object):
@@ -69,19 +68,19 @@ class MessageBoxComponent(BackgroundComponent):
                 button.reset()
             if self._can_cancel:
                 if button:
-                    button.set_light('MessageBox.Cancel')
+                    button.set_light("MessageBox.Cancel")
 
     def _update_display(self):
         if self._current_text != None:
-            lines = self._current_text.split('\n')
-            for source_line, line in zip_longest(self.data_sources, lines):
+            lines = self._current_text.split("\n")
+            for (source_line, line) in zip_longest(self.data_sources, lines):
                 if source_line:
-                    source_line.set_display_string(line or '')
+                    source_line.set_display_string(line or "")
 
             if self._can_cancel:
-                self.data_sources[-1].set_display_string('[  Ok  ]'.rjust(DISPLAY_LENGTH - 1))
+                self.data_sources[-1].set_display_string("[  Ok  ]".rjust(DISPLAY_LENGTH - 1))
 
-    @listens('value')
+    @listens("value")
     def _on_cancel_button_value(self, value):
         if self.is_enabled():
             if self._can_cancel:
@@ -126,18 +125,18 @@ class DialogComponent(Component):
         self._on_open_dialog_count.subject = self.application
         self._on_message_cancel.subject = self._message_box
 
-    message_box_layer = forward_property('_message_box')('layer')
+    message_box_layer = forward_property("_message_box")("layer")
 
     def expect_dialog(self, message):
         self._next_message = message
         self._update_dialog()
 
-    @listens('open_dialog_count')
+    @listens("open_dialog_count")
     def _on_open_dialog_count(self):
         self._update_dialog(open_dialog_changed=True)
         self._next_message = None
 
-    @listens('cancel')
+    @listens("cancel")
     def _on_message_cancel(self):
         self._next_message = None
         try:

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface.controls import PlayableControl
 
 class NotePadMixin:
@@ -7,7 +6,7 @@ class NotePadMixin:
         super().set_matrix(matrix)
         for button in self.matrix:
             button.set_mode(PlayableControl.Mode.playable_and_listenable)
-            button.pressed_color = 'NotePad.Pressed'
+            button.pressed_color = "NotePad.Pressed"
 
     def _on_matrix_pressed(self, _):
         pass

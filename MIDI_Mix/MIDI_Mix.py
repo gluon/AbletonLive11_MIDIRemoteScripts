@@ -1,14 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 from itertools import chain
 from _Framework.ButtonElement import Color
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
 from _Framework.ControlSurface import OptimizedControlSurface
 from _Framework.Dependency import inject
-from _Framework.Layer import Layer
-from _Framework.Skin import Skin
+from _Framework.Layer import Layer as Layer
+from _Framework.Skin import Skin as Skin
 from _Framework.Util import const
-from _APC.APC import APC
+from _APC.APC import APC as APC
 from .ControlElementUtils import make_button, make_button_row, make_encoder, make_slider
 from .MixerComponent import MixerComponent
 NUM_TRACKS = 8
@@ -33,16 +31,16 @@ class MIDI_Mix(APC, OptimizedControlSurface):
             self._create_mixer()
 
     def _create_controls(self):
-        self._sliders = make_button_row(chain(range(19, 32, 4), range(49, 62, 4)), make_slider, 'Volume_Slider')
-        self._rec_arm_buttons = make_button_row(range(3, 25, 3), make_button, 'Record_Arm_Button')
-        self._mute_buttons = make_button_row(range(1, 23, 3), make_button, 'Mute_Button')
-        self._solo_buttons = make_button_row(range(2, 24, 3), make_button, 'Solo_Button')
-        self._send_encoders = ButtonMatrixElement(rows=[[make_encoder(id, 'Send_Encoder_%d' % (id_index + row_index * NUM_TRACKS)) for id_index, id in enumerate(row)] for row_index, row in enumerate(SEND_IDS)])
-        self._pan_encoders = make_button_row(chain(range(18, 31, 4), range(48, 61, 4)), make_encoder, 'Pan_Encoder')
-        self._bank_left_button = make_button(25, 'Bank_Left_Button')
-        self._bank_right_button = make_button(26, 'Bank_Right_Button')
-        self._solo_mode_button = make_button(27, 'Solo_Mode_Button')
-        self._master_slider = make_slider(62, 'Master_Slider')
+        self._sliders = make_button_row(chain(range(19, 32, 4), range(49, 62, 4)), make_slider, "Volume_Slider")
+        self._rec_arm_buttons = make_button_row(range(3, 25, 3), make_button, "Record_Arm_Button")
+        self._mute_buttons = make_button_row(range(1, 23, 3), make_button, "Mute_Button")
+        self._solo_buttons = make_button_row(range(2, 24, 3), make_button, "Solo_Button")
+        self._send_encoders = ButtonMatrixElement(rows=[[make_encoder(id, "Send_Encoder_%d" % (id_index + row_index * NUM_TRACKS)) for id_index, id in enumerate(row)] for row_index, row in enumerate(SEND_IDS)])
+        self._pan_encoders = make_button_row(chain(range(18, 31, 4), range(48, 61, 4)), make_encoder, "Pan_Encoder")
+        self._bank_left_button = make_button(25, "Bank_Left_Button")
+        self._bank_right_button = make_button(26, "Bank_Right_Button")
+        self._solo_mode_button = make_button(27, "Solo_Mode_Button")
+        self._master_slider = make_slider(62, "Master_Slider")
 
     def _create_mixer(self):
         self._mixer = MixerComponent(num_tracks=NUM_TRACKS,

@@ -1,10 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
-from _Framework.TransportComponent import TransportComponent
+from _Framework.TransportComponent import TransportComponent as TransportComponent
 
 class SpecialTransportComponent(TransportComponent):
 

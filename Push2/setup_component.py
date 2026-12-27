@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import CompoundDisconnectable, EventObject, SerializableListenableProperties, clamp, listenable_property
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.control import ButtonControl, RadioButtonControl, StepEncoderControl, ToggleButtonControl, control_list
@@ -10,8 +9,8 @@ MIN_USER_FACING_LED_BRIGHTNESS = 13
 MIN_USER_FACING_DISPLAY_BRIGHTNESS = 2
 
 class GeneralSettings(EventObject):
-    workflow = listenable_property.managed('scene')
-    aftertouch_mode = listenable_property.managed('mono')
+    workflow = listenable_property.managed("scene")
+    aftertouch_mode = listenable_property.managed("mono")
 
 
 class HardwareSettings(SerializableListenableProperties):
@@ -37,9 +36,9 @@ class Settings(CompoundDisconnectable):
     def __init__(self, preferences=None, *a, **k):
         (super(Settings, self).__init__)(*a, **k)
         self._general = self.register_disconnectable(GeneralSettings())
-        self._pad_settings = self.register_disconnectable(preferences.setdefault('settings_pad_velocity_curve', PadVelocityCurveSettings()))
-        self._hardware = self.register_disconnectable(preferences.setdefault('settings_hardware', HardwareSettings()))
-        self._display_debug = self.register_disconnectable(preferences.setdefault('settings_display_debug', DisplayDebugSettings()))
+        self._pad_settings = self.register_disconnectable(preferences.setdefault("settings_pad_velocity_curve", PadVelocityCurveSettings()))
+        self._hardware = self.register_disconnectable(preferences.setdefault("settings_hardware", HardwareSettings()))
+        self._display_debug = self.register_disconnectable(preferences.setdefault("settings_display_debug", DisplayDebugSettings()))
 
     @property
     def general(self):
@@ -68,10 +67,8 @@ class GeneralSettingsComponent(Component):
         (super(GeneralSettingsComponent, self).__init__)(*a, **k)
         self._settings = settings
         self._hardware_settings = hardware_settings
-        self.workflow_encoder.connect_property(settings, 'workflow', lambda v: 'clip' if v > 0 else 'scene'
-)
-        self.aftertouch_mode_encoder.connect_property(settings, 'aftertouch_mode', lambda v: 'polyphonic' if v > 0 else 'mono'
-)
+        self.workflow_encoder.connect_property(settings, "workflow", lambda v: "clip" if v > 0 else "scene")
+        self.aftertouch_mode_encoder.connect_property(settings, "aftertouch_mode", lambda v: "polyphonic" if v > 0 else "mono")
 
     @led_brightness_encoder.value
     def led_brightness_encoder(self, value, encoder):
@@ -114,12 +111,12 @@ class DisplayDebugSettingsComponent(Component):
 
     def __init__(self, settings=None, *a, **k):
         (super(DisplayDebugSettingsComponent, self).__init__)(*a, **k)
-        self.show_row_spaces_button.connect_property(settings, 'show_row_spaces')
-        self.show_row_margins_button.connect_property(settings, 'show_row_margins')
-        self.show_row_middle_button.connect_property(settings, 'show_row_middle')
-        self.show_button_spaces_button.connect_property(settings, 'show_button_spaces')
-        self.show_unlit_button_button.connect_property(settings, 'show_unlit_button')
-        self.show_lit_button_button.connect_property(settings, 'show_lit_button')
+        self.show_row_spaces_button.connect_property(settings, "show_row_spaces")
+        self.show_row_margins_button.connect_property(settings, "show_row_margins")
+        self.show_row_middle_button.connect_property(settings, "show_row_middle")
+        self.show_button_spaces_button.connect_property(settings, "show_button_spaces")
+        self.show_unlit_button_button.connect_property(settings, "show_unlit_button")
+        self.show_lit_button_button.connect_property(settings, "show_lit_button")
 
 
 class InfoComponent(Component):
@@ -137,8 +134,8 @@ class InfoComponent(Component):
 
 class SetupComponent(ModesComponent):
     category_radio_buttons = control_list(RadioButtonControl,
-      checked_color='Option.Selected',
-      unchecked_color='Option.Unselected')
+      checked_color="Option.Selected",
+      unchecked_color="Option.Unselected")
     make_it_go_boom_button = ButtonControl()
     make_it_go_boom = listenable_property.managed(False)
 
@@ -147,7 +144,7 @@ class SetupComponent(ModesComponent):
         self._settings = settings
         self._pad_curve_sender = pad_curve_sender
         has_option = self.application.has_option
-        self.make_it_go_boom_button.enabled = not has_option('_Push2DeveloperMode') and has_option('_MakePush2GoBoom')
+        self.make_it_go_boom_button.enabled = not has_option("_Push2DeveloperMode") and has_option("_MakePush2GoBoom")
         self._general = GeneralSettingsComponent(parent=self,
           settings=(settings.general),
           hardware_settings=(settings.hardware),
@@ -161,11 +158,11 @@ class SetupComponent(ModesComponent):
         self._display_debug = DisplayDebugSettingsComponent(parent=self,
           settings=(settings.display_debug),
           is_enabled=False)
-        self.add_mode('Settings', [self._general, self._pad_settings])
-        self.add_mode('Info', [self._info])
-        if self.application.has_option('_Push2DeveloperMode'):
-            self.add_mode('Display Debug', [self._display_debug])
-        self.selected_mode = 'Settings'
+        self.add_mode("Settings", [self._general, self._pad_settings])
+        self.add_mode("Info", [self._info])
+        if self.application.has_option("_Push2DeveloperMode"):
+            self.add_mode("Display Debug", [self._display_debug])
+        self.selected_mode = "Settings"
         self.category_radio_buttons.control_count = len(self.modes)
         self.category_radio_buttons.checked_index = 0
 

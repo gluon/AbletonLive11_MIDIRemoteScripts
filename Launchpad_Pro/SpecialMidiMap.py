@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
 from _Framework.Dependency import depends
-from _Framework.MidiMap import MidiMap
+from _Framework.MidiMap import MidiMap as MidiMap
 from _Framework.Resource import PrioritizedResource
 from .ConfigurableButtonElement import ConfigurableButtonElement
 from .consts import USER_MODE_CHANNELS
@@ -49,25 +48,25 @@ class SpecialMidiMap(MidiMap):
     def add_matrix(self, name, element_factory, channel, numbers, midi_message_type):
 
         def one_dimensional_name(base_name, x, _y):
-            return '%s_%d' % (base_name, x)
+            return "%s_%d" % (base_name, x)
 
         def two_dimensional_name(base_name, x, y):
-            return '%s_%d_%d' % (base_name, x, y)
+            return "%s_%d_%d" % (base_name, x, y)
 
         name_factory = two_dimensional_name if len(numbers) > 1 else one_dimensional_name
         elements = []
         id_dict = {}
-        for row, identifiers in enumerate(numbers):
+        for (row, identifiers) in enumerate(numbers):
             element_row = []
-            for column, identifier in enumerate(identifiers):
+            for (column, identifier) in enumerate(identifiers):
                 element_row.append(element_factory(name_factory(name, column, row), channel, identifier, midi_message_type))
                 id_dict[identifier] = (
                  column, row)
 
             elements.append(element_row)
 
-        self['%s_Raw' % name] = elements
-        self['%s_Ids' % name] = id_dict
+        self["%s_Raw" % name] = elements
+        self["%s_Ids" % name] = id_dict
         self[name] = ButtonMatrixElement(rows=elements, name=name)
 
     def add_modifier_button(self, name, channel, number, midi_message_type, default_states=None, element_factory=make_button):

@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from .ChannelStripComponent import ChannelStripComponent, release_control
 from .CompoundComponent import CompoundComponent
 from .SubjectSlot import subject_slot
@@ -54,12 +52,12 @@ class MixerComponent(CompoundComponent):
         self._on_return_tracks_changed()
 
         def make_button_slot(name):
-            return self.register_slot(None, getattr(self, '_%s_value' % name), 'value')
+            return self.register_slot(None, getattr(self, "_%s_value" % name), "value")
 
-        self._bank_up_button_slot = make_button_slot('bank_up')
-        self._bank_down_button_slot = make_button_slot('bank_down')
-        self._next_track_button_slot = make_button_slot('next_track')
-        self._prev_track_button_slot = make_button_slot('prev_track')
+        self._bank_up_button_slot = make_button_slot("bank_up")
+        self._bank_down_button_slot = make_button_slot("bank_down")
+        self._next_track_button_slot = make_button_slot("next_track")
+        self._prev_track_button_slot = make_button_slot("prev_track")
 
     def disconnect(self):
         super(MixerComponent, self).disconnect()
@@ -76,7 +74,7 @@ class MixerComponent(CompoundComponent):
         return self._send_index
 
     def _set_send_index(self, index):
-        if index is None or 0<= index < self.num_sends:
+        if index is None or 0 <= index < self.num_sends:
             if self._send_index != index:
                 self._send_index = index
                 self.set_send_controls(self._send_controls)
@@ -116,35 +114,35 @@ class MixerComponent(CompoundComponent):
         self.update()
 
     def set_volume_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.set_volume_control(control)
 
     def set_pan_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.set_pan_control(control)
 
     def set_send_controls(self, controls):
         self._send_controls = controls
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             if self._send_index is None:
                 strip.set_send_controls(None)
             else:
                 strip.set_send_controls((None, ) * self._send_index + (control,))
 
     def set_arm_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_arm_button(button)
 
     def set_solo_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_solo_button(button)
 
     def set_mute_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_mute_button(button)
 
     def set_track_select_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_select_button(button)
 
     def set_shift_button(self, button):
@@ -201,7 +199,7 @@ class MixerComponent(CompoundComponent):
             turn_button_on_off((self._prev_track_button),
               on=(selected_track != self.song().visible_tracks[0]))
 
-    @subject_slot('return_tracks')
+    @subject_slot("return_tracks")
     def _on_return_tracks_changed(self):
         num_sends = self.num_sends
         if self._send_index is not None:
@@ -228,8 +226,7 @@ class MixerComponent(CompoundComponent):
             else:
                 release_control(self._prehear_volume_control)
                 release_control(self._crossfader_control)
-                list(map(lambda x: turn_button_on_off(x, on=False)
-, [
+                list(map((lambda x: turn_button_on_off(x, on=False)), [
                  self._bank_up_button,
                  self._bank_down_button,
                  self._next_track_button,
@@ -290,8 +287,8 @@ class MixerComponent(CompoundComponent):
                     self.song().view.selected_track = all_tracks[index - 1]
 
     def _auto_name(self):
-        self.name = 'Mixer'
-        self.master_strip().name = 'Master_Channel_Strip'
-        self.selected_strip().name = 'Selected_Channel_Strip'
-        for index, strip in enumerate(self._channel_strips):
-            strip.name = 'Channel_Strip_%d' % index
+        self.name = "Mixer"
+        self.master_strip().name = "Master_Channel_Strip"
+        self.selected_strip().name = "Selected_Channel_Strip"
+        for (index, strip) in enumerate(self._channel_strips):
+            strip.name = "Channel_Strip_%d" % index

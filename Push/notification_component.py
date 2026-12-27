@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import re
 from functools import partial
 from weakref import ref
@@ -8,7 +7,7 @@ from ableton.v2.control_surface.elements import adjust_string
 from pushbase.consts import DISPLAY_LENGTH, MESSAGE_BOX_PRIORITY
 from pushbase.message_box_component import FORMAT_SPECIFIER_WITH_MARKUP_PATTERN, MessageBoxComponent, Notification
 from .special_physical_display import DISPLAY_BLOCK_LENGTH
-BLANK_BLOCK = ' ' * DISPLAY_BLOCK_LENGTH
+BLANK_BLOCK = " " * DISPLAY_BLOCK_LENGTH
 
 def adjust_arguments(format_string, original_arguments):
     adjusted_arguments = list(original_arguments)
@@ -19,13 +18,11 @@ def adjust_arguments(format_string, original_arguments):
         if has_markup is not None:
             desired_length = int(match.group(2))
             original_argument = original_arguments[index]
-            if original_format_specifier != 's':
-                if original_format_specifier.find('*') != -1:
-                    raise ValueError('Format specifiers using * for field width/precision are not supported')
-                else:
-                    original_argument = ('%' + original_format_specifier) % original_argument
-            else:
-                adjusted_arguments[index] = adjust_string(original_argument, desired_length)
+            if original_format_specifier != "s":
+                if original_format_specifier.find("*") != -1:
+                    raise ValueError("Format specifiers using * for field width/precision are not supported")
+                original_argument = ("%" + original_format_specifier) % original_argument
+            adjusted_arguments[index] = adjust_string(original_argument, desired_length)
 
     return tuple(adjusted_arguments)
 
@@ -36,8 +33,9 @@ def apply_formatting(text_spec):
         original_arguments = text_spec[1:]
         adjusted_arguments = adjust_arguments(format_string, original_arguments)
         format_string = re.sub(FORMAT_SPECIFIER_WITH_MARKUP_PATTERN, '%s', format_string)
-        return format_string % adjusted_arguments
-    return text_spec
+        return (format_string % adjusted_arguments)
+    else:
+        return text_spec
 
 
 def align_none(width, text):
@@ -94,11 +92,9 @@ class NotificationComponent(Component):
         self._blinking_time = blinking_time
         self._original_text = None
         self._blink_text = None
-        self._blink_text_task = self._tasks.add(task.loop(task.sequence(task.run(lambda: self._message_box.__setattr__('text', self._original_text)
-), task.wait(self._blinking_time), task.run(lambda: self._message_box.__setattr__('text', self._blink_text)
-), task.wait(self._blinking_time)))).kill()
+        self._blink_text_task = self._tasks.add(task.loop(task.sequence(task.run(lambda: self._message_box.__setattr__("text", self._original_text)), task.wait(self._blinking_time), task.run(lambda: self._message_box.__setattr__("text", self._blink_text)), task.wait(self._blinking_time)))).kill()
 
-    message_box_layer = forward_property('_message_box')('layer')
+    message_box_layer = forward_property("_message_box")("layer")
 
     def show_notification(self, text, blink_text=None, notification_time=None):
         self._create_tasks(notification_time)
@@ -127,7 +123,7 @@ class NotificationComponent(Component):
         return _CallbackControl(self._token_control, partial(self._set_message_box_layout, layer, maybe(partial(align, display.width))))
 
     def use_full_display(self, message_line_index=2):
-        layer = Layer(priority=MESSAGE_BOX_PRIORITY, **dict([('display_line1' if i == message_line_index else 'bg%d' % i, line) for i, line in enumerate(self._display_lines)]))
+        layer = Layer(priority=MESSAGE_BOX_PRIORITY, **dict([("display_line1" if i == message_line_index else "bg%d" % i, line) for i, line in enumerate(self._display_lines)]))
         return _CallbackControl(self._token_control, partial(self._set_message_box_layout, layer))
 
     def _set_message_box_layout(self, layer, align_text_fn=None):

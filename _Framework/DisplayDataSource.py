@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from functools import partial
 
 def adjust_string_crop(original, length):
@@ -28,10 +26,10 @@ def adjust_string(original, length):
 
 
 class DisplayDataSource(object):
-    _separator = ''
+    _separator = ""
     _adjust_string_fn = partial(adjust_string)
 
-    def __init__(self, display_string='', separator=None, adjust_string_fn=adjust_string, *a, **k):
+    def __init__(self, display_string="", separator=None, adjust_string_fn=adjust_string, *a, **k):
         (super(DisplayDataSource, self).__init__)(*a, **k)
         if adjust_string_fn is not None:
             self._adjust_string_fn = partial(adjust_string_fn)
@@ -62,8 +60,8 @@ class DisplayDataSource(object):
             self.update()
 
     def clear(self):
-        self.set_display_string('')
-        self.separator = ''
+        self.set_display_string("")
+        self.separator = ""
 
     def update(self):
         self._in_update = True

@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import *
 
 class MainModeSelector(ModeSelectorComponent):
@@ -48,15 +47,14 @@ class MainModeSelector(ModeSelectorComponent):
                 self._session.set_page_right_button(self._right_button)
                 self._session.set_track_select_buttons(self._down_button, self._up_button)
                 self._mixer.selected_strip().set_arm_button(self._select_button)
-            else:
-                if self._mode_index == 1:
-                    self._modes_buttons[0].send_value(LED_OFF, True)
-                    self._modes_buttons[1].send_value(GRN_FULL, True)
-                    self._session.set_page_left_button(None)
-                    self._session.set_page_right_button(None)
-                    self._session.set_track_select_buttons(None, None)
-                    self._mixer.selected_strip().set_arm_button(None)
-                    self._device_0.set_on_off_button(self._select_button)
-                    self._device_0.set_bank_nav_buttons(self._left_button, self._right_button)
-                    self._device_1.set_bank_nav_buttons(self._left_button, self._right_button)
-                    self._device_nav.set_device_nav_buttons(self._up_button, self._down_button)
+            elif self._mode_index == 1:
+                self._modes_buttons[0].send_value(LED_OFF, True)
+                self._modes_buttons[1].send_value(GRN_FULL, True)
+                self._session.set_page_left_button(None)
+                self._session.set_page_right_button(None)
+                self._session.set_track_select_buttons(None, None)
+                self._mixer.selected_strip().set_arm_button(None)
+                self._device_0.set_on_off_button(self._select_button)
+                self._device_0.set_bank_nav_buttons(self._left_button, self._right_button)
+                self._device_1.set_bank_nav_buttons(self._left_button, self._right_button)
+                self._device_nav.set_device_nav_buttons(self._up_button, self._down_button)

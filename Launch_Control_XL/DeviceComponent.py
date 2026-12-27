@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from _Framework.Control import ButtonControl, control_list
 from _Framework.DeviceComponent import DeviceComponent as DeviceComponentBase
@@ -8,10 +7,10 @@ class DeviceComponent(DeviceComponentBase):
     parameter_lights = control_list(ButtonControl,
       control_count=8,
       enabled=False,
-      color='Device.Parameters',
-      disabled_color='Device.NoDevice')
-    prev_device_button = ButtonControl(color='DefaultButton.On')
-    next_device_button = ButtonControl(color='DefaultButton.On')
+      color="Device.Parameters",
+      disabled_color="Device.NoDevice")
+    prev_device_button = ButtonControl(color="DefaultButton.On")
+    next_device_button = ButtonControl(color="DefaultButton.On")
 
     @prev_device_button.pressed
     def prev_device_button(self, button):
@@ -22,9 +21,9 @@ class DeviceComponent(DeviceComponentBase):
         self._scroll_device_view(Live.Application.Application.View.NavDirection.right)
 
     def _scroll_device_view(self, direction):
-        self.application().view.show_view('Detail')
-        self.application().view.show_view('Detail/DeviceChain')
-        self.application().view.scroll_view(direction, 'Detail/DeviceChain', False)
+        self.application().view.show_view("Detail")
+        self.application().view.show_view("Detail/DeviceChain")
+        self.application().view.scroll_view(direction, "Detail/DeviceChain", False)
 
     def set_device(self, device):
         super(DeviceComponent, self).set_device(device)
@@ -34,7 +33,7 @@ class DeviceComponent(DeviceComponentBase):
     def set_bank_buttons(self, buttons):
         for button in buttons or []:
             if button:
-                button.set_on_off_values('Device.BankSelected', 'Device.BankUnselected')
+                button.set_on_off_values("Device.BankSelected", "Device.BankUnselected")
 
         super(DeviceComponent, self).set_bank_buttons(buttons)
 
@@ -55,7 +54,7 @@ class DeviceModeComponent(EnablingModesComponent):
 
     @device_mode_button.pressed_delayed
     def device_mode_button(self, button):
-        self.selected_mode = 'enabled'
+        self.selected_mode = "enabled"
         self._device_settings_mode.enter_mode()
 
     @device_mode_button.released_delayed
@@ -63,5 +62,5 @@ class DeviceModeComponent(EnablingModesComponent):
         self._device_settings_mode.leave_mode()
 
     def _update_buttons(self, selected_mode):
-        self.device_mode_button.color = 'DefaultButton.On' if selected_mode == 'enabled' else 'DefaultButton.Off'
+        self.device_mode_button.color = "DefaultButton.On" if selected_mode == "enabled" else "DefaultButton.Off"
         super(DeviceModeComponent, self)._update_buttons(selected_mode)

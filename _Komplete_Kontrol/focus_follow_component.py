@@ -1,10 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 import Live
 from ableton.v2.base import listens, listens_group, liveobj_valid
 from ableton.v2.control_surface import Component, find_instrument_devices, find_instrument_meeting_requirement
 from ableton.v2.control_surface.control import SendValueControl
-KK_NAME_PREFIX = 'Komplete Kontrol'
+KK_NAME_PREFIX = "Komplete Kontrol"
 
 class FocusFollowComponent(Component):
     focus_follow_control = SendValueControl()
@@ -15,17 +14,17 @@ class FocusFollowComponent(Component):
         self._FocusFollowComponent__on_selected_track_changed.subject = self.song.view
         self._FocusFollowComponent__on_selected_track_changed()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         track = self.song.view.selected_track
         self._track = track if track.has_midi_input else None
         self.update()
 
-    @listens_group('chains')
+    @listens_group("chains")
     def __on_chains_changed(self, _):
         self.update()
 
-    @listens_group('devices')
+    @listens_group("devices")
     def __on_devices_changed(self, _):
         self.update()
 
@@ -42,9 +41,9 @@ class FocusFollowComponent(Component):
         self._FocusFollowComponent__on_devices_changed.replace_subjects(chains)
 
     def _update_komplete_kontrol_instance(self):
-        instance = find_instrument_meeting_requirement(lambda d: isinstance(d, Live.PluginDevice.PluginDevice) and d.name.startswith(KK_NAME_PREFIX)
-, self._track)
-        param_name = ''
-        if liveobj_valid(instance):
-            param_name = instance.get_parameter_names(end=1)[0]
+        instance = find_instrument_meeting_requirement((lambda d: isinstance(d, Live.PluginDevice.PluginDevice) and d.name.startswith(KK_NAME_PREFIX)), self._track)
+        param_name = ""
+        names = instance.get_parameter_names(end=1) if liveobj_valid(instance) else None
+        if names:
+            param_name = names[0]
         self.focus_follow_control.value = tuple([ord(n) for n in param_name])

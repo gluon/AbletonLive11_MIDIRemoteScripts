@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens, listens_group
 from ableton.v2.control_surface import Component
 
@@ -17,19 +16,19 @@ class TargetTrackProvider(Component):
     def target_track(self):
         return self._target_track
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         if not self._armed_tracks:
             self._update_target_track()
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed(self):
         tracks = [t for t in self.song.tracks if t.can_be_armed if t.has_midi_input]
         self._TargetTrackProvider__on_arm_changed.replace_subjects(tracks)
         self._TargetTrackProvider__on_frozen_state_changed.replace_subjects(tracks)
         self._update_tracks(tracks)
 
-    @listens_group('arm')
+    @listens_group("arm")
     def __on_arm_changed(self, track):
         if track in self._armed_tracks:
             self._armed_tracks.remove(track)
@@ -40,7 +39,7 @@ class TargetTrackProvider(Component):
             self._update_target_track()
         self.notify_armed_tracks()
 
-    @listens_group('is_frozen')
+    @listens_group("is_frozen")
     def __on_frozen_state_changed(self, track):
         if track in self._armed_tracks:
             self._armed_tracks.remove(track)
@@ -52,9 +51,8 @@ class TargetTrackProvider(Component):
                 self._armed_tracks.remove(track)
 
         for track in all_tracks:
-            if track.arm:
-                if track not in self._armed_tracks:
-                    self._armed_tracks.append(track)
+            if track.arm and track not in self._armed_tracks:
+                self._armed_tracks.append(track)
 
         self._update_target_track()
 

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
 import Live
 from ableton.v2.base import Proxy, liveobj_valid, old_hasattr
 from ableton.v2.control_surface.control import ButtonControl
@@ -54,16 +52,16 @@ class ClipSlotComponent(SpecialClipSlotComponent):
 
     def _feedback_value(self, track, slot_or_clip):
         clip_color = self._color_value(slot_or_clip)
-        if slot_or_clip.is_triggered:
-            if not slot_or_clip.will_record_on_start:
-                if isinstance(slot_or_clip, Live.Clip.Clip):
-                    return Blink(color1=CLIP_PLAYING_COLOR, color2=(IndexedColor(clip_color)), speed=TRIGGERED_CLIP_BLINK_SPEED)
-                return 'Session.EmptySlotTriggeredPlay'
-            if slot_or_clip.is_playing:
-                animate_to_color = RECORDING_COLOR if slot_or_clip.is_recording else IndexedColor(clip_color)
-                return Pulse(color1=(IndexedColor.from_push_index(clip_color, 2)),
-                  color2=animate_to_color,
-                  speed=PLAYING_CLIP_PULSE_SPEED)
+        if slot_or_clip.is_triggered and not slot_or_clip.will_record_on_start:
+            if isinstance(slot_or_clip, Live.Clip.Clip):
+                return Blink(color1=CLIP_PLAYING_COLOR, color2=(IndexedColor(clip_color)), speed=TRIGGERED_CLIP_BLINK_SPEED)
+            return "Session.EmptySlotTriggeredPlay"
+        elif slot_or_clip.is_playing:
+            animate_to_color = RECORDING_COLOR if slot_or_clip.is_recording else IndexedColor(clip_color)
+            return Pulse(color1=(IndexedColor.from_push_index(clip_color, 2)),
+              color2=animate_to_color,
+              speed=PLAYING_CLIP_PULSE_SPEED)
+        else:
             return super(ClipSlotComponent, self)._feedback_value(track, slot_or_clip)
 
     def _color_value(self, slot_or_clip):
@@ -89,12 +87,11 @@ class SceneComponent(SpecialSceneComponent):
 
     def build_clip_slot_list(self):
         scene_index = list(self.song.scenes).index(self._scene)
-
         def slot_for_track(mixable):
-            if not old_hasattr(mixable, 'clip_slots') or len(mixable.clip_slots) == 0:
+            if ((not old_hasattr(mixable, 'clip_slots')) or (len(mixable.clip_slots) == 0)):
                 return
-            return mixable.clip_slots[scene_index]
-
+            else:
+                return mixable.clip_slots[scene_index]
         return list(map(slot_for_track, self._session_ring.controlled_tracks()))
 
     def _create_clip_slot(self):

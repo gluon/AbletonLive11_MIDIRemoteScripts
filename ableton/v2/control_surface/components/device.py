@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import depends, listens, liveobj_changed, liveobj_valid
 from ...control_surface import Component, ParameterProvider, create_device_bank
-from control_surface.simpler_slice_nudging import SimplerSliceNudging
+from ...control_surface.simpler_slice_nudging import SimplerSliceNudging
 
 class DeviceComponent(ParameterProvider, Component):
     __events__ = ('device', )
@@ -35,7 +34,7 @@ class DeviceComponent(ParameterProvider, Component):
     def parameters(self):
         return self._provided_parameters
 
-    @listens('device_bank')
+    @listens("device_bank")
     def __on_bank_changed(self, device, bank):
         if device == self.device():
             self._set_bank_index(bank)
@@ -68,14 +67,14 @@ class DeviceComponent(ParameterProvider, Component):
         return device
 
     def _device_changed(self, device):
-        current_device = getattr(self.device(), '_live_object', self.device())
+        current_device = getattr(self.device(), "_live_object", self.device())
         return liveobj_changed(current_device, device)
 
-    @listens('device')
+    @listens("device")
     def __on_provided_device_changed(self):
         self._on_device_changed(self._device_provider.device)
 
-    @listens('parameters')
+    @listens("parameters")
     def __on_parameters_changed_in_device(self):
         self._update_parameters()
 
@@ -107,7 +106,7 @@ class DeviceComponent(ParameterProvider, Component):
     def _set_decorated_device_for_subcomponents(self, decorated_device):
         self._slice_nudging.set_device(decorated_device)
 
-    @listens('parameters')
+    @listens("parameters")
     def _on_bank_parameters_changed(self):
         self._update_parameters()
 
@@ -115,7 +114,7 @@ class DeviceComponent(ParameterProvider, Component):
         if self._bank is not None:
             return (self._bank.name, self._bank.parameters)
         return (
-         '', [None] * 8)
+         "", [None] * 8)
 
     def _number_of_parameter_banks(self):
         if self._bank is not None:
@@ -123,7 +122,8 @@ class DeviceComponent(ParameterProvider, Component):
         return 0
 
     def _get_provided_parameters(self):
-        _, parameters = self._current_bank_details() if self.device() else (None, ())
+        (_, parameters) = self._current_bank_details() if self.device() else (None,
+                                                                              ())
         return [self._create_parameter_info(param, name) for param, name in parameters]
 
     def _create_parameter_info(self, parameter, name):

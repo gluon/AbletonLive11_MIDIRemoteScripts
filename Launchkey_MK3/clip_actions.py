@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import depends, liveobj_valid
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.control import ButtonControl
@@ -11,7 +10,7 @@ class ClipActionsComponent(Component):
     def __init__(self, quantization_component=None, *a, **k):
         (super().__init__)(*a, **k)
         self._quantization_component = quantization_component
-        self.register_slot(self.song.view, self._update_quantize_button, 'detail_clip')
+        self.register_slot(self.song.view, self._update_quantize_button, "detail_clip")
         self._update_quantize_button()
 
     @quantize_button.pressed

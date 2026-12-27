@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from ...base import EventObject, clamp, listens
 from ..component import Component
 from .scroll import Scrollable, ScrollComponent
@@ -96,11 +94,10 @@ class SlideComponent(Component, Scrollable):
             remainder = (model.position - model.page_offset) % model.page_length
             if sign > 0:
                 delta = model.page_length - remainder
+            elif remainder == 0:
+                delta = -model.page_length
             else:
-                if remainder == 0:
-                    delta = -model.page_length
-                else:
-                    delta = -remainder
+                delta = -remainder
             self._scroll_position(delta)
 
     def update(self):
@@ -108,7 +105,7 @@ class SlideComponent(Component, Scrollable):
         self._position_scroll.update()
         self._page_scroll.update()
 
-    @listens('position')
+    @listens("position")
     def __on_position_changed(self):
         self._position_scroll.update()
         self._page_scroll.update()

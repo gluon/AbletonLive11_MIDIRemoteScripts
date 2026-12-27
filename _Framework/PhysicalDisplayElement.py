@@ -1,6 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, range, zip
-from future.utils import raise_
 from past.utils import old_div
 from functools import partial
 from itertools import chain, starmap
@@ -52,11 +49,11 @@ class DisplayElement(ControlElement):
         self.set_num_segments(num_segments)
 
     def __repr__(self):
-        return '<%s %r>' % (self.__class__.__name__, self.display_string)
+        return "<%s %r>" % (self.__class__.__name__, self.display_string)
 
     @property
     def display_string(self):
-        return ''.join(map(str, self._logical_segments))
+        return "".join(map(str, self._logical_segments))
 
     @property
     def width(self):
@@ -85,7 +82,7 @@ class DisplayElement(ControlElement):
     def set_num_segments(self, num_segments):
         width = self._width
         if not in_range(num_segments, 1, width) or width % num_segments != 0:
-            raise_(DisplaySegmentationError, 'Can not split display of size %d into %d segments' % (
+            raise DisplaySegmentationError("Can not split display of size %d into %d segments" % (
              self.width, num_segments))
         if num_segments != len(self._logical_segments):
             self._disconnect_segments()
@@ -98,7 +95,7 @@ class DisplayElement(ControlElement):
             self.reset()
         else:
             self.set_num_segments(len(sources))
-            for segment, source in zip(self._logical_segments, sources):
+            for (segment, source) in zip(self._logical_segments, sources):
                 segment.set_data_source(source)
 
     @property
@@ -228,18 +225,17 @@ class PhysicalDisplayElement(DisplayElement, NotifyingControlElement):
 
     def nested_display_resource_factory(self, display):
         wrapper = ClientWrapper(wrap=(lambda c: (
-         display, c)
-),
+         display, c)),
           unwrap=(partial(maybe(second))))
         return const(ProxyResource(proxied_resource=(self._central_resource), client_wrapper=wrapper))
 
     def _on_central_resource_received(self, display_client):
-        display, client = display_client
+        (display, client) = display_client
         client.set_control_element(display, True)
         self.update()
 
     def _on_central_resource_lost(self, display_client):
-        display, client = display_client
+        (display, client) = display_client
         client.set_control_element(display, False)
         self.update()
 
@@ -294,7 +290,7 @@ class PhysicalDisplayElement(DisplayElement, NotifyingControlElement):
             if self._message_clear_all != None:
                 self._message_to_send = self._message_clear_all
             else:
-                self._message_to_send = tuple(chain(self._message_header, self._translate_string(' ' * int(self._width)), self._message_tail))
+                self._message_to_send = tuple(chain(self._message_header, self._translate_string(" " * int(self._width)), self._message_tail))
             self._request_send_message()
 
     def send_midi(self, midi_bytes):
@@ -316,7 +312,7 @@ class PhysicalDisplayElement(DisplayElement, NotifyingControlElement):
         if char_to_translate in list(self._translation_table.keys()):
             result = self._translation_table[char_to_translate]
         else:
-            result = self._translation_table['?']
+            result = self._translation_table["?"]
         return result
 
     def _translate_string(self, string):

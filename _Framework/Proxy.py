@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
-from future.utils import raise_
 from ableton.v2.base import old_hasattr
 from .Util import BooleanContext
 
@@ -23,18 +20,18 @@ class ProxyBase(object):
                 if old_hasattr(interface, name):
                     return getattr(obj, name)
             return getattr(interface, name)
-        raise_(AttributeError, 'Does not have attribute %s' % name)
+        raise AttributeError("Does not have attribute %s" % name)
 
     def __setattr__(self, name, value):
         obj = self.proxied_object
         interface = self.proxied_interface
         if obj and old_hasattr(interface, name):
             if self.proxy_old_hasattr(name):
-                raise_(AttributeError, 'Ambiguous set attribute: %s proxied: %s' % (name, obj))
+                raise AttributeError("Ambiguous set attribute: %s proxied: %s" % (name, obj))
             setattr(obj, name, value)
         else:
             if old_hasattr(interface, name):
-                raise_(AttributeError, 'Ambiguous set attribute: %s proxied: %s' % (name, obj))
+                raise AttributeError("Ambiguous set attribute: %s proxied: %s" % (name, obj))
             self.__dict__[name] = value
 
     @property
@@ -44,7 +41,7 @@ class ProxyBase(object):
     @property
     def proxied_interface(self):
         obj = self.proxied_object
-        return getattr(obj, 'proxied_interface', obj)
+        return getattr(obj, "proxied_interface", obj)
 
 
 class Proxy(ProxyBase):

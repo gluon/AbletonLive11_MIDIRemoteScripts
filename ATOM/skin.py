@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v3.control_surface import BasicColors
 from .colors import Rgb, create_color_for_liveobj
@@ -11,7 +10,6 @@ class Skin:
     class Mixer:
         ArmOn = Rgb.RED
         ArmOff = Rgb.RED_HALF
-        ImplicitArmOn = Rgb.RED
         SoloOn = Rgb.BLUE
         SoloOff = Rgb.BLUE_HALF
         Selected = Rgb.WHITE

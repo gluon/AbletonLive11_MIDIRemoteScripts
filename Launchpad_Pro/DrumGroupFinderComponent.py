@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 import Live
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.SubjectSlot import Subject, subject_slot, subject_slot_group
 from _Framework.Util import find_if
 
@@ -23,15 +22,15 @@ class DrumGroupFinderComponent(ControlSurfaceComponent, Subject):
     def root(self):
         return self._target_track_component.target_track
 
-    @subject_slot_group('devices')
+    @subject_slot_group("devices")
     def _on_devices_changed(self, chain):
         self.update()
 
-    @subject_slot_group('chains')
+    @subject_slot_group("chains")
     def _on_chains_changed(self, chain):
         self.update()
 
-    @subject_slot('target_track')
+    @subject_slot("target_track")
     def _on_track_changed(self):
         self.update()
 
@@ -56,7 +55,7 @@ class DrumGroupFinderComponent(ControlSurfaceComponent, Subject):
 
 
 def find_instrument_devices(track_or_chain):
-    instrument = find_if(lambda d: d.type == Live.Device.DeviceType.instrument, track_or_chain.devices)
+    instrument = find_if((lambda d: d.type == Live.Device.DeviceType.instrument), track_or_chain.devices)
     if instrument:
         if not instrument.can_have_drum_pads:
             if instrument.can_have_chains:
@@ -65,8 +64,7 @@ def find_instrument_devices(track_or_chain):
 
 
 def find_drum_group_device(track_or_chain):
-    instrument = find_if(lambda d: d.type == Live.Device.DeviceType.instrument
-, track_or_chain.devices)
+    instrument = find_if((lambda d: d.type == Live.Device.DeviceType.instrument), track_or_chain.devices)
     if instrument:
         if instrument.can_have_drum_pads:
             return instrument

@@ -1,14 +1,15 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from math import ceil
+from typing import cast
 from ...base import depends, listens
 from ..controls import FixedRadioButtonGroup
+from ..display import Renderable
 from .scroll import Scrollable, ScrollComponent
 NUM_BANK_SELECT_BUTTONS = 8
 
-class DeviceBankNavigationComponent(ScrollComponent, Scrollable):
+class DeviceBankNavigationComponent(ScrollComponent, Renderable, Scrollable):
     bank_select_buttons = FixedRadioButtonGroup(control_count=NUM_BANK_SELECT_BUTTONS,
-      unchecked_color='Device.Bank.NotSelected',
-      checked_color='Device.Bank.Selected')
+      unchecked_color="Device.Bank.NotSelected",
+      checked_color="Device.Bank.Selected")
 
     @depends(device_bank_registry=None)
     def __init__(self, name='Device_Bank_Navigation', banking_info=None, device_bank_registry=None, *a, **k):
@@ -33,35 +34,41 @@ class DeviceBankNavigationComponent(ScrollComponent, Scrollable):
         self.set_scroll_encoder(encoder)
 
     def set_prev_bank_button(self, button):
-        self.set_scroll_down_button(button)
+        self.set_scroll_up_button(button)
 
     def set_next_bank_button(self, button):
-        self.set_scroll_up_button(button)
+        self.set_scroll_down_button(button)
 
     def set_bank_select_buttons(self, buttons):
         self.bank_select_buttons.set_control_element(buttons)
         self._sync_registry()
 
-    def can_scroll_up(self):
-        return self._bank_provider is not None and (self.scroll_down_button.control_element is None or self._bank_provider.index < self._bank_provider.bank_count() - self._banking_info.num_simultaneous_banks)
-
     def can_scroll_down(self):
+        return self._bank_provider is not None and (self.scroll_up_button.control_element is None or self._bank_provider.index < self._bank_provider.bank_count() - self._banking_info.num_simultaneous_banks)
+
+    def can_scroll_up(self):
         return self._bank_provider is not None and self._bank_provider.index > 0
 
-    def scroll_up(self):
-        roundtrip_banking = self.scroll_down_button.control_element is None and self.scroll_up_button.is_pressed
+    def scroll_down(self):
+        roundtrip_banking = self.scroll_up_button.control_element is None and self.scroll_down_button.is_pressed
         new_index = self._bank_provider.index + self._banking_info.num_simultaneous_banks
         if roundtrip_banking:
             if new_index >= self._bank_provider.bank_count():
                 new_index = 0
         self._bank_provider.index = new_index
+        self._notify_bank_name()
 
-    def scroll_down(self):
+    def scroll_up(self):
         self._bank_provider.index = self._bank_provider.index - self._banking_info.num_simultaneous_banks
+        self._notify_bank_name()
 
     @bank_select_buttons.checked
     def bank_select_buttons(self, button):
         self._bank_provider.index = button.index * self._banking_info.num_simultaneous_banks + int(self._should_skip_first_bank())
+        self._notify_bank_name()
+
+    def _notify_bank_name(self):
+        self.notify(self.notifications.Device.bank, cast(str, self._banking_info.device_bank_names(self._bank_provider.device)[self._bank_provider.index]))
 
     def _adjusted_bank_count(self):
         if self._bank_provider:
@@ -78,11 +85,11 @@ class DeviceBankNavigationComponent(ScrollComponent, Scrollable):
             if registry.get_device_bank(device) == 0:
                 registry.set_device_bank(device, 1)
 
-    @listens('parameters')
+    @listens("parameters")
     def __on_provider_bank_changed(self):
         self.update()
 
-    @listens('parameters')
+    @listens("parameters")
     def __on_parameters_changed_in_device(self):
         self.update()
 

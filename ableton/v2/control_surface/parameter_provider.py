@@ -1,11 +1,10 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import EventObject, NamedTuple, liveobj_valid
-DISCRETE_PARAMETERS_DICT = {'GlueCompressor': ('Ratio', 'Attack', 'Release', 'Peak Clip In')}
+DISCRETE_PARAMETERS_DICT = {"GlueCompressor": ('Ratio', 'Attack', 'Release', 'Peak Clip In')}
 
 def is_parameter_quantized(parameter, parent_device):
     is_quantized = False
     if liveobj_valid(parameter):
-        device_class = getattr(parent_device, 'class_name', None)
+        device_class = getattr(parent_device, "class_name", None)
         is_quantized = (parameter.is_quantized) or ((device_class in DISCRETE_PARAMETERS_DICT) and (parameter.name in DISCRETE_PARAMETERS_DICT[device_class]))
     return is_quantized
 
@@ -20,7 +19,7 @@ class ParameterInfo(NamedTuple):
 
     @property
     def name(self):
-        actual_name = self.parameter.name if liveobj_valid(self.parameter) else ''
+        actual_name = self.parameter.name if liveobj_valid(self.parameter) else ""
         return self._overridden_name or actual_name
 
     def __eq__(self, other_info):

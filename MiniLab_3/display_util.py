@@ -1,6 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import as_ascii, is_song_recording, is_track_armed, song
+from ableton.v3.base import as_ascii
 from ableton.v3.control_surface.elements import adjust_string
+from ableton.v3.live import is_song_recording, is_track_armed, song
 from .midi import DISPLAY_HEADER, SYSEX_END
 LINE_1_WIDTH = 10
 LINE_2_WIDTH = 18
@@ -30,9 +30,9 @@ def get_full_screen_option_bytes(track, display_pictograms):
      PICTOGRAM_BYTES[None],
      TERMINATOR_BYTE]
     if display_pictograms:
-        option_bytes[3] = PICTOGRAM_BYTES['record'] if is_song_recording() else PICTOGRAM_BYTES['play'] if song().is_playing else PICTOGRAM_BYTES[None]
-        option_bytes[4] = PICTOGRAM_BYTES['arm'] if is_track_armed(track) else PICTOGRAM_BYTES[None]
-        option_bytes[5] = PICTOGRAM_BYTES['arp']
+        option_bytes[3] = PICTOGRAM_BYTES["record"] if is_song_recording() else PICTOGRAM_BYTES["play"] if song().is_playing else PICTOGRAM_BYTES[None]
+        option_bytes[4] = PICTOGRAM_BYTES["arm"] if is_track_armed(track) else PICTOGRAM_BYTES[None]
+        option_bytes[5] = PICTOGRAM_BYTES["arp"]
     return tuple(option_bytes)
 
 

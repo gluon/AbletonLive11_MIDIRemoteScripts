@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.MixerComponent import MixerComponent
+from _Framework.MixerComponent import MixerComponent as MixerComponent
 from .SelectChanStripComponent import SelectChanStripComponent
 
 class SpecialMixerComponent(MixerComponent):

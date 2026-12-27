@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from itertools import chain, islice, repeat
 from math import ceil
@@ -22,7 +21,7 @@ class LooperComponent(Component):
         self._clips_triggered_to_play_by_looper = set()
         self._longest_playing_clip = None
         self._delete_target_for_track = {}
-        self._is_clip_recording_slots = [self.register_slot(None, partial(self._clip_state_changed, i), 'is_recording') for i in range(NUM_LOOPER_SWITCHES)]
+        self._is_clip_recording_slots = [self.register_slot(None, partial(self._clip_state_changed, i), "is_recording") for i in range(NUM_LOOPER_SWITCHES)]
         self._LooperComponent__on_song_time_changed.subject = self.song
         self._LooperComponent__on_track_list_changed.subject = self.song
         self._LooperComponent__on_song_is_playing_changed.subject = self.song
@@ -54,7 +53,7 @@ class LooperComponent(Component):
         else:
             self._delete_clip(track)
 
-    @listens('current_song_time')
+    @listens("current_song_time")
     def __on_song_time_changed(self):
         if not self.song.is_playing:
             return
@@ -66,22 +65,22 @@ class LooperComponent(Component):
             bars, beats = 0, time.beats
         self.time_display.update_time(bars, beats)
 
-    @listens('is_playing')
+    @listens("is_playing")
     def __on_song_is_playing_changed(self):
         if self.song.is_playing:
             self._update_longest_playing_clip()
         else:
             self.time_display.update_time(0, 0)
 
-    @listens('visible_tracks')
+    @listens("visible_tracks")
     def __on_track_list_changed(self):
         self._update_tracks()
 
-    @listens_group('fired_slot_index')
+    @listens_group("fired_slot_index")
     def __on_fired_slot_index_changed(self, track):
         self._update_track(track)
 
-    @listens_group('playing_slot_index')
+    @listens_group("playing_slot_index")
     def __on_playing_slot_index_changed(self, track):
         self._update_track(track, update_parent_group=True)
         self._update_last_stopped_slot_for_track(track)
@@ -89,10 +88,9 @@ class LooperComponent(Component):
             self._delete_target_for_track[track] = playing_or_recording_clip_slot(track)
         if track in self._tracks:
             self._is_clip_recording_slots[self._tracks.index(track)].subject = playing_or_recording_clip(track)
-        self._update_longest_playing_clip(first_record=(not any(map(playing_or_recording_clip_slot, filter(lambda t: t != track
-, self._tracks)))))
+        self._update_longest_playing_clip(first_record=(not any(map(playing_or_recording_clip_slot, filter((lambda t: t != track), self._tracks)))))
 
-    @listens_group('input_routing_type')
+    @listens_group("input_routing_type")
     def __on_input_routing_type_changed(self, track):
         self._update_tracks()
 
@@ -120,9 +118,8 @@ class LooperComponent(Component):
                 self.song.is_playing = True
                 return
             stop_all_clips(track)
-            if self.song.exclusive_arm:
-                any(map(recording_clip_slot, filter(lambda t: t != track
-, self._tracks))) or self._exclusive_arm(track)
+            if self.song.exclusive_arm and not any(map(recording_clip_slot, filter((lambda t: t != track), self._tracks))):
+                self._exclusive_arm(track)
         else:
             fire(self._get_controlled_clip_slot(track))
 
@@ -160,12 +157,11 @@ class LooperComponent(Component):
         self._update_track((self._tracks[index]), update_parent_group=True)
 
     def _update_tracks(self):
-        self._tracks = list(islice(chain(filter(lambda t: can_be_armed(t) or is_group_track(t)
-, visible_tracks(self.song)), repeat(None)), NUM_LOOPER_SWITCHES))
+        self._tracks = list(islice(chain(filter((lambda t: can_be_armed(t) or is_group_track(t)), visible_tracks(self.song)), repeat(None)), NUM_LOOPER_SWITCHES))
         self._LooperComponent__on_fired_slot_index_changed.replace_subjects(self._tracks)
         self._LooperComponent__on_playing_slot_index_changed.replace_subjects(flatten_tracks(self._tracks))
         self._LooperComponent__on_input_routing_type_changed.replace_subjects(self._tracks)
-        for i, track in enumerate(self._tracks):
+        for (i, track) in enumerate(self._tracks):
             self._update_leds(i, track)
             self._is_clip_recording_slots[i].subject = playing_or_recording_clip(track)
 
@@ -187,38 +183,33 @@ class LooperComponent(Component):
             self._update_leds(self._tracks.index(track), track)
 
     def _update_leds(self, index, track):
-        color = 'DefaultButton.Off'
+        color = "DefaultButton.Off"
         if is_fired(track):
-            color = 'Subdivision_Pulse'
-        else:
-            pass
-        if recording_clip_slot(track) or any(map(recording_clip_slot, grouped_tracks(track))):
-            color = 'Beat_Pulse'
+            color = "Subdivision_Pulse"
+        elif recording_clip_slot(track) or any(map(recording_clip_slot, grouped_tracks(track))):
+            color = "Beat_Pulse"
         else:
             if playing_clip_slot(track) or any(map(playing_clip_slot, grouped_tracks(track))):
-                color = 'DefaultButton.On'
+                color = "DefaultButton.On"
         self.foot_switches[index].color = color
 
     def _exclusive_arm_next_track(self, index):
         if not self.song.exclusive_arm:
             return
         next_index = (index + 1) % len(self._tracks)
-        self._exclusive_arm(find_if(lambda t: liveobj_valid(t) and not is_group_track(t) and not playing_or_recording_clip_slot(t)
-, chain(self._tracks[next_index:], self._tracks[:next_index])) or self._tracks[next_index])
+        self._exclusive_arm(find_if((lambda t: liveobj_valid(t) and not is_group_track(t) and not playing_or_recording_clip_slot(t)), chain(self._tracks[next_index:], self._tracks[:next_index])) or self._tracks[next_index])
 
     def _exclusive_arm(self, track):
         if not self.song.exclusive_arm or is_group_track(track):
             return
-        self._tasks.add(task.run(lambda: arm(track) and unarm_tracks(filter(lambda t: t != track
-, self.song.tracks))
-))
+        self._tasks.add(task.run(lambda: arm(track) and unarm_tracks(filter((lambda t: t != track), self.song.tracks))))
 
     def _update_last_stopped_slot_for_track(self, track):
         if not is_playing(track):
             if track in self._last_playing_slot_index_for_track:
                 last_playing_index = self._last_playing_slot_index_for_track[track]
                 slots = clip_slots(track)
-                if 0<= last_playing_index < len(slots):
+                if 0 <= last_playing_index < len(slots):
                     self._last_stopped_slot_for_track[track] = slots[last_playing_index]
         self._last_playing_slot_index_for_track[track] = playing_slot_index(track)
 

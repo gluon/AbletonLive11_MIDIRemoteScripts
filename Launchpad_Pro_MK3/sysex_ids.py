@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 LP_PRO_MK3_FAMILY_CODE = (35, 1)
 LP_PRO_MK3_ID = 14
 SESSION_LAYOUT_BYTES = (0, 0, 0)

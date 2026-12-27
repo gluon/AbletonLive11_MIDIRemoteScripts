@@ -1,22 +1,20 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ChannelStripComponent import ChannelStripComponent
-from _Framework.ClipSlotComponent import ClipSlotComponent
-from _Framework.ControlElement import ControlElement
-from _Framework.ControlSurface import ControlSurface
-from _Framework.DisplayDataSource import DisplayDataSource
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
+from _Framework.ClipSlotComponent import ClipSlotComponent as ClipSlotComponent
+from _Framework.ControlElement import ControlElement as ControlElement
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.DisplayDataSource import DisplayDataSource as DisplayDataSource
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
-from _Framework.LogicalDisplaySegment import LogicalDisplaySegment
-from _Framework.MixerComponent import MixerComponent
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
-from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
-from _Framework.SceneComponent import SceneComponent
-from _Framework.SessionComponent import SessionComponent
-from _Framework.SliderElement import SliderElement
-from _Framework.TransportComponent import TransportComponent
+from _Framework.LogicalDisplaySegment import LogicalDisplaySegment as LogicalDisplaySegment
+from _Framework.MixerComponent import MixerComponent as MixerComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
+from _Framework.SceneComponent import SceneComponent as SceneComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
+from _Framework.TransportComponent import TransportComponent as TransportComponent
 from .DisplayingMixerComponent import DisplayingMixerComponent
 from .EncoderMixerModeSelector import EncoderMixerModeSelector
 from .MixerOrDeviceModeSelector import MixerOrDeviceModeSelector
@@ -36,8 +34,8 @@ class AxiomPro(ControlSurface):
         with self.component_guard():
             is_momentary = True
             self.set_pad_translations(PAD_TRANSLATIONS)
-            self._suggested_input_port = 'HyperControl'
-            self._suggested_output_port = 'HyperControl'
+            self._suggested_input_port = "HyperControl"
+            self._suggested_output_port = "HyperControl"
             self._display_on_button = ButtonElement(not is_momentary, MIDI_CC_TYPE, 15, 79)
             self._waiting_for_first_response = True
             mixer1 = DisplayingMixerComponent(0)
@@ -94,12 +92,11 @@ class AxiomPro(ControlSurface):
                 pos_id = tuple()
                 if index != 0:
                     pos_id += (0, )
+                if index > 3:
+                    pos_id += (index % 4, 13)
                 else:
-                    if index > 3:
-                        pos_id += (index % 4, 13)
-                    else:
-                        pos_id += (index % 4, 0)
-                    encoder_display.segment(index).set_position_identifier(pos_id)
+                    pos_id += (index % 4, 0)
+                encoder_display.segment(index).set_position_identifier(pos_id)
 
             mixer_or_device.set_displays(encoder_display, parameter_display, device_display, tuple(page_displays))
             for component in self.components:
@@ -135,14 +132,13 @@ class AxiomPro(ControlSurface):
                     display.set_block_messages(False)
 
                 self.schedule_message(25, self._refresh_displays)
-            else:
-                if msg_id_byte == 43:
-                    self._send_midi(SYSEX_START + (16, 247))
-                    for display in self._displays:
-                        if display is self._track_display:
-                            display.update()
-                        else:
-                            display.set_block_messages(True)
+            elif msg_id_byte == 43:
+                self._send_midi(SYSEX_START + (16, 247))
+                for display in self._displays:
+                    if display is self._track_display:
+                        display.update()
+                    else:
+                        display.set_block_messages(True)
 
     def disconnect(self):
         ControlSurface.disconnect(self)

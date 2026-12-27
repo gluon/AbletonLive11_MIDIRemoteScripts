@@ -1,34 +1,30 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import round
+from past.builtins import unicode
 from past.utils import old_div
 from functools import partial
 from math import ceil, floor
 import Live
 from ..base import EventObject, clamp, listenable_property, listens, liveobj_valid, sign
-from base.collection import IndexedDict
+from ..base.collection import IndexedDict
 from .decoration import LiveObjectDecorator
-from .internal_parameter import EnumWrappingParameter, RelativeInternalParameter, WrappingParameter, to_percentage_display
+from .internal_parameter import EnumWrappingParameter, IntegerParameter, RelativeInternalParameter, WrappingParameter, to_percentage_display
 BoolWrappingParameter = partial(WrappingParameter,
-  to_property_value=(lambda integer, _simpler: bool(integer)
-),
-  from_property_value=(lambda boolean, _simpler: int(boolean)
-),
+  to_property_value=(lambda integer, _simpler: bool(integer)),
+  from_property_value=(lambda boolean, _simpler: int(boolean)),
   value_items=[
- 'Off', 'On'],
-  display_value_conversion=(lambda val: 'On' if val else 'Off'
-))
+ "Off", "On"],
+  display_value_conversion=(lambda val: "On" if val else "Off"))
 
 def from_user_range(minv, maxv):
-    return lambda v, s: old_div(v - minv, float(maxv - minv))
+    return (lambda v, s: old_div(v - minv, float(maxv - minv)))
 
 
 def to_user_range(minv, maxv):
-    return lambda v, s: clamp(v * (maxv - minv) + minv, minv, maxv)
+    return (lambda v, s: clamp(v * (maxv - minv) + minv, minv, maxv))
 
 
 def to_user_range_quantized(minv, maxv):
     user_range_transform = to_user_range(minv, maxv)
-    return lambda v, s: int(round(user_range_transform(v, s)))
+    return (lambda v, s: int(round(user_range_transform(v, s))))
 
 
 def from_sample_count(value, sample):
@@ -42,17 +38,17 @@ def to_sample_count(prev_value_getter, value, sample):
 
 SimplerWarpModes = IndexedDict((
  (
-  Live.Clip.WarpMode.beats, 'Beats'),
+  Live.Clip.WarpMode.beats, "Beats"),
  (
-  Live.Clip.WarpMode.tones, 'Tones'),
+  Live.Clip.WarpMode.tones, "Tones"),
  (
-  Live.Clip.WarpMode.texture, 'Texture'),
+  Live.Clip.WarpMode.texture, "Texture"),
  (
-  Live.Clip.WarpMode.repitch, 'Re-Pitch'),
+  Live.Clip.WarpMode.repitch, "Re-Pitch"),
  (
-  Live.Clip.WarpMode.complex, 'Complex'),
+  Live.Clip.WarpMode.complex, "Complex"),
  (
-  Live.Clip.WarpMode.complex_pro, 'Pro')))
+  Live.Clip.WarpMode.complex_pro, "Pro")))
 
 class SimplerDeviceDecorator(EventObject, LiveObjectDecorator):
 
@@ -67,140 +63,149 @@ class SimplerDeviceDecorator(EventObject, LiveObjectDecorator):
         self._SimplerDeviceDecorator__on_slices_changed.subject = self._live_object.sample
 
     def setup_parameters(self):
-        self.start = WrappingParameter(name='Start',
+        self.start = WrappingParameter(name="Start",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='start_marker',
+          source_property="start_marker",
           from_property_value=from_sample_count,
-          to_property_value=(partial(to_sample_count, lambda: self.start.linear_value
-)))
-        self.end = WrappingParameter(name='End',
+          to_property_value=(partial(to_sample_count, (lambda: self.start.linear_value))))
+        self.end = WrappingParameter(name="End",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='end_marker',
+          source_property="end_marker",
           from_property_value=from_sample_count,
-          to_property_value=(partial(to_sample_count, lambda: self.end.linear_value
-)))
-        self.sensitivity = WrappingParameter(name='Sensitivity',
+          to_property_value=(partial(to_sample_count, (lambda: self.end.linear_value))))
+        self.sensitivity = WrappingParameter(name="Sensitivity",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='slicing_sensitivity',
+          source_property="slicing_sensitivity",
           display_value_conversion=to_percentage_display)
-        self.mode = EnumWrappingParameter(name='Mode',
+        self.mode = EnumWrappingParameter(name="Mode",
           parent=self,
           values_host=self,
           index_property_host=self,
-          values_property='available_playback_modes',
-          index_property='playback_mode')
-        self.slicing_playback_mode_param = EnumWrappingParameter(name='Playback',
+          values_property="available_playback_modes",
+          index_property="playback_mode")
+        self.slicing_playback_mode_param = EnumWrappingParameter(name="Playback",
           parent=self,
           values_host=self,
           index_property_host=self,
-          values_property='available_slicing_playback_modes',
-          index_property='slicing_playback_mode')
-        self.pad_slicing_param = BoolWrappingParameter(name='Pad Slicing',
+          values_property="available_slicing_playback_modes",
+          index_property="slicing_playback_mode")
+        self.pad_slicing_param = BoolWrappingParameter(name="Pad Slicing",
           parent=self,
           property_host=(self._live_object),
-          source_property='pad_slicing')
-        self.nudge = RelativeInternalParameter(name='Nudge', parent=self)
-        self.multi_sample_mode_param = BoolWrappingParameter(name='Multi Sample',
+          source_property="pad_slicing")
+        self.nudge = RelativeInternalParameter(name="Nudge", parent=self)
+        self.multi_sample_mode_param = BoolWrappingParameter(name="Multi Sample",
           parent=self,
           property_host=(self._live_object),
-          source_property='multi_sample_mode')
-        self.warp = BoolWrappingParameter(name='Warp',
+          source_property="multi_sample_mode")
+        self.warp = BoolWrappingParameter(name="Warp",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='warping')
-        self.warp_mode_param = EnumWrappingParameter(name='Warp Mode',
+          source_property="warping")
+        self.warp_mode_param = EnumWrappingParameter(name="Warp Mode",
           parent=self,
           values_host=self,
           index_property_host=(self._live_object.sample),
-          values_property='available_warp_modes',
-          index_property='warp_mode',
-          to_index_conversion=(lambda i: Live.Clip.WarpMode(SimplerWarpModes.key_by_index(i))
-),
-          from_index_conversion=(lambda i: SimplerWarpModes.index_by_key(i)
-))
-        self.voices_param = EnumWrappingParameter(name='Voices',
+          values_property="available_warp_modes",
+          index_property="warp_mode",
+          to_index_conversion=(lambda i: Live.Clip.WarpMode(SimplerWarpModes.key_by_index(i))),
+          from_index_conversion=(lambda i: SimplerWarpModes.index_by_key(i)))
+        self.voices_param = EnumWrappingParameter(name="Voices",
           parent=self,
           values_host=self,
           index_property_host=self,
-          values_property='available_voice_numbers',
-          index_property='voices',
-          to_index_conversion=(lambda i: self.available_voice_numbers[i]
-),
-          from_index_conversion=(lambda i: self.available_voice_numbers.index(i)
-))
-        self.granulation_resolution = EnumWrappingParameter(name='Preserve',
+          values_property="available_voice_numbers",
+          index_property="voices",
+          to_index_conversion=(lambda i: self.available_voice_numbers[i]),
+          from_index_conversion=(lambda i: self.available_voice_numbers.index(i)))
+        self.pitch_bend_range_param = IntegerParameter(name="PB Range",
+          parent=self,
+          integer_value_host=(self._live_object),
+          integer_value_property_name="pitch_bend_range",
+          min_value=0,
+          max_value=24,
+          show_as_quantized=False,
+          display_value_conversion=(lambda x: unicode(x) + " st"))
+        self.note_pitch_bend_range_param = IntegerParameter(name="Note PB",
+          parent=self,
+          integer_value_host=(self._live_object),
+          integer_value_property_name="note_pitch_bend_range",
+          min_value=0,
+          max_value=48,
+          show_as_quantized=False,
+          display_value_conversion=(lambda x: unicode(x) + " st"))
+        self.granulation_resolution = EnumWrappingParameter(name="Preserve",
           parent=self,
           values_host=self,
           index_property_host=(self._live_object.sample),
-          values_property='available_resolutions',
-          index_property='beats_granulation_resolution')
-        self.transient_loop_mode = EnumWrappingParameter(name='Loop Mode',
+          values_property="available_resolutions",
+          index_property="beats_granulation_resolution")
+        self.transient_loop_mode = EnumWrappingParameter(name="Loop Mode",
           parent=self,
           values_host=self,
           index_property_host=(self._live_object.sample),
-          values_property='available_transient_loop_modes',
-          index_property='beats_transient_loop_mode')
-        self.transient_envelope = WrappingParameter(name='Envelope',
+          values_property="available_transient_loop_modes",
+          index_property="beats_transient_loop_mode")
+        self.transient_envelope = WrappingParameter(name="Envelope",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='beats_transient_envelope',
+          source_property="beats_transient_envelope",
           from_property_value=(from_user_range(0.0, 100.0)),
           to_property_value=(to_user_range(0.0, 100.0)))
-        self.tones_grain_size_param = WrappingParameter(name='Grain Size Tones',
+        self.tones_grain_size_param = WrappingParameter(name="Grain Size Tones",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='tones_grain_size',
+          source_property="tones_grain_size",
           from_property_value=(from_user_range(12.0, 100.0)),
           to_property_value=(to_user_range(12.0, 100.0)))
-        self.texture_grain_size_param = WrappingParameter(name='Grain Size Texture',
+        self.texture_grain_size_param = WrappingParameter(name="Grain Size Texture",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='texture_grain_size',
+          source_property="texture_grain_size",
           from_property_value=(from_user_range(2.0, 263.0)),
           to_property_value=(to_user_range(2.0, 263.0)))
-        self.flux = WrappingParameter(name='Flux',
+        self.flux = WrappingParameter(name="Flux",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='texture_flux',
+          source_property="texture_flux",
           from_property_value=(from_user_range(0.0, 100.0)),
           to_property_value=(to_user_range(0.0, 100.0)))
-        self.formants = WrappingParameter(name='Formants',
+        self.formants = WrappingParameter(name="Formants",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='complex_pro_formants',
+          source_property="complex_pro_formants",
           from_property_value=(from_user_range(0.0, 100.0)),
           to_property_value=(to_user_range(0.0, 100.0)))
-        self.complex_pro_envelope_param = WrappingParameter(name='Envelope Complex Pro',
+        self.complex_pro_envelope_param = WrappingParameter(name="Envelope Complex Pro",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='complex_pro_envelope',
+          source_property="complex_pro_envelope",
           from_property_value=(from_user_range(8.0, 256.0)),
           to_property_value=(to_user_range(8.0, 256.0)))
-        self.gain_param = WrappingParameter(name='Gain',
+        self.gain_param = WrappingParameter(name="Gain",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='gain',
-          display_value_conversion=(lambda _: self._live_object.sample.gain_display_string() if liveobj_valid(self._live_object) and liveobj_valid(self._live_object.sample) else ''
-))
-        self.slicing_style_param = EnumWrappingParameter(name='Slice by',
+          source_property="gain",
+          display_value_conversion=(lambda _: self._live_object.sample.gain_display_string() if liveobj_valid(self._live_object) and liveobj_valid(self._live_object.sample) else ""))
+        self.slicing_style_param = EnumWrappingParameter(name="Slice by",
           parent=self,
           values_host=self,
           index_property_host=(self._live_object.sample),
-          values_property='available_slice_styles',
-          index_property='slicing_style')
-        self.slicing_beat_division_param = EnumWrappingParameter(name='Division',
+          values_property="available_slice_styles",
+          index_property="slicing_style")
+        self.slicing_beat_division_param = EnumWrappingParameter(name="Division",
           parent=self,
           values_host=self,
           index_property_host=(self._live_object.sample),
-          values_property='available_slicing_beat_divisions',
-          index_property='slicing_beat_division')
-        self.slicing_region_count_param = WrappingParameter(name='Regions',
+          values_property="available_slicing_beat_divisions",
+          index_property="slicing_beat_division")
+        self.slicing_region_count_param = WrappingParameter(name="Regions",
           parent=self,
           property_host=(self._live_object.sample),
-          source_property='slicing_region_count',
+          source_property="slicing_region_count",
           from_property_value=(from_user_range(2, 64)),
           to_property_value=(to_user_range_quantized(2, 64)))
         self._sample_based_parameters.extend([
@@ -227,7 +232,9 @@ class SimplerDeviceDecorator(EventObject, LiveObjectDecorator):
          self.pad_slicing_param,
          self.nudge,
          self.multi_sample_mode_param,
-         self.voices_param])
+         self.voices_param,
+         self.pitch_bend_range_param,
+         self.note_pitch_bend_range_param])
 
     def _decorated_parameters(self):
         return tuple(self._sample_based_parameters) + tuple(self._additional_parameters)
@@ -239,12 +246,12 @@ class SimplerDeviceDecorator(EventObject, LiveObjectDecorator):
     @property
     def available_playback_modes(self):
         return [
-         'Classic', 'One-Shot', 'Slicing']
+         "Classic", "One-Shot", "Slicing"]
 
     @property
     def available_slicing_playback_modes(self):
         return [
-         'Mono', 'Poly', 'Thru']
+         "Mono", "Poly", "Thru"]
 
     @property
     def available_voice_numbers(self):
@@ -282,7 +289,7 @@ class SimplerDeviceDecorator(EventObject, LiveObjectDecorator):
                 return self._live_object.sample.slices
         return []
 
-    @listens('sample')
+    @listens("sample")
     def __on_sample_changed(self):
         self._on_sample_changed()
 
@@ -299,13 +306,13 @@ class SimplerDeviceDecorator(EventObject, LiveObjectDecorator):
         self._SimplerDeviceDecorator__on_slices_changed.subject = self._live_object.sample
         self.notify_slices()
 
-    @listens('slices')
+    @listens("slices")
     def __on_slices_changed(self):
         self._on_slices_changed()
 
     def _on_slices_changed(self):
         self.notify_slices()
 
-    @listens('playback_mode')
+    @listens("playback_mode")
     def __on_playback_mode_changed(self):
         self.notify_current_playback_mode()

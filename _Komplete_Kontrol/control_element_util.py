@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.control_surface import MIDI_CC_TYPE, midi
 from ableton.v2.control_surface.elements import ButtonElement, EncoderElement, SliderElement, SysexElement
@@ -35,8 +34,7 @@ def create_display_line(header, line_index, name, width=0):
 
 
 def create_sysex_element(header, index, name):
-    return SysexElement((lambda value: header + (value, index, midi.SYSEX_END)
-),
+    return SysexElement((lambda value: header + (value, index, midi.SYSEX_END)),
       default_value=0,
       optimized=True,
       name=name)

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from functools import partial
 from ableton.v2.base import depends, find_if, listenable_property, listens, liveobj_valid
@@ -12,7 +10,7 @@ from .device_decoration import DeviceSwitchOption, SimplerPositions, WaveformNav
 from .device_options import DeviceOnOffOption, DeviceTriggerOption
 from .real_time_channel import RealTimeDataComponent
 from .visualisation_settings import VisualisationGuides
-RESET_SLICING_NOTIFICATION = 'Slicing has been reset'
+RESET_SLICING_NOTIFICATION = "Slicing has been reset"
 MAX_NUMBER_SLICES = 64
 
 def center_point(start, end):
@@ -41,14 +39,14 @@ EnvelopeType.filter_env = EnvelopeType(1)
 EnvelopeType.pitch_env = EnvelopeType(2)
 
 class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
-    waveform_real_time_channel_id = ''
-    playhead_real_time_channel_id = ''
+    waveform_real_time_channel_id = ""
+    playhead_real_time_channel_id = ""
 
     @depends(song=None)
     def __init__(self, song=None, *a, **k):
         self._song = song
         self._envelope_types_provider = NotifyingList(available_values=[
-         'Volume', 'Filter', 'Pitch'],
+         "Volume", "Filter", "Pitch"],
           default_value=(EnvelopeType.volume_env))
         (super(SimplerDeviceDecorator, self).__init__)(*a, **k)
         self.setup_options()
@@ -66,15 +64,15 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
     def setup_parameters(self):
         super(SimplerDeviceDecorator, self).setup_parameters()
         self.positions = self.register_disconnectable(SimplerPositions(self))
-        self.zoom = WaveformNavigationParameter(name='Zoom', parent=self, simpler=self)
-        self.zoom.focus_region_of_interest('start_end_marker', self.get_parameter_by_name('Start'))
+        self.zoom = WaveformNavigationParameter(name="Zoom", parent=self, simpler=self)
+        self.zoom.focus_region_of_interest("start_end_marker", self.get_parameter_by_name("Start"))
         self.zoom.add_waveform_navigation_listener(self.notify_waveform_navigation)
-        self.envelope = EnumWrappingParameter(name='Env. Type',
+        self.envelope = EnumWrappingParameter(name="Env. Type",
           parent=self,
           values_host=(self._envelope_types_provider),
           index_property_host=(self._envelope_types_provider),
-          values_property='available_values',
-          index_property='index',
+          values_property="available_values",
+          index_property="index",
           value_type=EnvelopeType)
         self._additional_parameters.extend([self.zoom, self.envelope])
 
@@ -95,7 +93,7 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
                 return (getattr(self._live_object.sample, name))(*a)
 
         def reset_slices():
-            call_sample_function('reset_slices')
+            call_sample_function("reset_slices")
             self.show_notification(RESET_SLICING_NOTIFICATION)
 
         def split_slice_available():
@@ -104,55 +102,50 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
                 return len(slices) != MAX_NUMBER_SLICES or slices[-1] != self._live_object.view.selected_slice
             return False
 
-        self.crop_option = DeviceTriggerOption(name='Crop',
-          callback=(partial(call_simpler_function, 'crop')))
-        self.reverse_option = DeviceTriggerOption(name='Reverse',
-          callback=(partial(call_simpler_function, 'reverse')))
-        self.one_shot_sustain_mode_option = DeviceSwitchOption(name='Trigger Mode',
-          parameter=(get_parameter_by_name(self, 'Trigger Mode')))
-        self.retrigger_option = DeviceOnOffOption(name='Retrigger',
+        self.crop_option = DeviceTriggerOption(name="Crop",
+          callback=(partial(call_simpler_function, "crop")))
+        self.reverse_option = DeviceTriggerOption(name="Reverse",
+          callback=(partial(call_simpler_function, "reverse")))
+        self.one_shot_sustain_mode_option = DeviceSwitchOption(name="Trigger Mode",
+          parameter=(get_parameter_by_name(self, "Trigger Mode")))
+        self.retrigger_option = DeviceOnOffOption(name="Retrigger",
           property_host=(self._live_object),
-          value_property_name='retrigger')
-        self.warp_as_x_bars_option = DeviceTriggerOption(name='Warp as X Bars',
+          value_property_name="retrigger")
+        self.lfo_retrigger_option = DeviceOnOffOption(name="LFO Retrig",
+          property_host=(get_parameter_by_name(self, "L Retrig")))
+        self.lfo_on_option = DeviceOnOffOption(name="LFO",
+          property_host=(get_parameter_by_name(self, "L On")))
+        self.warp_as_x_bars_option = DeviceTriggerOption(name="Warp as X Bars",
           default_label=(self.get_warp_as_option_label()),
-          callback=(lambda: call_simpler_function('warp_as', call_simpler_function('guess_playback_length'))
-),
-          is_active=(lambda: get_simpler_flag('can_warp_as')
-))
-        self.warp_half_option = DeviceTriggerOption(name=':2',
-          callback=(partial(call_simpler_function, 'warp_half')),
-          is_active=(lambda: get_simpler_flag('can_warp_half')
-))
-        self.warp_double_option = DeviceTriggerOption(name='x2',
-          callback=(partial(call_simpler_function, 'warp_double')),
-          is_active=(lambda: get_simpler_flag('can_warp_double')
-))
-        self.lfo_sync_option = DeviceSwitchOption(name='LFO Sync Type',
-          parameter=(get_parameter_by_name(self, 'L Sync')))
-        self.loop_option = DeviceOnOffOption(name='Loop',
-          property_host=(get_parameter_by_name(self, 'S Loop On')))
-        self.filter_slope_option = DeviceSwitchOption(name='Filter Slope',
-          parameter=(get_parameter_by_name(self, 'Filter Slope')))
-        self.clear_slices_action = DeviceTriggerOption(name='Clear Slices',
-          default_label='Clear Slices',
-          callback=(lambda: call_sample_function('clear_slices')
-),
-          is_active=(lambda: sample_available() and len(self._live_object.sample.slices) > 1
-))
-        self.reset_slices_action = DeviceTriggerOption(name='Reset Slices',
-          default_label='Reset Slices',
+          callback=(lambda: call_simpler_function("warp_as", call_simpler_function("guess_playback_length"))),
+          is_active=(lambda: get_simpler_flag("can_warp_as")))
+        self.warp_half_option = DeviceTriggerOption(name=":2",
+          callback=(partial(call_simpler_function, "warp_half")),
+          is_active=(lambda: get_simpler_flag("can_warp_half")))
+        self.warp_double_option = DeviceTriggerOption(name="x2",
+          callback=(partial(call_simpler_function, "warp_double")),
+          is_active=(lambda: get_simpler_flag("can_warp_double")))
+        self.lfo_sync_option = DeviceSwitchOption(name="LFO Sync Type",
+          parameter=(get_parameter_by_name(self, "L Sync")))
+        self.loop_option = DeviceOnOffOption(name="Loop",
+          property_host=(get_parameter_by_name(self, "S Loop On")))
+        self.filter_slope_option = DeviceSwitchOption(name="Filter Slope",
+          parameter=(get_parameter_by_name(self, "Filter Slope")))
+        self.clear_slices_action = DeviceTriggerOption(name="Clear Slices",
+          default_label="Clear Slices",
+          callback=(lambda: call_sample_function("clear_slices")),
+          is_active=(lambda: sample_available() and len(self._live_object.sample.slices) > 1))
+        self.reset_slices_action = DeviceTriggerOption(name="Reset Slices",
+          default_label="Reset Slices",
           callback=reset_slices,
-          is_active=(lambda: sample_available()
-))
-        self.split_slice_action = DeviceTriggerOption(name='Split Slice',
-          default_label='Split Slice',
-          callback=(lambda: insert_new_slice(self._live_object)
-),
+          is_active=(lambda: sample_available()))
+        self.split_slice_action = DeviceTriggerOption(name="Split Slice",
+          default_label="Split Slice",
+          callback=(lambda: insert_new_slice(self._live_object)),
           is_active=split_slice_available)
 
     def get_parameter_by_name(self, name):
-        return find_if(lambda p: p.name == name
-, self.parameters)
+        return find_if((lambda p: p.name == name), self.parameters)
 
     @property
     def options(self):
@@ -161,6 +154,8 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
          self.reverse_option,
          self.one_shot_sustain_mode_option,
          self.retrigger_option,
+         self.lfo_retrigger_option,
+         self.lfo_on_option,
          self.warp_as_x_bars_option,
          self.warp_half_option,
          self.warp_double_option,
@@ -184,10 +179,10 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
         return ('\ue001', '\ue001T', '⅛', '⅛T', '¼', '¼T', '½', '½T', '1 Bar', '2 Bars',
                 '4 Bars')
 
-    @listens('parameters')
+    @listens("parameters")
     def __on_parameters_changed(self):
-        self.lfo_sync_option.set_parameter(get_parameter_by_name(self, 'L Sync'))
-        self.filter_slope_option.set_parameter(get_parameter_by_name(self, 'Filter Slope'))
+        self.lfo_sync_option.set_parameter(get_parameter_by_name(self, "L Sync"))
+        self.filter_slope_option.set_parameter(get_parameter_by_name(self, "Filter Slope"))
 
     def _reconnect_sample_listeners(self):
         super(SimplerDeviceDecorator, self)._reconnect_sample_listeners()
@@ -195,7 +190,7 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
         self._update_warp_as_label()
         self.positions.post_sample_changed()
         self.zoom.post_sample_changed()
-        self.zoom.focus_region_of_interest('start_end_marker', self.get_parameter_by_name('Start'))
+        self.zoom.focus_region_of_interest("start_end_marker", self.get_parameter_by_name("Start"))
 
     def _reconnect_to_markers(self):
         self._SimplerDeviceDecorator__on_start_marker_changed.subject = self._live_object.sample
@@ -204,31 +199,31 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
     def _update_warp_as_label(self):
         self.warp_as_x_bars_option.default_label = self.get_warp_as_option_label()
 
-    @listens('start_marker')
+    @listens("start_marker")
     def __on_start_marker_changed(self):
         self._update_warp_as_label()
 
-    @listens('end_marker')
+    @listens("end_marker")
     def __on_end_marker_changed(self):
         self._update_warp_as_label()
 
-    @listens('signature_numerator')
+    @listens("signature_numerator")
     def __on_signature_numerator_changed(self):
         self._update_warp_as_label()
 
-    @listens('can_warp_as')
+    @listens("can_warp_as")
     def __on_can_warp_as_changed(self):
         self.warp_as_x_bars_option.notify_active()
 
-    @listens('can_warp_half')
+    @listens("can_warp_half")
     def __on_can_warp_half_changed(self):
         self.warp_half_option.notify_active()
 
-    @listens('can_warp_double')
+    @listens("can_warp_double")
     def __on_can_warp_double_changed(self):
         self.warp_double_option.notify_active()
 
-    @listens('selected_slice')
+    @listens("selected_slice")
     def __on_selected_slice_changed(self):
         self.split_slice_action.notify_active()
 
@@ -245,15 +240,15 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
     def get_warp_as_option_label(self):
         try:
             bars = int(old_div(self._live_object.guess_playback_length(), self._song.signature_numerator))
-            return 'Warp as %d Bar%s' % (bars, 's' if bars > 1 else '')
+            return "Warp as %d Bar%s" % (bars, "s" if bars > 1 else "")
         except RuntimeError:
-            return 'Warp as X Bars'
+            return "Warp as X Bars"
 
     @listenable_property
     def envelope_type_index(self):
         return self._envelope_types_provider.index
 
-    @listens('value')
+    @listens("value")
     def __on_envelope_type_changed(self):
         self.notify_envelope_type_index()
 
@@ -262,14 +257,14 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
     ZOOM_SENSITIVE_PARAMETERS = ('S Start', 'S Length', 'Start', 'End', 'Nudge')
     PARAMETERS_RELATIVE_TO_ACTIVE_AREA = ('S Start', 'S Length')
     ENVELOPE_PREFIXES = [
-     'Ve', 'Fe', 'Pe', '']
+     "Ve", "Fe", "Pe", ""]
 
     def __init__(self, *a, **k):
         (super(SimplerDeviceComponent, self).__init__)(*a, **k)
         self._playhead_real_time_data = RealTimeDataComponent(parent=self,
-          channel_type='playhead')
+          channel_type="playhead")
         self._waveform_real_time_data = RealTimeDataComponent(parent=self,
-          channel_type='waveform')
+          channel_type="waveform")
         self._SimplerDeviceComponent__on_playhead_channel_changed.subject = self._playhead_real_time_data
         self._SimplerDeviceComponent__on_waveform_channel_changed.subject = self._waveform_real_time_data
 
@@ -301,7 +296,7 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
         self._update_visualisation_view_data(self._visualisation_data())
 
     def _is_parameter_available(self, parameter):
-        name = parameter.name if liveobj_valid(parameter) else ''
+        name = parameter.name if liveobj_valid(parameter) else ""
         return not self._in_multisample_mode() or name not in self.ZOOM_SENSITIVE_PARAMETERS + ('Zoom', )
 
     def _adjust_parameter_sensitivity(self, parameter, sensitivity):
@@ -316,19 +311,19 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
                     sensitivity *= active_area_quotient
         return sensitivity
 
-    @listens('channel_id')
+    @listens("channel_id")
     def __on_playhead_channel_changed(self):
-        self._update_real_time_channel('playhead')
+        self._update_real_time_channel("playhead")
 
-    @listens('channel_id')
+    @listens("channel_id")
     def __on_waveform_channel_changed(self):
-        self._update_real_time_channel('waveform')
+        self._update_real_time_channel("waveform")
 
-    @listens('sample.file_path')
+    @listens("sample.file_path")
     def __on_sample_or_file_path_changed(self):
         self._waveform_real_time_data.invalidate()
 
-    @listens('waveform_navigation.visible_region')
+    @listens("waveform_navigation.visible_region")
     def __on_waveform_visible_region_changed(self, *a):
         self._update_parameter_sensitivities()
 
@@ -347,12 +342,12 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
 
     def _update_real_time_channel(self, channel_name):
         if liveobj_valid(self._decorated_device):
-            rt_data = getattr(self, '_%s_real_time_data' % channel_name)
-            setattr(self._decorated_device, channel_name + '_real_time_channel_id', rt_data.channel_id)
+            rt_data = getattr(self, "_%s_real_time_data" % channel_name)
+            setattr(self._decorated_device, channel_name + "_real_time_channel_id", rt_data.channel_id)
 
     @property
     def wants_waveform_shown(self):
-        return getattr(self._bank, 'wants_waveform_shown', True)
+        return getattr(self._bank, "wants_waveform_shown", True)
 
     def disconnect(self):
         super(SimplerDeviceComponent, self).disconnect()
@@ -375,7 +370,7 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
             return self._decorated_device.envelope_type_index
         return 0
 
-    @listens('envelope_type_index')
+    @listens("envelope_type_index")
     def __on_selected_envelope_type_changed(self):
         self._update_visualisation_view_data(self._visualisation_data())
         self.notify_visualisation_visible()
@@ -397,12 +392,12 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
     def _shrink_parameters(self):
         if self._envelope_visible:
             left_button = self.envelope_left_button
-            right_button = left_button + 3
-            return [index >= left_button and index <= right_button for index in range(8)]
-        if self._filter_visible:
-            return [index >= 1 and index <= 3 for index in range(8)]
-        return [
-         False] * 8
+            right_button = (left_button + 3)
+            return [((index >= left_button) and (index <= right_button)) for index in range(8)]
+        else:
+            if self._filter_visible:
+                return [((index >= 1) and (index <= 3)) for index in range(8)]
+            return ([False] * 8)
 
     def _initial_visualisation_view_data(self):
         view_data = super(SimplerDeviceComponent, self)._initial_visualisation_view_data()
@@ -424,11 +419,11 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
         left_button = self.envelope_left_button
         right_button = left_button + 3
         shown_features = set([
-         'AttackLine',
-         'DecayLine',
-         'SustainLine',
-         'ReleaseLine',
-         'FadeInLine',
+         'AttackLine', 
+         'DecayLine', 
+         'SustainLine', 
+         'ReleaseLine', 
+         'FadeInLine', 
          'FadeOutLine'])
         for parameter in self.parameters:
             extend_with_envelope_features_for_parameter(shown_features, parameter, self.ENVELOPE_PREFIXES)
@@ -440,9 +435,9 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
 
         return {'EnvelopeVisible':self._envelope_visible, 
          'EnvelopeName':[
-          'Volume', 'Filter', 'Pitch'][self.selected_envelope_type], 
-         'EnvelopeLeft':VisualisationGuides.light_left_x(left_button), 
-         'EnvelopeRight':VisualisationGuides.light_right_x(right_button), 
+          "Volume", "Filter", "Pitch"][self.selected_envelope_type], 
+         'EnvelopeLeft':(VisualisationGuides.light_left_x)(left_button), 
+         'EnvelopeRight':(VisualisationGuides.light_right_x)(right_button), 
          'EnvelopeShow':make_vector(shown_features), 
          'EnvelopeFocus':make_vector(focused_features)}
 
@@ -450,6 +445,6 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
         left_column = 1
         right_column = 3
         return {'FilterVisible':self._filter_visible, 
-         'FilterLeft':VisualisationGuides.light_left_x(left_column), 
-         'FilterRight':VisualisationGuides.light_right_x(right_column), 
+         'FilterLeft':(VisualisationGuides.light_left_x)(left_column), 
+         'FilterRight':(VisualisationGuides.light_right_x)(right_column), 
          'FilterFocus':any([button.is_pressed for index, button in enumerate(self.parameter_touch_buttons) if index >= left_column if index <= right_column])}

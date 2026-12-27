@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.control import SendValueControl
@@ -49,26 +48,25 @@ class ChannelStripComponent(ChannelStripComponentBase):
         self._on_has_audio_output_changed.subject = self._track if has_track else None
         if with_audio:
             self._on_output_meter_left_changed()
-        else:
-            if self._meter_display_callback:
-                self._meter_display_callback((0, 0))
+        elif self._meter_display_callback:
+            self._meter_display_callback((0, 0))
 
     def _on_arm_changed(self):
         self.track_arm_display.value = int(self._track.can_be_armed and (self._track.arm or self._track.implicit_arm)) if liveobj_valid(self._track) else 0
 
-    @listens('implicit_arm')
+    @listens("implicit_arm")
     def _on_implicit_arm_changed(self):
         self._on_arm_changed()
 
-    @listens('has_audio_output')
+    @listens("has_audio_output")
     def _on_has_audio_output_changed(self):
         self._update_output_listeners()
 
-    @listens('output_meter_left')
+    @listens("output_meter_left")
     def _on_output_meter_left_changed(self):
         self._update_meter_display()
 
-    @listens('output_meter_right')
+    @listens("output_meter_right")
     def _on_output_meter_right_changed(self):
         self._update_meter_display()
 

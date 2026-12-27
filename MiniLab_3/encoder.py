@@ -1,8 +1,28 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import liveobj_valid, parameter_value_to_midi_value
 from ableton.v3.control_surface.elements import EncoderElement as EncoderElementBase
+from ableton.v3.live import liveobj_valid, parameter_value_to_midi_value
 from .display_util import make_blank_parameter_message, make_parameter_message
 from .midi import ENCODER_ID_TO_SYSEX_ID, ENCODER_VALUE_HEADER, SYSEX_END
+
+class RealigningEncoderMixin:
+
+    def __init__(self, *a, **k):
+        (super().__init__)(*a, **k)
+        self._sysex_header = self._get_sysex_header()
+        self._last_mapped_value = None
+
+    def realign_value(self):
+        if self._sysex_header:
+            value_to_send = self._last_mapped_value or self._last_received_value or 0
+            self.send_midi(self._sysex_header + (value_to_send, SYSEX_END))
+
+    def receive_value(self, value):
+        super().receive_value(value)
+        self._last_mapped_value = None
+
+    def _parameter_value_changed(self):
+        if liveobj_valid(self.mapped_object):
+            self._last_mapped_value = parameter_value_to_midi_value(self.mapped_object)
+
 
 class EncoderElement(EncoderElementBase):
 
@@ -24,7 +44,7 @@ class EncoderElement(EncoderElementBase):
 
     def _send_parameter_feedback(self):
         ident = self.message_identifier()
-        if liveobj_valid(self._mapped_object):
+        if liveobj_valid(self.mapped_object):
             self._send_message(make_parameter_message(ident, self.parameter_name, self.parameter_value))
         else:
             self._send_message(make_blank_parameter_message(ident))
@@ -35,23 +55,9 @@ class EncoderElement(EncoderElementBase):
         self._last_sent_parameter_message = message
 
 
-class RealigningEncoderElement(EncoderElement):
+class RealigningEncoderElement(RealigningEncoderMixin, EncoderElement):
 
-    def __init__(self, *a, **k):
-        (super().__init__)(*a, **k)
-        self._sysex_header = ENCODER_VALUE_HEADER + (
+    def _get_sysex_header(self):
+        return ENCODER_VALUE_HEADER + (
          ENCODER_ID_TO_SYSEX_ID[self.message_identifier()],
          0)
-        self._last_mapped_value = None
-
-    def realign_value(self):
-        value_to_send = self._last_mapped_value or self._last_received_value or 0
-        self.send_midi(self._sysex_header + (value_to_send, SYSEX_END))
-
-    def receive_value(self, value):
-        super().receive_value(value)
-        self._last_mapped_value = None
-
-    def _parameter_value_changed(self):
-        if liveobj_valid(self._mapped_object):
-            self._last_mapped_value = parameter_value_to_midi_value(self._mapped_object)

@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 
 class SliderModesComponent(ModeSelectorComponent):
 
@@ -40,6 +38,7 @@ class SliderModesComponent(ModeSelectorComponent):
                     self._modes_buttons[index].turn_on()
                 else:
                     self._modes_buttons[index].turn_off()
+
             for index in range(len(self._sliders)):
                 strip = self._mixer.channel_strip(index)
                 slider = self._sliders[index]
@@ -54,6 +53,7 @@ class SliderModesComponent(ModeSelectorComponent):
                 elif self._mode_index == 1:
                     strip.set_pan_control(slider)
                 elif self._mode_index < 5:
-                    send_controls = [None, None, None]
+                    send_controls = [
+                     None, None, None]
                     send_controls[self._mode_index - 2] = slider
                     strip.set_send_controls(tuple(send_controls))

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from novation import sysex
 MODEL_ID_BYTE_SUFFIX = (1, 0, 0)
 LK_MK3_25_ID_BYTE = 52

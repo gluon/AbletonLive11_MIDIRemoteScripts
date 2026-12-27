@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 
 class DeviceNavComponent(ControlSurfaceComponent):
 
@@ -38,11 +37,11 @@ class DeviceNavComponent(ControlSurfaceComponent):
         if self.is_enabled():
             if not sender.is_momentary() or value != 0:
                 app_view = self.application().view
-                if not (app_view.is_view_visible('Detail') and app_view.is_view_visible('Detail/DeviceChain')):
-                    app_view.show_view('Detail')
-                    app_view.show_view('Detail/DeviceChain')
+                if not (app_view.is_view_visible("Detail") and app_view.is_view_visible("Detail/DeviceChain")):
+                    app_view.show_view("Detail")
+                    app_view.show_view("Detail/DeviceChain")
                 else:
                     directions = Live.Application.Application.View.NavDirection
                     direction = directions.right if sender == self._right_button else directions.left
                     modifier_pressed = True
-                    app_view.scroll_view(direction, 'Detail/DeviceChain', not modifier_pressed)
+                    app_view.scroll_view(direction, "Detail/DeviceChain", not modifier_pressed)

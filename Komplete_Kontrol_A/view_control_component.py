@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.control import EncoderControl
@@ -11,9 +10,9 @@ class ViewControlComponent(Component):
     @vertical_encoder.value
     def vertical_encoder(self, value, _):
         direction = NavDirection.up if value < 0 else NavDirection.down
-        self.application.view.scroll_view(direction, '', False)
+        self.application.view.scroll_view(direction, "", False)
 
     @horizontal_encoder.value
     def horizontal_encoder(self, value, _):
         direction = NavDirection.left if value < 0 else NavDirection.right
-        self.application.view.scroll_view(direction, '', False)
+        self.application.view.scroll_view(direction, "", False)

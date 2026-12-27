@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 
 class MixerOrDeviceModeSelector(ModeSelectorComponent):
 
@@ -47,25 +46,23 @@ class MixerOrDeviceModeSelector(ModeSelectorComponent):
                 self._session.set_page_right_button(self._right_button)
                 self._device.set_on_off_button(None)
                 self._mixer.selected_strip().set_arm_button(self._select_button)
-            else:
-                if self._mode_index == 1:
-                    self._mixer_modes.set_controls(None)
-                    self._device.set_parameter_controls(self._encoders)
-                    self._mixer.set_select_buttons(None, None)
-                    self._session.set_page_left_button(None)
-                    self._session.set_page_right_button(None)
-                    self._device.set_bank_nav_buttons(self._left_button, self._right_button)
-                    self._device_nav.set_device_nav_buttons(self._up_button, self._down_button)
-                    self._mixer.selected_strip().set_arm_button(None)
-                    self._device.set_on_off_button(self._select_button)
-                else:
-                    if self._mode_index == 2:
-                        self._mixer_modes.set_controls(None)
-                        self._device.set_parameter_controls(None)
-                        self._device.set_bank_nav_buttons(None, None)
-                        self._device_nav.set_device_nav_buttons(None, None)
-                        self._mixer.set_select_buttons(None, None)
-                        self._session.set_page_left_button(None)
-                        self._session.set_page_right_button(None)
-                        self._device.set_on_off_button(None)
-                        self._mixer.selected_strip().set_arm_button(None)
+            elif self._mode_index == 1:
+                self._mixer_modes.set_controls(None)
+                self._device.set_parameter_controls(self._encoders)
+                self._mixer.set_select_buttons(None, None)
+                self._session.set_page_left_button(None)
+                self._session.set_page_right_button(None)
+                self._device.set_bank_nav_buttons(self._left_button, self._right_button)
+                self._device_nav.set_device_nav_buttons(self._up_button, self._down_button)
+                self._mixer.selected_strip().set_arm_button(None)
+                self._device.set_on_off_button(self._select_button)
+            elif self._mode_index == 2:
+                self._mixer_modes.set_controls(None)
+                self._device.set_parameter_controls(None)
+                self._device.set_bank_nav_buttons(None, None)
+                self._device_nav.set_device_nav_buttons(None, None)
+                self._mixer.set_select_buttons(None, None)
+                self._session.set_page_left_button(None)
+                self._session.set_page_right_button(None)
+                self._device.set_on_off_button(None)
+                self._mixer.selected_strip().set_arm_button(None)

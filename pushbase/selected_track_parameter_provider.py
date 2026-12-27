@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
 from ableton.v2.base import depends, listens, liveobj_valid
 from ableton.v2.control_surface import ParameterProvider
 from .mixer_utils import is_set_to_split_stereo
@@ -48,16 +46,16 @@ class SelectedTrackParameterProvider(ParameterProvider):
     def _create_parameter_info(self, parameter, name):
         raise NotImplementedError()
 
-    @listens('visible_tracks')
+    @listens("visible_tracks")
     def _on_visible_tracks(self):
         self.notify_parameters()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def _on_selected_track(self):
         self._track = self._on_selected_track.subject.selected_track
         self._on_panning_mode_changed.subject = self._track.mixer_device if liveobj_valid(self._track) else None
         self.notify_parameters()
 
-    @listens('panning_mode')
+    @listens("panning_mode")
     def _on_panning_mode_changed(self):
         self.notify_parameters()

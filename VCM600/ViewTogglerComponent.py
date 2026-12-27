@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 
 class ViewTogglerComponent(ControlSurfaceComponent):
 
@@ -12,12 +10,12 @@ class ViewTogglerComponent(ControlSurfaceComponent):
         self._chain_buttons = None
         self._clip_buttons = None
         self._ignore_track_selection = False
-        self.application().view.add_is_view_visible_listener('Detail', self._on_detail_view_changed)
-        self.application().view.add_is_view_visible_listener('Detail/Clip', self._on_views_changed)
+        self.application().view.add_is_view_visible_listener("Detail", self._on_detail_view_changed)
+        self.application().view.add_is_view_visible_listener("Detail/Clip", self._on_views_changed)
 
     def disconnect(self):
-        self.application().view.remove_is_view_visible_listener('Detail', self._on_detail_view_changed)
-        self.application().view.remove_is_view_visible_listener('Detail/Clip', self._on_views_changed)
+        self.application().view.remove_is_view_visible_listener("Detail", self._on_detail_view_changed)
+        self.application().view.remove_is_view_visible_listener("Detail/Clip", self._on_views_changed)
         if self._chain_buttons != None:
             for button in self._chain_buttons:
                 button.remove_value_listener(self._chain_value)
@@ -101,15 +99,14 @@ class ViewTogglerComponent(ControlSurfaceComponent):
             if len(tracks) > index:
                 if self.song().view.selected_track != tracks[index]:
                     self.song().view.selected_track = tracks[index]
-                    if not (self.application().view.is_view_visible('Detail') and self.application().view.is_view_visible('Detail/DeviceChain')):
-                        self.application().view.show_view('Detail')
-                        self.application().view.show_view('Detail/DeviceChain')
+                    if not (self.application().view.is_view_visible("Detail") and self.application().view.is_view_visible("Detail/DeviceChain")):
+                        self.application().view.show_view("Detail")
+                        self.application().view.show_view("Detail/DeviceChain")
+                elif self.application().view.is_view_visible("Detail/DeviceChain") and self.application().view.is_view_visible("Detail"):
+                    self.application().view.hide_view("Detail")
                 else:
-                    if self.application().view.is_view_visible('Detail/DeviceChain') and self.application().view.is_view_visible('Detail'):
-                        self.application().view.hide_view('Detail')
-                    else:
-                        self.application().view.show_view('Detail')
-                        self.application().view.show_view('Detail/DeviceChain')
+                    self.application().view.show_view("Detail")
+                    self.application().view.show_view("Detail/DeviceChain")
             self._ignore_track_selection = False
 
     def _clip_value(self, value, sender):
@@ -120,13 +117,12 @@ class ViewTogglerComponent(ControlSurfaceComponent):
             if len(tracks) > index:
                 if self.song().view.selected_track != tracks[index]:
                     self.song().view.selected_track = tracks[index]
-                    if not (self.application().view.is_view_visible('Detail') and self.application().view.is_view_visible('Detail/Clip')):
-                        self.application().view.show_view('Detail')
-                        self.application().view.show_view('Detail/Clip')
+                    if not (self.application().view.is_view_visible("Detail") and self.application().view.is_view_visible("Detail/Clip")):
+                        self.application().view.show_view("Detail")
+                        self.application().view.show_view("Detail/Clip")
+                elif self.application().view.is_view_visible("Detail/Clip") and self.application().view.is_view_visible("Detail"):
+                    self.application().view.hide_view("Detail")
                 else:
-                    if self.application().view.is_view_visible('Detail/Clip') and self.application().view.is_view_visible('Detail'):
-                        self.application().view.hide_view('Detail')
-                    else:
-                        self.application().view.show_view('Detail')
-                        self.application().view.show_view('Detail/Clip')
+                    self.application().view.show_view("Detail")
+                    self.application().view.show_view("Detail/Clip")
             self._ignore_track_selection = False
