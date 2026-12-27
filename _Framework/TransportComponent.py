@@ -166,7 +166,7 @@ class TransportComponent(CompoundComponent):
     @subject_slot('value')
     def _tap_tempo_value(self, value):
         if self.is_enabled():
-            if not (value or self._tap_tempo_button.is_momentary()):
+            if value or not self._tap_tempo_button.is_momentary():
                 if not self._end_undo_step_task.is_running:
                     self.song().begin_undo_step()
                 self._end_undo_step_task.restart()

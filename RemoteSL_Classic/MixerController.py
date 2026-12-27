@@ -163,15 +163,14 @@ class MixerController(RemoteSLComponent):
         if cc_no == MX_SELECT_SLIDER_ROW:
             if cc_value == CC_VAL_BUTTON_PRESSED:
                 self._MixerController__set_slider_mode(SLIDER_MODE_VOLUME)
-        else:
-            if cc_no == MX_SELECT_FIRST_BUTTON_ROW:
-                if cc_value == CC_VAL_BUTTON_PRESSED:
-                    self._MixerController__set_slider_mode(SLIDER_MODE_PAN)
+        elif cc_no == MX_SELECT_FIRST_BUTTON_ROW:
+            if cc_value == CC_VAL_BUTTON_PRESSED:
+                self._MixerController__set_slider_mode(SLIDER_MODE_PAN)
+        elif cc_no == MX_SELECT_SECOND_BUTTON_ROW:
+            if cc_value == CC_VAL_BUTTON_PRESSED:
+                self._MixerController__set_slider_mode(SLIDER_MODE_SEND)
             else:
-                if cc_no == MX_SELECT_SECOND_BUTTON_ROW and cc_value == CC_VAL_BUTTON_PRESSED:
-                    self._MixerController__set_slider_mode(SLIDER_MODE_SEND)
-                else:
-                    pass
+                pass
 
     def __handle_transport_ccs(self, cc_no, cc_value):
         if cc_no == TS_REWIND_CC:
@@ -286,7 +285,7 @@ class MixerController(RemoteSLComponent):
                      CC_VAL_BUTTON_PRESSED))
 
     def __on_record_mode_changed(self):
-        if not (self._MixerController__transport_locked or self.support_mkII()):
+        if self._MixerController__transport_locked or not self.support_mkII():
             record_cc = TS_RECORD_CC
             if self.support_mkII():
                 record_cc = 53
@@ -407,10 +406,7 @@ class MixerChannelStrip(object):
             if self._MixerChannelStrip__assigned_track in tuple(self.song().tracks) + tuple(self.song().return_tracks):
                 if not self._MixerChannelStrip__assigned_track.mute:
                     value = 1
-                self._MixerChannelStrip__mixer_controller.remote_sl_parent().send_midi((
-                 self._MixerChannelStrip__mixer_controller.cc_status_byte(),
-                 self._MixerChannelStrip__index + MX_FIRST_BUTTON_ROW_BASE_CC,
-                 value))
+            self._MixerChannelStrip__mixer_controller.remote_sl_parent().send_midi((self._MixerChannelStrip__mixer_controller.cc_status_byte(), self._MixerChannelStrip__index + MX_FIRST_BUTTON_ROW_BASE_CC, value))
 
     def _on_arm_changed(self):
         if self._MixerChannelStrip__control_second_button:

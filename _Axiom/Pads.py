@@ -28,9 +28,7 @@ class Pads(object):
                             current_track = tracks[index]
                             clip_index = list(self._Pads__parent.song().scenes).index(self._Pads__parent.song().view.selected_scene)
                             current_track.clip_slots[clip_index].fire()
-                    else:
-                        if not self._Pads__parent.application().view.is_view_visible('Arranger') or len(self._Pads__parent.song().cue_points) > index:
-                            self._Pads__parent.song().cue_points[index].jump()
-                else:
-                    if channel == 15:
-                        self._Pads__parent.bank_changed(pad_index)
+                    elif self._Pads__parent.application().view.is_view_visible('Arranger') and len(self._Pads__parent.song().cue_points) > index:
+                        self._Pads__parent.song().cue_points[index].jump()
+                elif channel == 15:
+                    self._Pads__parent.bank_changed(pad_index)

@@ -15,5 +15,4 @@ class ElementTranslator(object):
             if enable:
                 element.reset_state()
                 channel = self._feedback_channel
-            else:
-                element.set_channel(channel)
+            element.set_channel(channel)

@@ -97,7 +97,7 @@ class DuplicateSceneComponent(Component, Messenger):
 
     @listens('value')
     def _on_scene_value(self, value, index, _, is_momentary):
-        if not (self.is_enabled() and value or is_momentary):
+        if self.is_enabled() and (value or not is_momentary):
             try:
                 self.song.duplicate_scene(self._session_ring.scene_offset + index)
                 self.show_notification(MessageBoxText.DUPLICATE_SCENE % scene_description(self.song.view.selected_scene, self.song))
@@ -215,9 +215,10 @@ class SpecialSessionComponent(SessionComponent):
 
     @listens('value')
     def _on_slot_launch_value(self, value):
-        if not (self.is_enabled() and value != 0 or self._slot_launch_button.is_momentary()):
-            if liveobj_valid(self.song.view.highlighted_clip_slot):
-                self.song.view.highlighted_clip_slot.fire()
-            self._slot_launch_button.turn_on()
-        else:
-            self._slot_launch_button.turn_off()
+        if self.is_enabled():
+            if value != 0 or not self._slot_launch_button.is_momentary():
+                if liveobj_valid(self.song.view.highlighted_clip_slot):
+                    self.song.view.highlighted_clip_slot.fire()
+                self._slot_launch_button.turn_on()
+            else:
+                self._slot_launch_button.turn_off()

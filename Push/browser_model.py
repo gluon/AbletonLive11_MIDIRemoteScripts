@@ -181,14 +181,11 @@ class FullBrowserModel(BrowserModel):
             while list_index < self._num_contents:
                 content_list, _ = self._contents[list_index]
                 items = content_list.items
-                index = index_if(lambda x: x.content.is_selected
-, items)
+                index = index_if(lambda x: x.content.is_selected, items)
                 if in_range(index, 0, len(items)):
                     content_list.select_item_index_with_offset(index, 2)
                     last_seleced_list_index = list_index
-                else:
-                    list_index += 1
-
+                list_index += 1
         if last_seleced_list_index != None:
             self.notify_selection_updated(last_seleced_list_index)
 

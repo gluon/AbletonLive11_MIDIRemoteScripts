@@ -75,18 +75,15 @@ class FixedLengthRecording(EventObject):
             if self._song.is_playing:
                 quant = self._song.clip_trigger_quantization
             if track_can_overdub(track):
-                self._clip_creator.create(clip_slot,
-                  length=length,
-                  launch_quantization=(self._song.clip_trigger_quantization))
+                self._clip_creator.create(clip_slot, length=length, launch_quantization=self._song.clip_trigger_quantization)
             else:
                 clip_slot.fire(record_length=length, launch_quantization=quant)
-        else:
-            if clip_slot.is_playing and not self._song.is_playing:
-                if clip_slot.has_clip:
-                    clip_slot.stop()
-                    clip_slot.fire(force_legato=True, launch_quantization=(Quantization.q_no_q))
-                else:
-                    clip_slot.fire()
+        elif not clip_slot.is_playing or not self._song.is_playing:
+            if clip_slot.has_clip:
+                clip_slot.stop()
+                clip_slot.fire(force_legato=True, launch_quantization=Quantization.q_no_q)
+            else:
+                clip_slot.fire()
 
     @listens('selected_index')
     def __on_setting_selected_index_changes(self, _):

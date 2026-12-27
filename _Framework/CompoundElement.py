@@ -167,9 +167,8 @@ class CompoundElement(NotifyingControlElement, SlotManager, ControlElementClient
             for element in list(self._nested_control_elements.keys()):
                 if not was_resource_based:
                     element.notify_ownership_change(self, False)
-                else:
-                    nested_priority = self.get_control_element_priority(element, priority)
-                    element.resource.grab(nested_client, priority=nested_priority)
+                nested_priority = self.get_control_element_priority(element, priority)
+                element.resource.grab(nested_client, priority=nested_priority)
 
     def _release_nested_control_elements(self, client):
         nested_client = self._get_nested_client(client)

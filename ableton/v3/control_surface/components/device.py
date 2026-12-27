@@ -16,9 +16,7 @@ def get_on_off_parameter(device):
 
 
 def create_device_decorator_factory(device_decorator_factory, bank_definitions):
-    if bank_definitions not in [legacy_bank_definitions.banked(), legacy_bank_definitions.best_of_banks()]:
-        return device_decorator_factory or DeviceDecoratorFactory()
-    return None
+    return device_decorator_factory or DeviceDecoratorFactory() if bank_definitions not in [legacy_bank_definitions.banked(), legacy_bank_definitions.best_of_banks()] else None
 
 
 class DeviceComponent(ParameterProvider, Component):

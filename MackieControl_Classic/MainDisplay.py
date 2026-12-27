@@ -29,8 +29,7 @@ class MainDisplay(MackieControlComponent):
         else:
             if display_row == 1:
                 offset = NUM_CHARS_PER_DISPLAY_LINE + 2 + cursor_offset
-            else:
-                pass
+            pass
         message_string = as_ascii(display_string)
         if self._MainDisplay__last_send_messages[display_row] != message_string:
             self._MainDisplay__last_send_messages[display_row] = message_string
@@ -38,8 +37,7 @@ class MainDisplay(MackieControlComponent):
                 device_type = SYSEX_DEVICE_TYPE_XT
             else:
                 device_type = SYSEX_DEVICE_TYPE
-            display_sysex = (
-             240, 0, 0, 102, device_type, 18, offset) + tuple(message_string) + (247, )
+            display_sysex = (240, 0, 0, 102, device_type, 18, offset) + tuple(message_string) + (247,)
             self.send_midi(display_sysex)
 
     def refresh_state(self):

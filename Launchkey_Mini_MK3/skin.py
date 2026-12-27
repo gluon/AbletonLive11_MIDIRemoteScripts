@@ -27,4 +27,4 @@ class Colors(object):
         NavigationPressed = Rgb.WHITE
 
 
-skin = merge_skins(base_skin, Skin(Colors)*())
+skin = merge_skins(*(base_skin, Skin(Colors)))

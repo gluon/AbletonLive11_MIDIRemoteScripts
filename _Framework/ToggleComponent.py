@@ -67,12 +67,11 @@ class ToggleComponent(ControlSurfaceComponent):
 
     @subject_slot('value')
     def _on_button_value(self, value):
-        if self.is_enabled() and not self.read_only:
+        if self.is_enabled() and (not self.read_only):
             if self.is_momentary:
                 if value:
                     self.value = self.model_transform(True)
                 else:
                     self.value = self.model_transform(False)
-        else:
-            if value:
+            elif value:
                 self.value = self.model_transform(not self.value)

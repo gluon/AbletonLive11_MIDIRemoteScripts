@@ -113,14 +113,12 @@ class EffectController(RemoteSLComponent):
                 device_parameters = self._EffectController__assigned_device.parameters[1:]
                 if new_index < len(device_parameters):
                     param = device_parameters[new_index]
-                else:
-                    if param:
-                        name = param.name
-                    s.set_assigned_parameter(param)
-                    parameters.append(param)
-                    param_names.append(name)
-                    param_index += 1
-
+                if param:
+                    name = param.name
+                s.set_assigned_parameter(param)
+                parameters.append(param)
+                param_names.append(name)
+                param_index += 1
             if self._EffectController__bank > 0:
                 page_down_value = CC_VAL_BUTTON_PRESSED
             if self._EffectController__bank + 1 < self._EffectController__number_of_parameter_banks():
@@ -129,9 +127,7 @@ class EffectController(RemoteSLComponent):
         else:
             for s in self._EffectController__strips:
                 s.set_assigned_parameter(None)
-
-            param_names = [
-             'Please select a Device in Live to edit it...']
+            param_names = ['Please select a Device in Live to edit it...']
             parameters = [None for x in range(NUM_CONTROLS_PER_ROW)]
         self._EffectController__display_controller.setup_left_display(param_names, parameters)
         self.request_rebuild_midi_map()
@@ -163,25 +159,22 @@ class EffectController(RemoteSLComponent):
         if cc_no == FX_SELECT_FIRST_BUTTON_ROW:
             if cc_value == CC_VAL_BUTTON_PRESSED:
                 self._EffectController__parent.toggle_lock()
-        else:
-            if cc_no == FX_SELECT_ENCODER_ROW:
-                if cc_value == CC_VAL_BUTTON_PRESSED:
-                    new_index = min(len(self.song().scenes) - 1, max(0, list(self.song().scenes).index(self.song().view.selected_scene) - 1))
-                    self.song().view.selected_scene = self.song().scenes[new_index]
+        elif cc_no == FX_SELECT_ENCODER_ROW:
+            if cc_value == CC_VAL_BUTTON_PRESSED:
+                new_index = min(len(self.song().scenes) - 1, max(0, list(self.song().scenes).index(self.song().view.selected_scene) - 1))
+                self.song().view.selected_scene = self.song().scenes[new_index]
+        elif cc_no == FX_SELECT_SECOND_BUTTON_ROW:
+            if cc_value == CC_VAL_BUTTON_PRESSED:
+                new_index = min(len(self.song().scenes) - 1, max(0, list(self.song().scenes).index(self.song().view.selected_scene) + 1))
+                self.song().view.selected_scene = self.song().scenes[new_index]
+        elif cc_no == FX_SELECT_POTIE_ROW:
+            if cc_value == CC_VAL_BUTTON_PRESSED:
+                self.song().view.selected_scene.fire_as_selected()
+        elif cc_no == FX_SELECT_DRUM_PAD_ROW:
+            if cc_value == CC_VAL_BUTTON_PRESSED:
+                self.song().stop_all_clips()
             else:
-                if cc_no == FX_SELECT_SECOND_BUTTON_ROW:
-                    if cc_value == CC_VAL_BUTTON_PRESSED:
-                        new_index = min(len(self.song().scenes) - 1, max(0, list(self.song().scenes).index(self.song().view.selected_scene) + 1))
-                        self.song().view.selected_scene = self.song().scenes[new_index]
-                else:
-                    if cc_no == FX_SELECT_POTIE_ROW:
-                        if cc_value == CC_VAL_BUTTON_PRESSED:
-                            self.song().view.selected_scene.fire_as_selected()
-                    else:
-                        if cc_no == FX_SELECT_DRUM_PAD_ROW and cc_value == CC_VAL_BUTTON_PRESSED:
-                            self.song().stop_all_clips()
-                        else:
-                            pass
+                pass
 
     def __update_select_row_leds(self):
         if self._EffectController__assigned_device_is_locked:

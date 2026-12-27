@@ -80,8 +80,7 @@ class RestoringAutoArmComponent(AutoArmComponent, Messenger):
     def auto_arm_restore_behaviour(self, *extra_classes, **extra_params):
         if not self._auto_arm_restore_behaviour:
             self._auto_arm_restore_behaviour = mixin(AutoArmRestoreBehaviour, *extra_classes)(auto_arm=self, **extra_params)
-        else:
-            pass
+        pass
         return self._auto_arm_restore_behaviour
 
     def restore_auto_arm(self):

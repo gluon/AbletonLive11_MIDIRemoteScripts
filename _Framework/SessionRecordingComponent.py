@@ -182,7 +182,7 @@ class SessionRecordingComponent(CompoundComponent):
 
     @subject_slot('value')
     def _on_new_scene_button_value(self, value):
-        if not self.is_enabled() and value or self._prepare_new_action():
+        if self.is_enabled() and value and self._prepare_new_action():
             song = self.song()
             selected_scene_index = list(song.scenes).index(song.view.selected_scene)
             try:

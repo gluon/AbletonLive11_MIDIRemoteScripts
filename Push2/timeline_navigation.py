@@ -604,9 +604,8 @@ class TimelineNavigation(EventObject):
         for name, roi in self.regions_of_interest.items():
             if roi == self._source_roi:
                 source_roi_name = name
-            if roi == self._target_roi:
+            elif roi == self._target_roi:
                 target_roi_name = name
-
         logger.debug('Zooming between roi "%s" and "%s"' % (source_roi_name, target_roi_name))
 
 

@@ -41,10 +41,9 @@ class Chorus2DeviceComponent(DeviceComponentWithTrackColorViewData):
         for parameter in touched_parameters:
             if parameter.name == 'Offset':
                 adjusting_lfo_phase = True
-            if parameter.name in ('Rate', 'Amount', 'Shape'):
+            elif parameter.name in ('Rate', 'Amount', 'Shape'):
                 adjusting_lfo = True
-
-        return {'AdjustingLfo':adjusting_lfo,  'AdjustingLfoPhase':adjusting_lfo_phase}
+        return {'AdjustingLfo': adjusting_lfo, 'AdjustingLfoPhase': adjusting_lfo_phase}
 
     def _set_bank_index(self, bank):
         super(Chorus2DeviceComponent, self)._set_bank_index(bank)

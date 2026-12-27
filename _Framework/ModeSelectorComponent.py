@@ -114,7 +114,7 @@ class ModeSelectorComponent(ControlSurfaceComponent):
             self.set_mode(new_mode)
 
     def _toggle_value(self, value):
-        if not (value is not 0 or self._mode_toggle.is_momentary()):
+        if value != 0 or not self._mode_toggle.is_momentary():
             self.set_mode((self._mode_index + 1) % self.number_of_modes())
 
     def _controls_for_mode(self, mode):

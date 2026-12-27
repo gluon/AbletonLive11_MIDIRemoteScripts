@@ -120,17 +120,14 @@ class MackieControlXT(object):
                 if note in channel_strip_switch_ids + fader_touch_switch_ids:
                     for s in self._MackieControlXT__channel_strips:
                         s.handle_channel_strip_switch_ids(note, value)
-
+        elif midi_bytes[0] & 240 == CC_STATUS:
+            cc_no = midi_bytes[1]
+            cc_value = midi_bytes[2]
+            if cc_no in range(FID_PANNING_BASE, FID_PANNING_BASE + NUM_CHANNEL_STRIPS):
+                for s in self._MackieControlXT__channel_strips:
+                    s.handle_vpot_rotation(cc_no - FID_PANNING_BASE, cc_value)
         else:
-            if midi_bytes[0] & 240 == CC_STATUS:
-                cc_no = midi_bytes[1]
-                cc_value = midi_bytes[2]
-                if cc_no in range(FID_PANNING_BASE, FID_PANNING_BASE + NUM_CHANNEL_STRIPS):
-                    for s in self._MackieControlXT__channel_strips:
-                        s.handle_vpot_rotation(cc_no - FID_PANNING_BASE, cc_value)
-
-            else:
-                pass
+            pass
             if midi_bytes[0] == 240:
                 if len(midi_bytes) == 12:
                     if midi_bytes[5] == 20:

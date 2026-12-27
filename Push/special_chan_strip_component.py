@@ -124,17 +124,15 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
         if self.is_enabled():
             if self._track == None:
                 self.select_button.color = self.empty_color
-            else:
-                if self._track.can_be_armed and self._track.arm or self._track.implicit_arm:
-                    if self._track == self.song.view.selected_track:
-                        self.select_button.color = 'Mixer.ArmSelected'
-                    else:
-                        self.select_button.color = 'Mixer.ArmUnselected'
+            elif self._track.can_be_armed and (self._track.arm or self._track.implicit_arm):
+                if self._track == self.song.view.selected_track:
+                    self.select_button.color = 'Mixer.ArmSelected'
                 else:
-                    if self._track == self.song.view.selected_track:
-                        self.select_button.color = 'Option.Selected'
-                    else:
-                        self.select_button.color = 'Option.Unselected'
+                    self.select_button.color = 'Mixer.ArmUnselected'
+            elif self._track == self.song.view.selected_track:
+                self.select_button.color = 'Option.Selected'
+            else:
+                self.select_button.color = 'Option.Unselected'
 
     def _update_track_listeners(self):
         mixer = self._track.mixer_device if self._track else None
@@ -183,8 +181,8 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
 
     def _mute_value(self, value):
         if self.is_enabled():
-            if liveobj_valid(self._track):
-                if not self._mute_button.is_momentary() or value != 0 and self._is_deleting:
+            if liveobj_valid(self._track) and (not self._mute_button.is_momentary() or value != 0):
+                if self._is_deleting:
                     self._delete_handler.delete_clip_envelope(self._track.mixer_device.track_activator)
                 else:
                     super(SpecialChanStripComponent, self)._mute_value(value)

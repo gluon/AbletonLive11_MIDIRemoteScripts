@@ -18,7 +18,7 @@ class CuePointControlComponent(ControlSurfaceComponent):
 
     @subject_slot('value')
     def _on_toggle_cue(self, value):
-        if not (value or self._toggle_cue_button.is_momentary()):
+        if value or not self._toggle_cue_button.is_momentary():
             self.song().set_or_delete_cue()
 
     def set_prev_cue_button(self, button):
@@ -33,7 +33,7 @@ class CuePointControlComponent(ControlSurfaceComponent):
 
     @subject_slot('value')
     def _on_jump_to_prev_cue(self, value):
-        if not (value or self._prev_cue_button.is_momentary()):
+        if value or not self._prev_cue_button.is_momentary():
             if self.song().can_jump_to_prev_cue:
                 self.song().jump_to_prev_cue()
 
@@ -49,6 +49,6 @@ class CuePointControlComponent(ControlSurfaceComponent):
 
     @subject_slot('value')
     def _on_jump_to_next_cue(self, value):
-        if not (value or self._next_cue_button.is_momentary()):
+        if value or not self._next_cue_button.is_momentary():
             if self.song().can_jump_to_next_cue:
                 self.song().jump_to_next_cue()

@@ -117,13 +117,10 @@ def monkeypatch_extend(target, name=None):
                 ret = oldfunc(*a, **k)
                 func(*a, **k)
                 return ret
-
             newfunc = extended
-        else:
-            pass
+        pass
         setattr(target, patchname, newfunc)
         return func
-
     return patcher
 
 

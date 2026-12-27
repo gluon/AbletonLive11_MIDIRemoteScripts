@@ -296,35 +296,28 @@ class Tranzport(object):
             if button == TRANZ_LOOP:
                 if not self._Tranzport__shift_pressed:
                     self.song().loop = not self.song().loop
-                else:
-                    if self.application().view.is_view_visible('Session'):
-                        self.application().view.show_view('Arranger')
+                elif self.application().view.is_view_visible('Session'):
+                    self.application().view.show_view('Arranger')
+                elif self.application().view.is_view_visible('Arranger'):
+                    self.application().view.show_view('Session')
+            elif button == TRANZ_PUNCH_IN:
+                if not self._Tranzport__shift_pressed:
+                    self.song().punch_in = not self.song().punch_in
+                elif current_pos < loop_end:
+                    self.song().loop_start = current_pos
+                    self.song().loop_length = loop_end - current_pos
+            elif button == TRANZ_PUNCH_OUT:
+                if not self._Tranzport__shift_pressed:
+                    self.song().punch_out = not self.song().punch_out
+                elif current_pos > loop_start:
+                    self.song().loop_length = current_pos - loop_start
+            elif button == TRANZ_PUNCH:
+                if self.application().view.is_view_visible('Session'):
+                    current_slot = self.song().view.highlighted_clip_slot
+                    if not self._Tranzport__shift_pressed and list(self.song().visible_tracks).count(self._Tranzport__current_track) > 0:
+                        current_slot.fire()
                     else:
-                        if self.application().view.is_view_visible('Arranger'):
-                            self.application().view.show_view('Session')
-            else:
-                if button == TRANZ_PUNCH_IN:
-                    if not self._Tranzport__shift_pressed:
-                        self.song().punch_in = not self.song().punch_in
-                    else:
-                        if current_pos < loop_end:
-                            self.song().loop_start = current_pos
-                            self.song().loop_length = loop_end - current_pos
-                else:
-                    if button == TRANZ_PUNCH_OUT:
-                        if not self._Tranzport__shift_pressed:
-                            self.song().punch_out = not self.song().punch_out
-                        else:
-                            if current_pos > loop_start:
-                                self.song().loop_length = current_pos - loop_start
-                    else:
-                        if button == TRANZ_PUNCH:
-                            if self.application().view.is_view_visible('Session'):
-                                current_slot = self.song().view.highlighted_clip_slot
-                                if not self._Tranzport__shift_pressed or list(self.song().visible_tracks).count(self._Tranzport__current_track) > 0:
-                                    current_slot.fire()
-                                else:
-                                    self.song().view.selected_scene.fire_as_selected()
+                        self.song().view.selected_scene.fire_as_selected()
 
     def __on_cue_button_pressed(self, button, status):
         if status > 0:
@@ -541,7 +534,7 @@ class Tranzport(object):
         if self.application().view.is_view_visible('Session'):
             current_slot = self.song().view.highlighted_clip_slot
             position_str = self._Tranzport__translate_string('[No Clip]  ')
-            if not current_slot or current_slot.clip:
+            if current_slot and current_slot.clip:
                 if current_slot.clip.name == '':
                     position_str = self._Tranzport__translate_string('[No Name]  ')
                 else:
@@ -550,7 +543,7 @@ class Tranzport(object):
             position_str = self._Tranzport__translate_string(str('%3d.' % beat_time.bars)) + self._Tranzport__translate_string(str('%02d.' % beat_time.beats)) + self._Tranzport__translate_string(str('%02d  ' % beat_time.ticks))
         tempo_str = self._Tranzport__translate_string('%3.2fbpm' % self.song().tempo)
         if len(tempo_str) == 8:
-            tempo_str = (32, ) + tempo_str
+            tempo_str = (32,) + tempo_str
         self._Tranzport__display_line_two = position_str + tempo_str
 
     def __show_vol_and_pan(self):
@@ -691,9 +684,7 @@ class Tranzport(object):
             char_code = self._Tranzport__character_code(text[i])
             if char_code < 0:
                 char_code = 32
-            else:
-                result = result + (char_code,)
-
+            result = result + (char_code,)
         return result
 
     def __character_code(self, character):

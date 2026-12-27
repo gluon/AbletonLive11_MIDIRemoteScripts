@@ -136,8 +136,8 @@ class ButtonControlBase(InputControl):
                 if not self._double_click_task.is_running:
                     self._double_click_task.restart()
                     self._double_click_context.click_count = 0
-                if self._double_click_context.control_state != self:
-                    self._double_click_context.set_new_context(self)
+            if self._double_click_context.control_state != self:
+                self._double_click_context.set_new_context(self)
 
         def _check_double_click_release(self):
             if self._has_listener('double_clicked'):

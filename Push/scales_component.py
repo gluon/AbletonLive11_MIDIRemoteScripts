@@ -225,28 +225,25 @@ class InstrumentScalesComponent(Component):
 
     @listens_group('value')
     def _on_key_center_button_value(self, value, sender):
-        if self.is_enabled():
-            if not (value or sender.is_momentary()):
-                index = list(self._key_center_buttons).index(sender)
-                self._note_layout.root_note = ROOT_NOTES[index]
-                self._update_key_center_buttons()
-                self._update_data_sources()
+        if self.is_enabled() and (value or not sender.is_momentary()):
+            index = list(self._key_center_buttons).index(sender)
+            self._note_layout.root_note = ROOT_NOTES[index]
+            self._update_key_center_buttons()
+            self._update_data_sources()
 
     @listens('value')
     def _on_absolute_relative_value(self, value):
-        if self.is_enabled():
-            if not (value != 0 or self._absolute_relative_button.is_momentary()):
-                self._note_layout.is_fixed = not self._note_layout.is_fixed
-                self._update_absolute_relative_button()
-                self._update_data_sources()
+        if self.is_enabled() and (value != 0 or not self._absolute_relative_button.is_momentary()):
+            self._note_layout.is_fixed = not self._note_layout.is_fixed
+            self._update_absolute_relative_button()
+            self._update_data_sources()
 
     @listens('value')
     def _on_diatonic_chromatic_value(self, value):
-        if self.is_enabled():
-            if not (value != 0 or self._diatonic_chromatic_button.is_momentary()):
-                self._note_layout.is_in_key = not self._note_layout.is_in_key
-                self._update_diatonic_chromatic_button()
-                self._update_data_sources()
+        if self.is_enabled() and (value != 0 or not self._diatonic_chromatic_button.is_momentary()):
+            self._note_layout.is_in_key = not self._note_layout.is_in_key
+            self._update_diatonic_chromatic_button()
+            self._update_data_sources()
 
     @listens('selected_item')
     def _on_selected_scale(self):

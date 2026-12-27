@@ -341,14 +341,11 @@ class InputControlElement(NotifyingControlElement):
         self._verify_value(value)
         if force or self._force_next_send:
             self._do_send_value(value, channel)
-        else:
-            if not self.send_depends_on_forwarding or self._is_being_forwarded and self._send_delayed_messages_task.is_running:
-                first = 1 - self.num_delayed_messages
-                self._delayed_messages = self._delayed_messages[first:] + [(value, channel)]
-            else:
-                if (
-                 value, channel) != self._last_sent_message:
-                    self._do_send_value(value, channel)
+        elif self.send_depends_on_forwarding and (not self._is_being_forwarded) or self._send_delayed_messages_task.is_running:
+            first = 1 - self.num_delayed_messages
+            self._delayed_messages = self._delayed_messages[first:] + [(value, channel)]
+        elif (value, channel) != self._last_sent_message:
+            self._do_send_value(value, channel)
         self._force_next_send = False
 
     def _do_send_value(self, value, channel=None):

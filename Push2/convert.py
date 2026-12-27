@@ -19,58 +19,32 @@ def possible_conversions(track, decorator_factory=None):
             drum_rack = find_drum_rack_instrument(track)
             if liveobj_valid(drum_rack):
                 drum_pad = drum_rack.view.selected_drum_pad
-                if liveobj_valid(drum_pad):
-                    if not len(drum_pad.chains) == 1 or find_instrument_devices(drum_pad.chains[0]):
-                        category = MidiTrackWithDrumRack(actions=[
-                         DrumPadToMidiTrack()],
-                          drum_pad=drum_pad,
-                          track=track)
+                if liveobj_valid(drum_pad) and len(drum_pad.chains) == 1 and find_instrument_devices(drum_pad.chains[0]):
+                    category = MidiTrackWithDrumRack(actions=[DrumPadToMidiTrack()], drum_pad=drum_pad, track=track)
             else:
                 simpler = find_simpler(track)
                 if simpler != None and simpler.playback_mode == Live.SimplerDevice.PlaybackMode.slicing:
-                    category = MidiTrackWithSimpler(actions=[
-                     SlicesToDrumRack()],
-                      device=simpler,
-                      track=track)
+                    category = MidiTrackWithSimpler(actions=[SlicesToDrumRack()], device=simpler, track=track)
                 else:
-                    category = MidiTrackWithoutSimpler(actions=[
-                     MoveDeviceChain()],
-                      device=simpler,
-                      track=track,
-                      decorator_factory=decorator_factory)
-        else:
-            if is_audio_track(track):
-                detail_clip = track.canonical_parent.view.detail_clip
-                song = track.canonical_parent
-                if liveobj_valid(detail_clip) and detail_clip.is_arrangement_clip:
-                    if not detail_clip.is_recording:
-                        actions = [CreateTrackWithSimpler(),
-                         CreateTrackWithClipInDrumRackPad()]
-                        if Live.Conversions.is_convertible_to_midi(song, detail_clip):
-                            actions.extend([
-                             ConvertAudioClipToHarmonyMidi(),
-                             ConvertAudioClipToMelodyMidi(),
-                             ConvertAudioClipToDrumsMidi()])
-                        category = AudioTrackWithArrangementClip(actions=actions,
-                          song_view=(track.canonical_parent.view),
-                          track=track)
-                else:
-                    highlighted_clip_slot = track.canonical_parent.view.highlighted_clip_slot
-                    clip_slot = find_if(lambda slot: slot.has_clip and highlighted_clip_slot == slot
-, track.clip_slots)
-                    if liveobj_valid(clip_slot):
-                        if not clip_slot.is_recording:
-                            actions = [
-                             CreateTrackWithSimpler(),
-                             CreateTrackWithClipInDrumRackPad()]
-                            if Live.Conversions.is_convertible_to_midi(song, clip_slot.clip):
-                                actions.extend([
-                                 ConvertAudioClipToHarmonyMidi(),
-                                 ConvertAudioClipToMelodyMidi(),
-                                 ConvertAudioClipToDrumsMidi()])
-                            category = AudioTrackWithSessionClip(actions=actions,
-                              clip_slot=highlighted_clip_slot,
-                              track=track)
+                    category = MidiTrackWithoutSimpler(actions=[MoveDeviceChain()], device=simpler, track=track, decorator_factory=decorator_factory)
+        elif is_audio_track(track):
+            detail_clip = track.canonical_parent.view.detail_clip
+            song = track.canonical_parent
+            if liveobj_valid(detail_clip) and detail_clip.is_arrangement_clip:
+                if not detail_clip.is_recording:
+                    actions = [CreateTrackWithSimpler(), CreateTrackWithClipInDrumRackPad()]
+                    if Live.Conversions.is_convertible_to_midi(song, detail_clip):
+                        actions.extend([ConvertAudioClipToHarmonyMidi(), ConvertAudioClipToMelodyMidi(), ConvertAudioClipToDrumsMidi()])
+                    category = AudioTrackWithArrangementClip(actions=actions, song_view=track.canonical_parent.view, track=track)
+            else:
+                highlighted_clip_slot = track.canonical_parent.view.highlighted_clip_slot
+                clip_slot = find_if(lambda slot: slot.has_clip and highlighted_clip_slot == slot, track.clip_slots)
+                if liveobj_valid(clip_slot):
+                    if not clip_slot.is_recording:
+                        actions = [CreateTrackWithSimpler(), CreateTrackWithClipInDrumRackPad()]
+                        if Live.Conversions.is_convertible_to_midi(song, clip_slot.clip):
+                            actions.extend([ConvertAudioClipToHarmonyMidi(), ConvertAudioClipToMelodyMidi(), ConvertAudioClipToDrumsMidi()])
+                        category = AudioTrackWithSessionClip(actions=actions, clip_slot=highlighted_clip_slot, track=track)
     return category
 
 

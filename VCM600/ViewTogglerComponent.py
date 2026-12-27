@@ -78,21 +78,20 @@ class ViewTogglerComponent(ControlSurfaceComponent):
     def _update_buttons(self):
         tracks = self.song().visible_tracks
         for index in range(self._num_tracks):
-            if len(tracks) > index:
-                if tracks[index] == self.song().view.selected_track and self.application().view.is_view_visible('Detail'):
-                    if self.application().view.is_view_visible('Detail/DeviceChain'):
-                        self._chain_buttons[index].turn_on()
-                    else:
-                        self._chain_buttons[index].turn_off()
-                    if self.application().view.is_view_visible('Detail/Clip'):
-                        self._clip_buttons[index].turn_on()
-                    else:
-                        self._clip_buttons[index].turn_off()
+            if len(tracks) > index and tracks[index] == self.song().view.selected_track and self.application().view.is_view_visible('Detail'):
+                if self.application().view.is_view_visible('Detail/DeviceChain'):
+                    self._chain_buttons[index].turn_on()
                 else:
-                    if self._chain_buttons != None:
-                        self._chain_buttons[index].turn_off()
-                    if self._clip_buttons != None:
-                        self._clip_buttons[index].turn_off()
+                    self._chain_buttons[index].turn_off()
+                if self.application().view.is_view_visible('Detail/Clip'):
+                    self._clip_buttons[index].turn_on()
+                else:
+                    self._clip_buttons[index].turn_off()
+            else:
+                if self._chain_buttons != None:
+                    self._chain_buttons[index].turn_off()
+                if self._clip_buttons != None:
+                    self._clip_buttons[index].turn_off()
 
     def _chain_value(self, value, sender):
         tracks = self.song().visible_tracks

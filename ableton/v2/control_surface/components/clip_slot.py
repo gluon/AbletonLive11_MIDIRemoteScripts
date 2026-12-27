@@ -207,11 +207,10 @@ class ClipSlotComponent(Component):
         self._on_launch_button_released()
 
     def _on_launch_button_released(self):
-        if self.launch_button.is_momentary:
-            if not is_button_pressed(self._select_button) or liveobj_valid(self._clip_slot):
-                if not is_button_pressed(self._duplicate_button):
-                    if not is_button_pressed(self._delete_button):
-                        self._do_launch_clip(False)
+        if self.launch_button.is_momentary and (not is_button_pressed(self._select_button)) and liveobj_valid(self._clip_slot):
+            if not is_button_pressed(self._duplicate_button):
+                if not is_button_pressed(self._delete_button):
+                    self._do_launch_clip(False)
 
     def _do_delete_clip(self):
         if self._clip_slot:
@@ -232,7 +231,7 @@ class ClipSlotComponent(Component):
         pass
 
     def _do_duplicate_clip(self):
-        if not self._clip_slot or self._clip_slot.has_clip:
+        if self._clip_slot and self._clip_slot.has_clip:
             try:
                 track = self._clip_slot.canonical_parent
                 track.duplicate_clip_slot(list(track.clip_slots).index(self._clip_slot))

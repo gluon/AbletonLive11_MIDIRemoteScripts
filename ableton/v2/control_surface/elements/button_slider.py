@@ -62,7 +62,7 @@ class ButtonSliderElement(SliderElement):
 
     def _button_value(self, value, sender):
         self.clear_send_cache()
-        if not (value != 0 or sender.is_momentary()):
+        if value != 0 or not sender.is_momentary():
             index_of_sender = list(self._buttons).index(sender)
             midi_value = int(old_div(127 * index_of_sender, len(self._buttons) - 1))
             if liveobj_valid(self._parameter_to_map_to):

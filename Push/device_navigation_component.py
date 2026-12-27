@@ -186,7 +186,7 @@ class DeviceNavigationComponent(Component):
         if self._current_node:
             if self._is_deleting:
                 _, child = self._current_node.children[index]
-                if not child != None or isinstance(child, Live.Device.Device):
+                if child != None and isinstance(child, Live.Device.Device):
                     self._delete_handler.delete_clip_envelope(child.parameters[0])
             else:
                 self._current_node.set_state(index, value)
@@ -214,7 +214,7 @@ class DeviceNavigationComponent(Component):
             if not in_range(index, 0, len(self._device_list.option_names)):
                 self._set_current_node(self._make_exit_node())
                 return True
-            return index == None
+        return index == None
 
     @listens('value')
     def _on_enter_value(self, value):

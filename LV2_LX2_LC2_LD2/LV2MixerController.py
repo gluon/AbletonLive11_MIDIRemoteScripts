@@ -40,12 +40,10 @@ class LV2MixerController(FaderfoxMixerController):
             if track:
                 if track.can_be_armed:
                     track.remove_arm_listener(self.on_track_arm_changed)
-                else:
-                    track.remove_mute_listener(self.on_track_mute_changed)
-                    track.remove_solo_listener(self.on_track_solo_changed)
+                track.remove_mute_listener(self.on_track_mute_changed)
+                track.remove_solo_listener(self.on_track_solo_changed)
                 if old_hasattr(track, 'current_monitoring_state'):
                     track.remove_current_monitoring_state_listener(self.on_track_monitoring_changed)
-
         self.tracks_with_listener = []
 
     def disconnect(self):
@@ -114,7 +112,7 @@ class LV2MixerController(FaderfoxMixerController):
                 status = track.__getattribute__(attr)
                 if attr == 'mute':
                     status = not status
-                elif attr == 'current_monitoring_state':
+                if attr == 'current_monitoring_state':
                     self.log('current monitoring state of %s : %s' % (track, status))
                     status = status != 2
                     self.log('status is now %s' % track.monitoring_states.OFF)

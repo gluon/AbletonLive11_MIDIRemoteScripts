@@ -56,13 +56,12 @@ class DrumGroupFinderComponent(ControlSurfaceComponent, Subject):
 
 
 def find_instrument_devices(track_or_chain):
-    instrument = find_if(lambda d: d.type == Live.Device.DeviceType.instrument
-, track_or_chain.devices)
+    instrument = find_if(lambda d: d.type == Live.Device.DeviceType.instrument, track_or_chain.devices)
     if instrument:
         if not instrument.can_have_drum_pads:
             if instrument.can_have_chains:
                 return chain([instrument], *map(find_instrument_devices, instrument.chains))
-        return []
+    return []
 
 
 def find_drum_group_device(track_or_chain):

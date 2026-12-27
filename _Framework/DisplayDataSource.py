@@ -18,11 +18,9 @@ def adjust_string(original, length):
         if len(resulting_string) > length:
             for char in (' ', '_', 'i', 'o', 'u', 'e', 'a'):
                 offset = 0 if char == ' ' else 1
-                while len(resulting_string) > length:
-                    if resulting_string.rfind(char, offset) > 0:
-                        char_pos = resulting_string.rfind(char, offset)
-                        resulting_string = resulting_string[:char_pos] + resulting_string[char_pos + 1:]
-
+                while len(resulting_string) > length and resulting_string.rfind(char, offset) > 0:
+                    char_pos = resulting_string.rfind(char, offset)
+                    resulting_string = resulting_string[:char_pos] + resulting_string[char_pos + 1:]
             resulting_string = resulting_string[:length]
     if len(resulting_string) < length:
         resulting_string = resulting_string.ljust(length)

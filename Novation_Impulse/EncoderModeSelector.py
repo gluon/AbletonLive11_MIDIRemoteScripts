@@ -83,29 +83,21 @@ class EncoderModeSelector(ModeSelectorComponent):
             self._mixer.set_allow_update(True)
 
     def _bank_down_value(self, value):
-        if self.is_enabled():
-            if not self._device_mode:
-                if not (value > 0 or self._bank_down_button.is_momentary()):
-                    new_mode = max(self._mode_index - 1, 0)
-                    self.set_mode(new_mode)
+        if self.is_enabled() and (not self._device_mode) and (value > 0 or not self._bank_down_button.is_momentary()):
+            new_mode = max(self._mode_index - 1, 0)
+            self.set_mode(new_mode)
 
     def _bank_up_value(self, value):
-        if self.is_enabled():
-            if not self._device_mode:
-                if not (value > 0 or self._bank_up_button.is_momentary()):
-                    new_mode = min(self._mode_index + 1, self.number_of_modes() - 1)
-                    self.set_mode(new_mode)
+        if self.is_enabled() and (not self._device_mode) and (value > 0 or not self._bank_up_button.is_momentary()):
+            new_mode = min(self._mode_index + 1, self.number_of_modes() - 1)
+            self.set_mode(new_mode)
 
     def _device_value(self, value):
-        if self.is_enabled():
-            if not self._device_mode:
-                if not (value > 0 or self._device_button.is_momentary()):
-                    self._device_mode = True
-                    self.update()
+        if self.is_enabled() and (not self._device_mode) and (value > 0 or not self._device_button.is_momentary()):
+            self._device_mode = True
+            self.update()
 
     def _mixer_value(self, value):
-        if self.is_enabled():
-            if self._device_mode:
-                if not (value > 0 or self._mixer_button.is_momentary()):
-                    self._device_mode = False
-                    self.update()
+        if self.is_enabled() and self._device_mode and (value > 0 or not self._mixer_button.is_momentary()):
+            self._device_mode = False
+            self.update()

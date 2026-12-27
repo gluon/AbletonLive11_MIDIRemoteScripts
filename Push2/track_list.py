@@ -47,7 +47,7 @@ def mixable_button_color(mixer_track, song, selected_track=None):
 
 
 def stop_clip_button_color(track, song, _):
-    if liveobj_valid(track) and not is_chain(track):
+    if liveobj_valid(track) and (not is_chain(track)):
         if bool(track.clip_slots):
             if is_clip_stop_pending(track):
                 return track_color_with_pending_stop(track)
@@ -62,8 +62,7 @@ def stop_clip_button_color(track, song, _):
                     pulse_to = UNLIT_COLOR
                 return make_pulsing_track_color(track, pulse_to)
             return 'Session.StoppedClip'
-    else:
-        return 'Mixer.NoTrack'
+    return 'Mixer.NoTrack'
 
 
 def toggle_mixable_mute(mixable, song):

@@ -35,6 +35,6 @@ class EncoderMixerModeSelector(ModeSelectorComponent):
                     if mode == 0:
                         strip.set_pan_control(None)
                         strip.set_volume_control(self._controls[index])
-                    if mode == 1:
+                    elif mode == 1:
                         strip.set_volume_control(None)
                         strip.set_pan_control(self._controls[index])

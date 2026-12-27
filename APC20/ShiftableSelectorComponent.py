@@ -70,7 +70,6 @@ class ShiftableSelectorComponent(ModeSelectorComponent):
                 for index in range(len(self._select_buttons)):
                     strip = self._mixer.channel_strip(index)
                     strip.set_select_button(None)
-
                 self._mixer.master_strip().set_select_button(None)
                 self._set_transport_controls(self._select_buttons[0], self._select_buttons[1], self._select_buttons[2], self._select_buttons[3])
                 if not self._note_mode_active:
@@ -83,19 +82,15 @@ class ShiftableSelectorComponent(ModeSelectorComponent):
                     for index in range(len(self._select_buttons)):
                         strip = self._mixer.channel_strip(index)
                         strip.set_select_button(self._select_buttons[index])
-
                     self._mixer.master_strip().set_select_button(self._master_button)
-                else:
-                    pass
+                pass
             if self._mode_index == int(self._invert_assignment):
                 self._slider_modes.set_mode_buttons(None)
                 for index in range(len(self._select_buttons)):
                     self._mixer.channel_strip(index).set_arm_button(self._arm_buttons[index])
-
             else:
                 for index in range(len(self._select_buttons)):
                     self._mixer.channel_strip(index).set_arm_button(None)
-
                 self._slider_modes.set_mode_buttons(self._arm_buttons)
 
     def _toggle_value(self, value):

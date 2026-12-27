@@ -123,18 +123,15 @@ class SessionZoomingComponent(CompoundComponent):
                                             if scene in range(len(scenes)):
                                                 if slots_registry[scene] == None:
                                                     slots_registry[scene] = scenes[scene].clip_slots
-                                                else:
-                                                    slot = slots_registry[scene][track] if len(slots_registry[scene]) > track else None
+                                                slot = slots_registry[scene][track] if len(slots_registry[scene]) > track else None
                                                 if slot != None:
                                                     if slot.has_clip:
                                                         if slot.clip.is_playing:
                                                             value_to_send = self._playing_value
                                                             playing = True
                                                             break
-
                                     if playing:
                                         break
-
                     if in_range(value_to_send, 0, 128):
                         self._buttons.send_value(x, y, value_to_send)
                     else:
@@ -153,23 +150,21 @@ class SessionZoomingComponent(CompoundComponent):
 
     @subject_slot('value')
     def _on_matrix_value(self, value, x, y, is_momentary):
-        if self.is_enabled():
-            if not (value != 0 or is_momentary):
-                track_offset = x * self._session.width()
-                scene_offset = (y + self._scene_bank_index * self._buttons.height()) * self._session.height()
-                if track_offset in range(len(self._session.tracks_to_use())):
-                    if scene_offset in range(len(self.song().scenes)):
-                        self._session.set_offsets(track_offset, scene_offset)
+        if self.is_enabled() and (value != 0 or not is_momentary):
+            track_offset = x * self._session.width()
+            scene_offset = (y + self._scene_bank_index * self._buttons.height()) * self._session.height()
+            if track_offset in range(len(self._session.tracks_to_use())):
+                if scene_offset in range(len(self.song().scenes)):
+                    self._session.set_offsets(track_offset, scene_offset)
 
     @subject_slot_group('value')
     def _on_scene_bank_value(self, value, sender):
-        if not self.is_enabled() or self._buttons:
-            if not (value != 0 or sender.is_momentary()):
-                button_offset = list(self._scene_bank_buttons).index(sender)
-                scene_offset = button_offset * self._buttons.height() * self._session.height()
-                if scene_offset in range(len(self.song().scenes)):
-                    self._scene_bank_index = button_offset
-                    self.update()
+        if self.is_enabled() and self._buttons and (value != 0 or not sender.is_momentary()):
+            button_offset = list(self._scene_bank_buttons).index(sender)
+            scene_offset = button_offset * self._buttons.height() * self._session.height()
+            if scene_offset in range(len(self.song().scenes)):
+                self._scene_bank_index = button_offset
+                self.update()
 
     def _can_scroll_up(self):
         return self._session._can_bank_up()

@@ -795,8 +795,7 @@ def best_of_parameter_bank(device, device_bob_dict=DEVICE_BOB_DICT):
             return [device.parameters[i] if i != -1 else None for i in parameter_indices]
         except:
             return []
-
-        return device.parameters[1:9]
+    return device.parameters[1:9]
 
 
 def number_of_parameter_banks(device, device_dict=DEVICE_DICT):

@@ -41,7 +41,7 @@ class ShiftableSessionComponent(SessionComponent):
     def _shift_value(self, value):
         for index in range(self._num_tracks):
             slot = self.selected_scene().clip_slot(index)
-            if not value == 0 or self._clip_slot_buttons == None:
+            if value == 0 or self._clip_slot_buttons == None:
                 slot.set_launch_button(None)
             else:
                 slot.set_launch_button(self._clip_slot_buttons[index])

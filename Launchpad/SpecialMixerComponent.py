@@ -49,20 +49,20 @@ class SpecialMixerComponent(MixerComponent):
         return DefChannelStripComponent()
 
     def _unarm_all_value(self, value):
-        if not (value != 0 or self._unarm_all_button.is_momentary()):
+        if value != 0 or not self._unarm_all_button.is_momentary():
             for track in self.song().tracks:
                 if track.can_be_armed:
                     if track.arm:
                         track.arm = False
 
     def _unsolo_all_value(self, value):
-        if not (value != 0 or self._unsolo_all_button.is_momentary()):
+        if value != 0 or not self._unsolo_all_button.is_momentary():
             for track in tuple(self.song().tracks) + tuple(self.song().return_tracks):
                 if track.solo:
                     track.solo = False
 
     def _unmute_all_value(self, value):
-        if not (value != 0 or self._unmute_all_button.is_momentary()):
+        if value != 0 or not self._unmute_all_button.is_momentary():
             for track in tuple(self.song().tracks) + tuple(self.song().return_tracks):
                 if track.mute:
                     track.mute = False

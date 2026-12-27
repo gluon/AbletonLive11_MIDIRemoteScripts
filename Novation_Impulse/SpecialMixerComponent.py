@@ -51,9 +51,8 @@ class SpecialMixerComponent(MixerComponent):
             button = None
             if self._strip_mute_solo_buttons != None:
                 button = self._strip_mute_solo_buttons[index]
-            else:
-                strip.set_mute_button(button)
-                strip.set_solo_button(None)
+            strip.set_mute_button(button)
+            strip.set_solo_button(None)
 
     def tracks_to_use(self):
         return tuple(self.song().visible_tracks) + tuple(self.song().return_tracks)

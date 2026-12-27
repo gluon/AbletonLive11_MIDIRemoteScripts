@@ -20,12 +20,11 @@ class SpecialSessionRecordingComponent(SessionRecordingComponent):
 
     @subject_slot('value')
     def _on_record_button_value(self, value):
-        if not self.is_enabled() or value:
+        if self.is_enabled() and value:
             if self._modes_component.selected_mode == self._note_mode_name:
                 self._handle_note_mode_record_behavior()
-            else:
-                if not self._stop_recording():
-                    self._start_recording()
+            elif not self._stop_recording():
+                self._start_recording()
 
     def _handle_note_mode_record_behavior(self):
         track = self._target_track_component.target_track

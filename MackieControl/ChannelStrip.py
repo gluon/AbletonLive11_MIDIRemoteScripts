@@ -120,36 +120,30 @@ class ChannelStrip(MackieControlComponent):
                     else:
                         exclusive = self.control_is_pressed()
                     self._ChannelStrip__toggle_arm_track(exclusive)
-        else:
-            if sw_id in range(SID_SOLO_BASE, SID_SOLO_BASE + NUM_CHANNEL_STRIPS):
-                if sw_id - SID_SOLO_BASE is self._ChannelStrip__strip_index:
-                    if value == BUTTON_PRESSED:
-                        if self.song().exclusive_solo:
-                            exclusive = not self.control_is_pressed()
-                        else:
-                            exclusive = self.control_is_pressed()
-                        self._ChannelStrip__toggle_solo_track(exclusive)
-            else:
-                if sw_id in range(SID_MUTE_BASE, SID_MUTE_BASE + NUM_CHANNEL_STRIPS):
-                    if sw_id - SID_MUTE_BASE is self._ChannelStrip__strip_index:
-                        if value == BUTTON_PRESSED:
-                            self._ChannelStrip__toggle_mute_track()
-                else:
-                    if sw_id in range(SID_SELECT_BASE, SID_SELECT_BASE + NUM_CHANNEL_STRIPS):
-                        if not sw_id - SID_SELECT_BASE is self._ChannelStrip__strip_index or value == BUTTON_PRESSED:
-                            self._ChannelStrip__select_track()
+        elif sw_id in range(SID_SOLO_BASE, SID_SOLO_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_SOLO_BASE is self._ChannelStrip__strip_index:
+                if value == BUTTON_PRESSED:
+                    if self.song().exclusive_solo:
+                        exclusive = not self.control_is_pressed()
                     else:
-                        if sw_id in range(SID_VPOD_PUSH_BASE, SID_VPOD_PUSH_BASE + NUM_CHANNEL_STRIPS):
-                            if sw_id - SID_VPOD_PUSH_BASE is self._ChannelStrip__strip_index:
-                                if not value == BUTTON_PRESSED or self._ChannelStrip__channel_strip_controller != None:
-                                    self._ChannelStrip__channel_strip_controller.handle_pressed_v_pot(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset)
-                        else:
-                            if not sw_id in fader_touch_switch_ids or sw_id - SID_FADER_TOUCH_SENSE_BASE is self._ChannelStrip__strip_index:
-                                if value == BUTTON_PRESSED or value == BUTTON_RELEASED:
-                                    if self._ChannelStrip__channel_strip_controller != None:
-                                        touched = value == BUTTON_PRESSED
-                                        self.set_is_touched(touched)
-                                        self._ChannelStrip__channel_strip_controller.handle_fader_touch(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset, touched)
+                        exclusive = self.control_is_pressed()
+                    self._ChannelStrip__toggle_solo_track(exclusive)
+        elif sw_id in range(SID_MUTE_BASE, SID_MUTE_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_MUTE_BASE is self._ChannelStrip__strip_index:
+                if value == BUTTON_PRESSED:
+                    self._ChannelStrip__toggle_mute_track()
+        elif sw_id in range(SID_SELECT_BASE, SID_SELECT_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_SELECT_BASE is self._ChannelStrip__strip_index and value == BUTTON_PRESSED:
+                self._ChannelStrip__select_track()
+        elif sw_id in range(SID_VPOD_PUSH_BASE, SID_VPOD_PUSH_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_VPOD_PUSH_BASE is self._ChannelStrip__strip_index and value == BUTTON_PRESSED and (self._ChannelStrip__channel_strip_controller != None):
+                self._ChannelStrip__channel_strip_controller.handle_pressed_v_pot(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset)
+        elif sw_id in fader_touch_switch_ids and sw_id - SID_FADER_TOUCH_SENSE_BASE is self._ChannelStrip__strip_index:
+            if value == BUTTON_PRESSED or value == BUTTON_RELEASED:
+                if self._ChannelStrip__channel_strip_controller != None:
+                    touched = value == BUTTON_PRESSED
+                    self.set_is_touched(touched)
+                    self._ChannelStrip__channel_strip_controller.handle_fader_touch(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset, touched)
 
     def handle_vpot_rotation(self, strip_index, cc_value):
         if strip_index is self._ChannelStrip__strip_index:

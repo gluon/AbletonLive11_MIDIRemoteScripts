@@ -279,14 +279,12 @@ class ChainNode(ModelNode):
         self._device_bank_registry.set_device_bank(track.view.selected_device, 0)
 
     def delete_child(self, index):
-        if index is not None:
-            if not index >= 0 or index < len(self._children):
-                if not isinstance(self._children[index][1], Live.DrumPad.DrumPad):
-                    drumpads_before = len(list(filter(lambda _ChainNode__x: isinstance(_ChainNode__x[1], Live.DrumPad.DrumPad)
-, self._children[:index])))
-                    delete_index = index - drumpads_before
-                    if len(self.object.devices) > delete_index:
-                        self.object.delete_device(delete_index)
+        if index is not None and index >= 0 and (index < len(self._children)):
+            if not isinstance(self._children[index][1], Live.DrumPad.DrumPad):
+                drumpads_before = len(list(filter(lambda _ChainNode__x: isinstance(_ChainNode__x[1], Live.DrumPad.DrumPad), self._children[:index])))
+                delete_index = index - drumpads_before
+                if len(self.object.devices) > delete_index:
+                    self.object.delete_device(delete_index)
 
     def _get_children_from_model(self):
 
@@ -310,16 +308,15 @@ class ChainNode(ModelNode):
         song = self._get_song()
         device_to_provide = None
         if selected and isinstance(selected, Live.DrumPad.DrumPad):
-            if not selected.chains or selected.chains[0].devices:
+            if selected.chains and selected.chains[0].devices:
                 device_to_provide = selected.chains[0].devices[0]
                 select_and_appoint_device(song, device_to_provide)
+        elif selected and isinstance(selected, Live.Device.Device):
+            device_to_provide = selected
+            select_and_appoint_device(song, selected)
+            self._device_bank_registry.set_device_bank(selected, 0)
         else:
-            if selected and isinstance(selected, Live.Device.Device):
-                device_to_provide = selected
-                select_and_appoint_device(song, selected)
-                self._device_bank_registry.set_device_bank(selected, 0)
-            else:
-                device_to_provide = selected
+            device_to_provide = selected
         if device_to_provide is not None:
             self._device_provider.device = device_to_provide
 
@@ -405,7 +402,7 @@ class ChainNode(ModelNode):
             self._child_name_slots.register_slot(device, self._update_children, 'name')
             if isinstance(device, Live.DrumPad.DrumPad):
                 self._child_state_slots.register_slot(device, partial(self._update_state, device), 'mute')
-            if isinstance(device, Live.Device.Device):
+            elif isinstance(device, Live.Device.Device):
                 if device.can_have_drum_pads:
                     self._selected_drum_pad_slots.register_slot(device.view, self._on_selected_drum_pad, 'selected_drum_pad')
                 if device.parameters:

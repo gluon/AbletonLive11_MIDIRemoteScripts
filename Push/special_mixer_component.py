@@ -118,11 +118,10 @@ class SpecialMixerComponent(components.MixerComponent):
 
     @listens('value')
     def _on_pan_send_value(self, value):
-        if not self._pan_send_toggle_skip or self.is_enabled():
-            if not (value or self._pan_send_toggle.is_momentary()):
-                self._pan_send_index += 1
-                self._update_pan_sends()
-            self._pan_send_toggle_skip = False
+        if not self._pan_send_toggle_skip and self.is_enabled() and (value or not self._pan_send_toggle.is_momentary()):
+            self._pan_send_index += 1
+            self._update_pan_sends()
+        self._pan_send_toggle_skip = False
 
     def _update_pan_sends(self):
         self.set_pan_send_controls(self._pan_send_controls)

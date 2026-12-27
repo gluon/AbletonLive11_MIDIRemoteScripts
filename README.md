@@ -25,12 +25,15 @@ If you want to control Live rather than write a Remote Script, have a look at [L
 
 These are decompiled sources, cleaned up in December 2026:
 
-- The merge conflict markers that had been in most files since June 2023 are gone. All files now come from Live 11.2.11.
+- The merge conflict markers that had been in most files since June 2023 are gone. All scripts now come from Live 11.2.11.
 - Every file compiles with Python 3.7, the version Live 11 uses, and imports between the scripts resolve.
 - Two decompiler errors were fixed everywhere: `import x.Name as Name` where the original was `from x.Name import Name`, and a missing `*` in calls such as `super().__init__(*a, **k)`.
-- 23 files were repaired by hand. For 11 of them, the result was compiled and gives the same bytecode instructions as the original file.
+- About 200 functions with wrong logic, mostly inverted conditions, were corrected. Each fix was accepted only when the compiled function matched the bytecode of a later version of Live. This started from the work of [hdavid](https://github.com/hdavid) on `_Framework`, `_Generic` and `ableton/v2/base` in [pull request #19](https://github.com/gluon/AbletonLive11_MIDIRemoteScripts/pull/19).
+- 23 files were repaired by hand. For 11 of them, the original Live 11.2.11 `.pyc` file was available, and the result gives the same bytecode instructions.
 
-Other files can still contain decompilation errors that Python does not report, such as inverted conditions. Read them as a reference, and keep a copy of your original `MIDI Remote Scripts` folder if you try them in Live.
+About 95% of the functions that also exist in later versions of Live match their bytecode. The others may have changed in Live, or may still contain a decompilation error. Read them as a reference, and keep a copy of your original `MIDI Remote Scripts` folder if you try them.
+
+A decompilation of Live 11.3.12 by [Ideae](https://github.com/Ideae) can be read in [pull request #12](https://github.com/gluon/AbletonLive11_MIDIRemoteScripts/pull/12).
 
 ## Formations en français
 

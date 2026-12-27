@@ -100,22 +100,13 @@ class NullVelocityProvider(EventObject):
 
 def min_max_for_notes(notes, start_time, min_max_values=None):
     for note in notes:
-        note_values = [
-         note.pitch,
-         note.start_time,
-         note.duration,
-         note.velocity,
-         note.velocity_deviation,
-         note.probability]
+        note_values = [note.pitch, note.start_time, note.duration, note.velocity, note.velocity_deviation, note.probability]
         note_values[1] -= start_time
         for index, value in enumerate(note_values):
             if not min_max_values:
-                min_max_values = [
-                 (99999, -99999)] * len(note_values)
-            else:
-                min_value, max_value = min_max_values[index]
-                min_max_values[index] = (min(value, min_value), max(value, max_value))
-
+                min_max_values = [(99999, -99999)] * len(note_values)
+            min_value, max_value = min_max_values[index]
+            min_max_values[index] = (min(value, min_value), max(value, max_value))
     return min_max_values
 
 
@@ -614,11 +605,11 @@ class NoteEditorComponent(Component):
         if liveobj_valid(self._sequencer_clip):
             time, notes, pitches = self._get_notes_info_from_step(step)
             if notes:
-                if not pitch in pitches or modify_existing:
+                if pitch in pitches and modify_existing:
                     most_significant_velocity = most_significant_note(notes).velocity
-                    if self.mute_button.is_pressed or most_significant_velocity != 127 and self.full_velocity:
+                    if self.mute_button.is_pressed or (most_significant_velocity != 127 and self.full_velocity):
                         self._trigger_modification(step, immediate=True)
-                    if not most_significant_velocity == 127 or self.full_velocity:
+                    if most_significant_velocity == 127 and self.full_velocity:
                         self._delete_notes_in_step(step)
             else:
                 self._add_new_note_in_step(step, pitch, time)

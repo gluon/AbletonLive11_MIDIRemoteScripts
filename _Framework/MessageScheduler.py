@@ -21,48 +21,44 @@ class MessageScheduler(object):
 
     def _process_request(self, request):
         if request.action == 'send':
-            if not self._state == 'idle':
-                if not self._state == 'grabbed' or self._owner == request.owner:
+            if self._state == 'idle' or (self._state == 'grabbed' and self._owner == request.owner):
+                self._send_message_callback(request.message)
+                return True
+            return False
+        elif request.action == 'grab':
+            if self._state == 'idle':
+                self._state = 'grabbed'
+                self._owner = request.owner
+                self._owner.send_reply('grab', '1')
+                return True
+            if self._state == 'grabbed':
+                request.owner.report_error('unexpected grab')
+                return True
+            return False
+        elif request.action == 'release':
+            if self._state == 'idle':
+                request.owner.report_error('unexpected release')
+                return True
+            if self._state == 'grabbed':
+                self._owner.send_reply('release', '1')
+                self._state = 'idle'
+                self._owner = None
+                return True
+            return False
+        elif request.action == 'send_receive':
+            if self._state == 'idle':
+                self._send_message_callback(request.message)
+                self._state = 'wait'
+                self._owner = request.owner
+                self._timer.start(request.timeout, self.handle_timeout)
+                return True
+            if self._state == 'grabbed':
+                if self._owner == request.owner:
                     self._send_message_callback(request.message)
+                    self._state = 'grabbed_wait'
+                    self._timer.start(request.timeout, self.handle_timeout)
                     return True
-                return False
-        else:
-            if request.action == 'grab':
-                if self._state == 'idle':
-                    self._state = 'grabbed'
-                    self._owner = request.owner
-                    self._owner.send_reply('grab', '1')
-                    return True
-                if self._state == 'grabbed':
-                    request.owner.report_error('unexpected grab')
-                    return True
-                return False
-            else:
-                if request.action == 'release':
-                    if self._state == 'idle':
-                        request.owner.report_error('unexpected release')
-                        return True
-                    if self._state == 'grabbed':
-                        self._owner.send_reply('release', '1')
-                        self._state = 'idle'
-                        self._owner = None
-                        return True
-                    return False
-                else:
-                    if request.action == 'send_receive':
-                        if self._state == 'idle':
-                            self._send_message_callback(request.message)
-                            self._state = 'wait'
-                            self._owner = request.owner
-                            self._timer.start(request.timeout, self.handle_timeout)
-                            return True
-                        if self._state == 'grabbed':
-                            if self._owner == request.owner:
-                                self._send_message_callback(request.message)
-                                self._state = 'grabbed_wait'
-                                self._timer.start(request.timeout, self.handle_timeout)
-                                return True
-                        return False
+            return False
 
     def _queue(self, request):
         if request.owner is not None:

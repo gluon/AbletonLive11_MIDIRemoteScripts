@@ -85,29 +85,22 @@ class SceneComponent(CompoundComponent):
                 if self._track_offset > 0:
                     real_offset = 0
                     visible_tracks = 0
-                    while visible_tracks < self._track_offset:
-                        if len(tracks) > real_offset:
-                            if tracks[real_offset].is_visible:
-                                visible_tracks += 1
-                            else:
-                                real_offset += 1
-
+                    while visible_tracks < self._track_offset and len(tracks) > real_offset:
+                        if tracks[real_offset].is_visible:
+                            visible_tracks += 1
+                        real_offset += 1
                     clip_index = real_offset
                 for slot in self._clip_slots:
-                    while len(tracks) > clip_index:
-                        if not tracks[clip_index].is_visible:
-                            clip_index += 1
-
+                    while len(tracks) > clip_index and (not tracks[clip_index].is_visible):
+                        clip_index += 1
                     if len(clip_slots) > clip_index:
                         slot.set_clip_slot(clip_slots[clip_index])
                     else:
                         slot.set_clip_slot(None)
                     clip_index += 1
-
             else:
                 for slot in self._clip_slots:
                     slot.set_clip_slot(None)
-
             self._update_launch_button()
         else:
             self._update_requests += 1

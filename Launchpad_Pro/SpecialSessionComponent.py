@@ -91,13 +91,12 @@ class SpecialClipSlotComponent(ClipSlotComponent):
                             if t.can_be_armed:
                                 if t.arm:
                                     t.arm = False
-
                     track.arm = True
                     if self.song().view.selected_track != track:
                         self.song().view.selected_track = track
-                if not self.song().session_record:
-                    if self._clip_slot.has_clip:
-                        self.song().session_record = True
+            if not self.song().session_record:
+                if self._clip_slot.has_clip:
+                    self.song().session_record = True
 
 
 class SpecialSceneComponent(SceneComponent):

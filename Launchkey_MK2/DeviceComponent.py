@@ -12,7 +12,7 @@ class DeviceComponent(DeviceComponentBase):
     device_nav_right_button = ButtonControl()
 
     def __init__(self, *a, **k):
-        (super(DeviceComponent, self).__init__)(*a, **k)
+        super(DeviceComponent, self).__init__(*a, **k)
         new_banks = {}
         new_bank_names = {}
         self._device_banks = DEVICE_DICT
@@ -22,9 +22,7 @@ class DeviceComponent(DeviceComponentBase):
             if len(current_banks) > 1:
                 current_banks = self._device_best_banks[device_name] + current_banks
                 new_bank_names[device_name] = (BOB_BANK_NAME,) + self._device_bank_names[device_name]
-            else:
-                new_banks[device_name] = current_banks
-
+            new_banks[device_name] = current_banks
         self._device_banks = new_banks
         self._device_bank_names = new_bank_names
 

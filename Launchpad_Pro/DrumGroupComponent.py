@@ -178,16 +178,16 @@ class DrumGroupComponent(ResettableSlideComponent, Slideable):
         if drum_group_device:
             if not drum_group_device.can_have_drum_pads:
                 drum_group_device = None
-            if drum_group_device != self._drum_group_device:
-                self._on_visible_drum_pads_changed.subject = drum_group_device
-                drum_group_view = drum_group_device.view if drum_group_device else None
-                self._on_selected_drum_pad_changed.subject = drum_group_view
-                self._on_drum_pads_scroll_position_changed.subject = drum_group_view
-                self._drum_group_device = drum_group_device
-                self._update_drum_pad_listeners()
-                self._on_selected_drum_pad_changed()
-                self._update_identifier_translations()
-                super(DrumGroupComponent, self).update()
+        if drum_group_device != self._drum_group_device:
+            self._on_visible_drum_pads_changed.subject = drum_group_device
+            drum_group_view = drum_group_device.view if drum_group_device else None
+            self._on_selected_drum_pad_changed.subject = drum_group_view
+            self._on_drum_pads_scroll_position_changed.subject = drum_group_view
+            self._drum_group_device = drum_group_device
+            self._update_drum_pad_listeners()
+            self._on_selected_drum_pad_changed()
+            self._update_identifier_translations()
+            super(DrumGroupComponent, self).update()
 
     def _update_drum_pad_listeners(self):
         if self._drum_group_device:

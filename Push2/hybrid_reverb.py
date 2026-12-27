@@ -309,16 +309,13 @@ class HybridReverbDeviceComponent(DeviceComponentWithTrackColorViewData):
         eq_is_active = False
         if self._bank.index == 1:
             ir_is_active = True
-        else:
-            if self._bank.index == 4:
+        elif self._bank.index == 4:
+            eq_is_active = True
+        elif self._bank.index == 0 and self._decorated_device.main_section.value == 0:
+            ir_is_active = True
+        elif self._bank.index == 0:
+            if self._decorated_device.main_section.value == 3:
                 eq_is_active = True
-            else:
-                if self._bank.index == 0 and self._decorated_device.main_section.value == 0:
-                    ir_is_active = True
-                else:
-                    if self._bank.index == 0:
-                        if self._decorated_device.main_section.value == 3:
-                            eq_is_active = True
         if self._bank.index == 4:
             if self._decorated_device.band.value == 1:
                 low_and_high_band_is_selected = False
@@ -326,19 +323,13 @@ class HybridReverbDeviceComponent(DeviceComponentWithTrackColorViewData):
         for parameter in touched_parameters:
             if self.LOW_BAND_PARAMETERS_NAME.search(parameter.name) is not None:
                 active_filter_index = 1
-            else:
-                if self.PEAK_2_PARAMETERS_NAME.search(parameter.name) is not None:
-                    active_filter_index = 2
-                else:
-                    if self.PEAK_3_PARAMETERS_NAME.search(parameter.name) is not None:
-                        active_filter_index = 3
-            if self.HIGH_BAND_PARAMETERS_NAME.search(parameter.name) is not None:
+            elif self.PEAK_2_PARAMETERS_NAME.search(parameter.name) is not None:
+                active_filter_index = 2
+            elif self.PEAK_3_PARAMETERS_NAME.search(parameter.name) is not None:
+                active_filter_index = 3
+            elif self.HIGH_BAND_PARAMETERS_NAME.search(parameter.name) is not None:
                 active_filter_index = 4
-
-        return { 'ActiveBandIndex': active_filter_index,
-          'LowAndHighBandIsSelected': low_and_high_band_is_selected,
-          'IrIsActive': ir_is_active,
-          'EqIsActive': eq_is_active}
+        return {'ActiveBandIndex': active_filter_index, 'LowAndHighBandIsSelected': low_and_high_band_is_selected, 'IrIsActive': ir_is_active, 'EqIsActive': eq_is_active}
 
     def _set_bank_index(self, bank):
         super(HybridReverbDeviceComponent, self)._set_bank_index(bank)

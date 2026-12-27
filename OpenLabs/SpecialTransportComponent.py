@@ -54,18 +54,15 @@ class SpecialTransportComponent(TransportComponent):
             self.update()
 
     def _undo_value(self, value):
-        if self.is_enabled():
-            if not (value != 0 or self._undo_button.is_momentary()):
-                if self.song().can_undo:
-                    self.song().undo()
+        if self.is_enabled() and (value != 0 or not self._undo_button.is_momentary()):
+            if self.song().can_undo:
+                self.song().undo()
 
     def _redo_value(self, value):
-        if self.is_enabled():
-            if not (value != 0 or self._redo_button.is_momentary()):
-                if self.song().can_redo:
-                    self.song().redo()
+        if self.is_enabled() and (value != 0 or not self._redo_button.is_momentary()):
+            if self.song().can_redo:
+                self.song().redo()
 
     def _bts_value(self, value):
-        if self.is_enabled():
-            if not (value != 0 or self._bts_button.is_momentary()):
-                self.song().current_song_time = 0.0
+        if self.is_enabled() and (value != 0 or not self._bts_button.is_momentary()):
+            self.song().current_song_time = 0.0

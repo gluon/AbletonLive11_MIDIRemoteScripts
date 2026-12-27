@@ -46,7 +46,7 @@ class ClipPositions(EventObject):
         if not self._clip.is_midi_clip:
             if not self.is_warping:
                 beat_time_or_seconds = self._clip.seconds_to_sample_time(beat_time_or_seconds)
-            return beat_time_or_seconds
+        return beat_time_or_seconds
 
     @listens('start_marker')
     def __on_start_marker_changed(self):

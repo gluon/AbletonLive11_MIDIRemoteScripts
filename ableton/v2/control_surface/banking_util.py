@@ -16,8 +16,7 @@ def has_bank_count(device):
             return num_banks > 0
         except (AttributeError, RuntimeError):
             pass
-
-        return False
+    return False
 
 
 def has_main_bank(device, definitions):

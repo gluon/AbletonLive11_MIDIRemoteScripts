@@ -103,9 +103,8 @@ class StepDuplicatorComponent(Component, Messenger):
             message = MessageBoxText.CANNOT_PASTE_FROM_STEP_TO_PAGE if destination_step[4] else MessageBoxText.CANNOT_PASTE_FROM_PAGE_TO_STEP
         loop_start = destination_step[1]
         loop_end = loop_start + self._source_step[2]
-        if destination_step[4]:
-            if loop_start >= self._clip.loop_start and not loop_end <= self._clip.loop_end:
-                set_loop(self._clip, loop_start, loop_end)
+        if destination_step[4] and (not loop_start >= self._clip.loop_start or not loop_end <= self._clip.loop_end):
+            set_loop(self._clip, loop_start, loop_end)
         self._notification_reference = self.show_notification(message)
         self._source_step = None
 
