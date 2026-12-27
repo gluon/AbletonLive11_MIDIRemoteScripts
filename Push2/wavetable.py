@@ -321,9 +321,7 @@ class WavetableDeviceComponent(DeviceComponentWithTrackColorViewData):
             if param == self._decorated_device.current_mod_target:
                 param = self._decorated_device.current_mod_target_parameter
                 name = param.name if param is not None else ''
-            else:
-                provided_parameters.append(self._create_parameter_info(param, name))
-
+            provided_parameters.append(self._create_parameter_info(param, name))
         return provided_parameters
 
     def _shift_button_pressed(self, button):

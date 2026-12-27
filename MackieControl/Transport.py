@@ -244,60 +244,51 @@ class Transport(MackieControlComponent):
                 self._Transport__cursor_up_is_down = True
                 self._Transport__cursor_repeat_delay = 0
                 self._Transport__on_cursor_up_pressed()
-            else:
-                if value == BUTTON_RELEASED:
-                    self._Transport__cursor_up_is_down = False
-        else:
-            if switch_id == SID_JOG_CURSOR_DOWN:
-                if value == BUTTON_PRESSED:
-                    self._Transport__cursor_down_is_down = True
-                    self._Transport__cursor_repeat_delay = 0
-                    self._Transport__on_cursor_down_pressed()
-                else:
-                    if value == BUTTON_RELEASED:
-                        self._Transport__cursor_down_is_down = False
-            else:
-                if switch_id == SID_JOG_CURSOR_LEFT:
-                    if value == BUTTON_PRESSED:
-                        self._Transport__cursor_left_is_down = True
-                        self._Transport__cursor_repeat_delay = 0
-                        self._Transport__on_cursor_left_pressed()
-                    else:
-                        if value == BUTTON_RELEASED:
-                            self._Transport__cursor_left_is_down = False
-                else:
-                    if switch_id == SID_JOG_CURSOR_RIGHT:
-                        if value == BUTTON_PRESSED:
-                            self._Transport__cursor_right_is_down = True
-                            self._Transport__cursor_repeat_delay = 0
-                            self._Transport__on_cursor_right_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_up_is_down = False
+        elif switch_id == SID_JOG_CURSOR_DOWN:
+            if value == BUTTON_PRESSED:
+                self._Transport__cursor_down_is_down = True
+                self._Transport__cursor_repeat_delay = 0
+                self._Transport__on_cursor_down_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_down_is_down = False
+        elif switch_id == SID_JOG_CURSOR_LEFT:
+            if value == BUTTON_PRESSED:
+                self._Transport__cursor_left_is_down = True
+                self._Transport__cursor_repeat_delay = 0
+                self._Transport__on_cursor_left_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_left_is_down = False
+        elif switch_id == SID_JOG_CURSOR_RIGHT:
+            if value == BUTTON_PRESSED:
+                self._Transport__cursor_right_is_down = True
+                self._Transport__cursor_repeat_delay = 0
+                self._Transport__on_cursor_right_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_right_is_down = False
+        elif switch_id == SID_JOG_ZOOM:
+            if value == BUTTON_PRESSED:
+                if self.session_is_visible():
+                    if self.selected_clip_slot():
+                        if self.alt_is_pressed():
+                            self.selected_clip_slot().has_stop_button = not self.selected_clip_slot().has_stop_button
+                        elif self.option_is_pressed():
+                            self.selected_clip_slot().stop()
                         else:
-                            if value == BUTTON_RELEASED:
-                                self._Transport__cursor_right_is_down = False
-                    else:
-                        if switch_id == SID_JOG_ZOOM:
-                            if value == BUTTON_PRESSED:
-                                if self.session_is_visible():
-                                    if self.selected_clip_slot():
-                                        if self.alt_is_pressed():
-                                            self.selected_clip_slot().has_stop_button = not self.selected_clip_slot().has_stop_button
-                                        else:
-                                            if self.option_is_pressed():
-                                                self.selected_clip_slot().stop()
-                                            else:
-                                                self.selected_clip_slot().fire()
-                                else:
-                                    self._Transport__zoom_button_down = not self._Transport__zoom_button_down
-                                    self._Transport__update_zoom_button_led()
-                        else:
-                            if not switch_id == SID_JOG_SCRUB or value == BUTTON_PRESSED and self.session_is_visible():
-                                if self.option_is_pressed():
-                                    self.song().stop_all_clips()
-                                else:
-                                    self.song().view.selected_scene.fire_as_selected()
-                            else:
-                                self._Transport__scrub_button_down = not self._Transport__scrub_button_down
-                                self._Transport__update_scrub_button_led()
+                            self.selected_clip_slot().fire()
+                else:
+                    self._Transport__zoom_button_down = not self._Transport__zoom_button_down
+                    self._Transport__update_zoom_button_led()
+        elif switch_id == SID_JOG_SCRUB and value == BUTTON_PRESSED:
+            if self.session_is_visible():
+                if self.option_is_pressed():
+                    self.song().stop_all_clips()
+                else:
+                    self.song().view.selected_scene.fire_as_selected()
+            else:
+                self._Transport__scrub_button_down = not self._Transport__scrub_button_down
+                self._Transport__update_scrub_button_led()
 
     def __on_cursor_up_pressed(self):
         nav = Live.Application.Application.View.NavDirection

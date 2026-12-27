@@ -154,18 +154,16 @@ class DefChannelStripComponent(ChannelStripComponent):
                                 send_control.reset()
 
     def _default_volume_value(self, value):
-        if not self.is_enabled() or self._track != None:
-            if not (value != 0 or self._default_volume_button.is_momentary()):
-                volume = self._track.mixer_device.volume
-                if volume.is_enabled:
-                    volume.value = volume.default_value
+        if self.is_enabled() and self._track != None and (value != 0 or not self._default_volume_button.is_momentary()):
+            volume = self._track.mixer_device.volume
+            if volume.is_enabled:
+                volume.value = volume.default_value
 
     def _default_panning_value(self, value):
-        if not self.is_enabled() or self._track != None:
-            if not (value != 0 or self._default_panning_button.is_momentary()):
-                panning = self._track.mixer_device.panning
-                if panning.is_enabled:
-                    panning.value = panning.default_value
+        if self.is_enabled() and self._track != None and (value != 0 or not self._default_panning_button.is_momentary()):
+            panning = self._track.mixer_device.panning
+            if panning.is_enabled:
+                panning.value = panning.default_value
 
     def _default_send1_value(self, value):
         if not self.is_enabled() and self._track != None or len(self._track.mixer_device.sends) > 0:

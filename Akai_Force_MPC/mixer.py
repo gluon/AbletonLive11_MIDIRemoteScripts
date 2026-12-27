@@ -68,8 +68,7 @@ class MixerComponent(MixerComponentBase):
             set_method = getattr(strip, 'set_{}'.format(name), None)
             if not set_method:
                 set_method = getattr(strip, name, None).set_control_element
-            else:
-                set_method(control)
+            set_method(control)
 
     def set_solo_mute_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):

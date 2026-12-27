@@ -118,37 +118,30 @@ class RemoteSL(object):
             velocity = midi_bytes[2]
             if note in fx_notes:
                 self._RemoteSL__effect_controller.receive_midi_note(note, velocity)
+            elif note in mx_notes:
+                self._RemoteSL__mixer_controller.receive_midi_note(note, velocity)
             else:
-                if note in mx_notes:
-                    self._RemoteSL__mixer_controller.receive_midi_note(note, velocity)
-                else:
-                    print('unknown MIDI message %s' % str(midi_bytes))
+                print('unknown MIDI message %s' % str(midi_bytes))
+        elif midi_bytes[0] & 240 == CC_STATUS:
+            channel = midi_bytes[0] & 15
+            cc_no = midi_bytes[1]
+            cc_value = midi_bytes[2]
+            if cc_no in fx_ccs:
+                self._RemoteSL__effect_controller.receive_midi_cc(cc_no, cc_value)
+            elif cc_no in mx_ccs:
+                self._RemoteSL__mixer_controller.receive_midi_cc(cc_no, cc_value)
+            else:
+                print('unknown MIDI message %s' % str(midi_bytes))
+        elif midi_bytes[0] == 240:
+            if len(midi_bytes) == 13 and midi_bytes[1:4] == (0, 32, 41) and (midi_bytes[8] == ABLETON_PID) and (midi_bytes[10] == 1):
+                self._RemoteSL__automap_has_control = midi_bytes[11] == 0
+                support_mkII = midi_bytes[6] * 100 + midi_bytes[7] >= 1800
+                if not self._RemoteSL__automap_has_control:
+                    self.send_midi(ALL_LEDS_OFF_MESSAGE)
+                for c in self._RemoteSL__components:
+                    c.set_support_mkII(support_mkII)
+                    if not self._RemoteSL__automap_has_control:
+                        c.refresh_state()
+                self.request_rebuild_midi_map()
         else:
-            if midi_bytes[0] & 240 == CC_STATUS:
-                channel = midi_bytes[0] & 15
-                cc_no = midi_bytes[1]
-                cc_value = midi_bytes[2]
-                if cc_no in fx_ccs:
-                    self._RemoteSL__effect_controller.receive_midi_cc(cc_no, cc_value)
-                else:
-                    if cc_no in mx_ccs:
-                        self._RemoteSL__mixer_controller.receive_midi_cc(cc_no, cc_value)
-                    else:
-                        print('unknown MIDI message %s' % str(midi_bytes))
-            else:
-                if midi_bytes[0] == 240:
-                    if len(midi_bytes) == 13:
-                        if midi_bytes[1:4] == (0, 32, 41):
-                            if not midi_bytes[8] == ABLETON_PID or midi_bytes[10] == 1:
-                                self._RemoteSL__automap_has_control = midi_bytes[11] == 0
-                                support_mkII = midi_bytes[6] * 100 + midi_bytes[7] >= 1800
-                                if not self._RemoteSL__automap_has_control:
-                                    self.send_midi(ALL_LEDS_OFF_MESSAGE)
-                                for c in self._RemoteSL__components:
-                                    c.set_support_mkII(support_mkII)
-                                    if not self._RemoteSL__automap_has_control:
-                                        c.refresh_state()
-
-                                self.request_rebuild_midi_map()
-                else:
-                    print('unknown MIDI message %s' % str(midi_bytes))
+            print('unknown MIDI message %s' % str(midi_bytes))

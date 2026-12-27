@@ -50,20 +50,18 @@ class MackieControl(object):
             from MackieControlXT.MackieControlXT import MackieControlXT
         except:
             print('failed to load the MackieControl XT script (might not be installed)')
-
         found_self = False
         right_extensions = []
         left_extensions = []
         for s in instanciated_scripts:
             if s is self:
                 found_self = True
-            if isinstance(s, MackieControlXT):
+            elif isinstance(s, MackieControlXT):
                 s.set_mackie_control_main(self)
                 if found_self:
                     right_extensions.append(s)
                 else:
                     left_extensions.append(s)
-
         self._MackieControl__main_display_controller.set_controller_extensions(left_extensions, right_extensions)
         self._MackieControl__channel_strip_controller.set_controller_extensions(left_extensions, right_extensions)
 

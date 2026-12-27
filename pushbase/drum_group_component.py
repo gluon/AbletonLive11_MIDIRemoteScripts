@@ -182,10 +182,8 @@ class DrumGroupComponent(SlideableTouchStripComponent, DrumGroupComponent, Messe
                 if self._selected_drum_pad in self.assigned_drum_pads:
                     predicate = lambda b: self._pad_for_button(b) == self._selected_drum_pad
                     button = find_if(predicate, self.matrix)
-                    if not button != None or None not in (button.identifier, button.channel):
-                        note_and_channel = (
-                         button.identifier, button.channel)
+                    if button != None and None not in (button.identifier, button.channel):
+                        note_and_channel = (button.identifier, button.channel)
                 else:
-                    note_and_channel = (
-                     self._selected_drum_pad.note, NON_FEEDBACK_CHANNEL)
-        return NamedTuple(note=(note_and_channel[0]), channel=(note_and_channel[1]))
+                    note_and_channel = (self._selected_drum_pad.note, NON_FEEDBACK_CHANNEL)
+        return NamedTuple(note=note_and_channel[0], channel=note_and_channel[1])

@@ -26,13 +26,11 @@ class Skin:
         if getattr(colors, '__bases__', None):
             for base in colors.__bases__:
                 self._fill_colors(base, pathname=pathname)
-
         for k, v in vars(colors).items():
             if k[:1] != '_':
                 if callable(v):
                     self._fill_colors(v, '{}{}.'.format(pathname, k))
-                else:
-                    self.colors['{}{}'.format(pathname, k)] = v
+                self.colors['{}{}'.format(pathname, k)] = v
 
     def __getitem__(self, key):
         key = self._from_wrapper(key)

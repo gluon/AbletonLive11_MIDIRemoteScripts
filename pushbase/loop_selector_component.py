@@ -13,11 +13,11 @@ from .step_duplicator import NullStepDuplicator, set_loop
 
 def create_clip_in_selected_slot(creator, song, clip_length=None):
     selected_slot = song.view.highlighted_clip_slot
-    if not creator or selected_slot:
+    if creator and selected_slot:
         if not selected_slot.has_clip:
             creator.create(selected_slot, clip_length, legato_launch=True)
             song.view.detail_clip = selected_slot.clip
-        return selected_slot.clip
+    return selected_slot.clip
 
 
 def clip_is_new_recording(clip):

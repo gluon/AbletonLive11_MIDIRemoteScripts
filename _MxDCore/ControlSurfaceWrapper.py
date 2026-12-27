@@ -37,10 +37,8 @@ class WrapperRegistry(object):
                     obj.add_disconnect_listener(self._WrapperRegistry__on_control_surface_disconnected)
                 except AttributeError:
                     pass
-
                 return wrapped
-
-            return obj
+        return obj
 
     def clear(self):
         for wrapper in self._wrapper_registry.values():

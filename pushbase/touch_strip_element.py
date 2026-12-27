@@ -52,8 +52,8 @@ class SelectingBehaviour(TouchStripBehaviour):
     _grabbed = False
 
     def handle_value(self, value, notify):
-        range, position = self.handle.range, self.handle.position
-        if self._grabbed or range[0]<= value - position < range[1]:
+        range, position = (self.handle.range, self.handle.position)
+        if not self._grabbed and range[0] <= value - position < range[1]:
             self._offset = value - position
             self._grabbed = True
         else:

@@ -36,7 +36,6 @@ class DisplayController(RemoteSLComponent):
                 if len(strip_names) == NUM_CONTROLS_PER_ROW:
                     for s in strip_names:
                         message_string += self._DisplayController__generate_strip_string(s)
-
                 else:
                     message_string += strip_names[0]
             else:
@@ -50,10 +49,8 @@ class DisplayController(RemoteSLComponent):
                             message_string += self._DisplayController__generate_strip_string(str(p))
                         else:
                             message_string += self._DisplayController__generate_strip_string('')
-
-                else:
-                    pass
-                self._DisplayController__send_display_string(message_string, row_id, offset=0)
+                pass
+            self._DisplayController__send_display_string(message_string, row_id, offset=0)
 
     def refresh_state(self):
         self._DisplayController__last_send_row_id_messages = [

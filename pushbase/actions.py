@@ -255,16 +255,15 @@ class SelectComponent(Component):
 
     def _do_show_time_remaining(self):
         clip = self._selected_clip
-        if liveobj_valid(clip) and clip.is_triggered or clip.is_playing:
+        if liveobj_valid(clip) and (clip.is_triggered or clip.is_playing):
             if clip.is_recording:
                 label = 'Record Count:'
                 length = old_div((clip.playing_position - clip.loop_start) * clip.signature_denominator, clip.signature_numerator)
-                time = convert_beat_length_to_bars_beats_sixteenths((
-                 clip.signature_numerator, clip.signature_denominator), length)
+                time = convert_beat_length_to_bars_beats_sixteenths((clip.signature_numerator, clip.signature_denominator), length)
             else:
                 label = 'Time Remaining:'
                 length = clip.loop_end - clip.playing_position
-                if clip.is_audio_clip and not clip.warping:
+                if clip.is_audio_clip and (not clip.warping):
                     time = convert_length_to_mins_secs(length)
                 else:
                     time = convert_beats_to_mins_secs(length, self.song.tempo)

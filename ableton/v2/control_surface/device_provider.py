@@ -4,13 +4,13 @@ from ..base import EventObject, listenable_property, listens, liveobj_changed, l
 
 def device_to_appoint(device):
     appointed_device = device
-    if not liveobj_valid(device) or device.can_have_drum_pads:
+    if liveobj_valid(device) and device.can_have_drum_pads:
         if not device.has_macro_mappings:
             if len(device.chains) > 0:
                 if liveobj_valid(device.view.selected_chain):
                     if len(device.view.selected_chain.devices) > 0:
                         appointed_device = device_to_appoint(device.view.selected_chain.devices[0])
-        return appointed_device
+    return appointed_device
 
 
 def select_and_appoint_device(song, device_to_select, ignore_unmapped_macros=True):

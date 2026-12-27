@@ -47,8 +47,7 @@ class MixerComponent(MixerComponentBase):
             if lights is not None:
                 lights.reset()
                 elements = None if self.send_index is None else [lights.get_button(index, i) for i in range(2)]
-            else:
-                channel_strip.send_lights.set_control_element(elements)
+            channel_strip.send_lights.set_control_element(elements)
 
     def set_pan_lights(self, lights):
         for strip, light in zip_longest(self._channel_strips, lights or []):
@@ -82,26 +81,22 @@ class MixerComponent(MixerComponentBase):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.set_on_off_values('Mixer.TrackSelected', 'Mixer.TrackUnselected')
-            else:
-                strip.set_select_button(button)
+            strip.set_select_button(button)
 
     def set_solo_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.set_on_off_values('Mixer.SoloOn', 'Mixer.SoloOff')
-            else:
-                strip.set_solo_button(button)
+            strip.set_solo_button(button)
 
     def set_mute_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.set_on_off_values('Mixer.MuteOn', 'Mixer.MuteOff')
-            else:
-                strip.set_mute_button(button)
+            strip.set_mute_button(button)
 
     def set_arm_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.set_on_off_values('Mixer.ArmSelected', 'Mixer.ArmUnselected')
-            else:
-                strip.set_arm_button(button)
+            strip.set_arm_button(button)

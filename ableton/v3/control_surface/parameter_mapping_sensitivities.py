@@ -26,11 +26,7 @@ def parameter_mapping_sensitivities(continuous_parameter_sensitivity=DEFAULT_CON
             except KeyError:
                 if is_quantized:
                     default = get_base_quantized_sensitivity(parameter) * quantized_parameter_sensitivity
-
-            return (
-             default,
-             default if is_quantized else default * FINE_GRAIN_SENSITIVITY_FACTOR)
-
+        return (default, default if is_quantized else default * FINE_GRAIN_SENSITIVITY_FACTOR)
     return inner
 
 

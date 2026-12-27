@@ -83,18 +83,15 @@ class SessionOverviewComponent(Component):
                                             if scene in range(len(scenes)):
                                                 if not liveobj_valid(slots_registry[scene]):
                                                     slots_registry[scene] = scenes[scene].clip_slots
-                                                else:
-                                                    slot = slots_registry[scene][track] if len(slots_registry[scene]) > track else None
+                                                slot = slots_registry[scene][track] if len(slots_registry[scene]) > track else None
                                                 if liveobj_valid(slot):
                                                     if slot.has_clip:
                                                         if slot.clip.is_playing:
                                                             value_to_send = self._playing_value
                                                             playing = True
                                                             break
-
                                     if playing:
                                         break
-
                     if in_range(value_to_send, 0, 128):
                         self._buttons.send_value(x, y, value_to_send)
                     else:
@@ -113,10 +110,9 @@ class SessionOverviewComponent(Component):
 
     @listens('value')
     def __on_matrix_value(self, value, x, y, is_momentary):
-        if self.is_enabled():
-            if not (value != 0 or is_momentary):
-                track_offset = (x + self._track_bank_index * self._buttons.width()) * self._session_ring.num_tracks
-                scene_offset = (y + self._scene_bank_index * self._buttons.height()) * self._session_ring.num_scenes
-                if track_offset in range(len(self._session_ring.tracks_to_use())):
-                    if scene_offset in range(len(self.song.scenes)):
-                        self._session_ring.set_offsets(track_offset, scene_offset)
+        if self.is_enabled() and (value != 0 or not is_momentary):
+            track_offset = (x + self._track_bank_index * self._buttons.width()) * self._session_ring.num_tracks
+            scene_offset = (y + self._scene_bank_index * self._buttons.height()) * self._session_ring.num_scenes
+            if track_offset in range(len(self._session_ring.tracks_to_use())):
+                if scene_offset in range(len(self.song.scenes)):
+                    self._session_ring.set_offsets(track_offset, scene_offset)

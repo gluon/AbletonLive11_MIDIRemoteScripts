@@ -36,7 +36,7 @@ class ShiftableZoomingComponent(DeprecatedSessionZoomingComponent):
 
     def _stop_value(self, value, sender):
         if self.is_enabled():
-            if self._ignore_buttons or self._is_zoomed_out and not value != 0 or sender.is_momentary():
+            if not self._ignore_buttons and self._is_zoomed_out and (value != 0 or not sender.is_momentary()):
                 self.song().stop_all_clips()
 
     def _zoom_value(self, value):

@@ -261,9 +261,8 @@ class LoopSettingsControllerComponent(Component):
     def _on_clip_looping_value(self, value):
         if self._loop_model.can_loop:
             currently_looping = self._loop_model.looping
-            if not value >= 0 or currently_looping:
-                if not value < 0 or currently_looping:
-                    self._loop_model.looping = not currently_looping
+            if value >= 0 and (not currently_looping) or (value < 0 and currently_looping):
+                self._loop_model.looping = not currently_looping
 
     def _on_clip_start_marker_touched(self):
         pass

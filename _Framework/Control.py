@@ -384,12 +384,12 @@ class ToggleButtonControl(Control):
 
         def _on_value(self, value, *a, **k):
             if self._notifications_enabled():
-                if not (value or self._is_momentary()):
+                if value or not self._is_momentary():
                     self._is_toggled = not self._is_toggled
                     if self._toggled_listener:
                         self._toggled_listener(self._manager, self._is_toggled, self)
                     self._send_current_color()
-                (super(ToggleButtonControl.State, self)._on_value)(value, *a, **k)
+                super(ToggleButtonControl.State, self)._on_value(value, *a, **k)
 
         def update(self):
             self._send_current_color()
@@ -457,7 +457,7 @@ class RadioButtonControl(Control):
                 if checked:
                     if not self._checked:
                         self.is_checked = True
-                    (super(RadioButtonControl.State, self)._on_value)(value, *a, **k)
+                super(RadioButtonControl.State, self)._on_value(value, *a, **k)
 
         def _notify_checked(self):
             if self._checked:
@@ -572,7 +572,7 @@ class PlayableControl(ButtonControl):
 
         def _set_enabled(self, enabled):
             super(PlayableControl.State, self)._set_enabled(enabled)
-            if not enabled or self._control_element:
+            if not enabled and self._control_element:
                 self._control_element.reset_state()
                 self._send_current_color()
             else:
@@ -666,7 +666,7 @@ class ControlList(Control):
             for control, element in zip_longest(self._controls, control_elements):
                 if control:
                     control._get_state(self._manager).set_control_element(element)
-                if element:
+                elif element:
                     element.reset_state()
                     self._send_unavailable_color(element)
 

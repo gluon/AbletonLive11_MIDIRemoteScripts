@@ -13,7 +13,7 @@ def is_parameter_bipolar(param):
 
 
 def duplicate_clip_loop(clip):
-    if not liveobj_valid(clip) or clip.is_midi_clip:
+    if liveobj_valid(clip) and clip.is_midi_clip:
         try:
             clip.duplicate_loop()
         except RuntimeError:

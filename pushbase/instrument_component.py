@@ -517,10 +517,9 @@ class SelectedNotesInstrumentComponent(InstrumentComponent):
                 self.selected_notes_provider.toggle_note(pitch)
         else:
             pass
-        if self._is_note_editor_step_active():
-            self._toggle_pitch_in_note_editor(pitch)
-        else:
-            if not self.delete_button.is_pressed:
+            if self._is_note_editor_step_active():
+                self._toggle_pitch_in_note_editor(pitch)
+            elif not self.delete_button.is_pressed:
                 self._add_pitch(pitch)
 
     def _on_matrix_released(self, button):

@@ -11,13 +11,13 @@ from .SubjectSlot import Subject, subject_slot, subject_slot_group
 
 def device_to_appoint(device):
     appointed_device = device
-    if not liveobj_valid(device) or device.can_have_drum_pads:
+    if liveobj_valid(device) and device.can_have_drum_pads:
         if not device.has_macro_mappings:
             if len(device.chains) > 0:
                 if liveobj_valid(device.view.selected_chain):
                     if len(device.view.selected_chain.devices) > 0:
                         appointed_device = device_to_appoint(device.view.selected_chain.devices[0])
-        return appointed_device
+    return appointed_device
 
 
 def select_and_appoint_device(song, device_to_select, ignore_unmapped_macros=True):
@@ -95,7 +95,7 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
         self.set_device(device_to_appoint(self.song().appointed_device))
 
     def set_device(self, device):
-        if self._locked_to_device or device != self._device or type(device) != type(self._device):
+        if not self._locked_to_device and (device != self._device or type(device) != type(self._device)):
             if liveobj_valid(self._device):
                 self._release_parameters(self._parameter_controls)
             self._device = device
@@ -235,23 +235,21 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
 
     def _bank_up_value(self, value):
         if self.is_enabled():
-            if not self._bank_up_button.is_momentary() or value is not 0:
+            if not self._bank_up_button.is_momentary() or value != 0:
                 if liveobj_valid(self._device):
                     num_banks = self._number_of_parameter_banks()
                     if self._bank_down_button == None:
                         self._bank_name = ''
                         self._bank_index = (self._bank_index + 1) % num_banks if self._bank_index != None else 0
                         self.update()
-        else:
-            pass
-        if self._bank_index == None or num_banks > self._bank_index + 1:
-            self._bank_name = ''
-            self._bank_index = self._bank_index + 1 if self._bank_index != None else 0
-            self.update()
+                    elif self._bank_index == None or num_banks > self._bank_index + 1:
+                        self._bank_name = ''
+                        self._bank_index = self._bank_index + 1 if self._bank_index != None else 0
+                        self.update()
 
     def _bank_down_value(self, value):
         if self.is_enabled():
-            if not self._bank_down_button.is_momentary() or value is not 0:
+            if not self._bank_down_button.is_momentary() or value != 0:
                 if liveobj_valid(self._device):
                     if self._bank_index == None or self._bank_index > 0:
                         self._bank_name = ''
@@ -259,11 +257,11 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
                         self.update()
 
     def _lock_value(self, value):
-        if not self._lock_button.is_momentary() or value is not 0:
+        if not self._lock_button.is_momentary() or value != 0:
             self._lock_callback()
 
     def _on_off_value(self, value):
-        if not self._on_off_button.is_momentary() or value is not 0:
+        if not self._on_off_button.is_momentary() or value != 0:
             parameter = self._on_off_parameter()
             if liveobj_valid(parameter):
                 if parameter.is_enabled:
@@ -276,7 +274,7 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
     def _bank_value(self, value, button):
         if self.is_enabled():
             if liveobj_valid(self._device):
-                if not button.is_momentary() or value is not 0:
+                if not button.is_momentary() or value != 0:
                     bank = list(self._bank_buttons).index(button)
                     if bank != self._bank_index:
                         if self._number_of_parameter_banks() > bank:
@@ -373,16 +371,14 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
         best_of = self._best_of_parameter_bank()
         banks = self._parameter_banks()
         if banks:
-            if self._bank_index != None:
-                if self._is_banking_enabled() or not best_of:
-                    index = self._bank_index if self._bank_index != None else 0
-                    bank = banks[index]
-                    bank_name = self._parameter_bank_names()[index]
-                else:
-                    bank = best_of
-                    bank_name = 'Best of Parameters'
-        return (
-         bank_name, bank)
+            if self._bank_index != None and self._is_banking_enabled() or not best_of:
+                index = self._bank_index if self._bank_index != None else 0
+                bank = banks[index]
+                bank_name = self._parameter_bank_names()[index]
+            else:
+                bank = best_of
+                bank_name = 'Best of Parameters'
+        return (bank_name, bank)
 
     def _on_device_bank_changed(self, device, bank):
         if device == self._device:

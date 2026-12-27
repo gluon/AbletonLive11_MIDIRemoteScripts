@@ -261,19 +261,19 @@ class MixerComponent(CompoundComponent):
 
     def _bank_up_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._bank_up_button.is_momentary()):
+            if value != 0 or not self._bank_up_button.is_momentary():
                 new_offset = self._track_offset + len(self._channel_strips)
                 if len(self.tracks_to_use()) > new_offset:
                     self.set_track_offset(new_offset)
 
     def _bank_down_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._bank_down_button.is_momentary()):
+            if value != 0 or not self._bank_down_button.is_momentary():
                 self.set_track_offset(max(0, self._track_offset - len(self._channel_strips)))
 
     def _next_track_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._next_track_button.is_momentary()):
+            if value != 0 or not self._next_track_button.is_momentary():
                 selected_track = self.song().view.selected_track
                 all_tracks = tuple(self.song().visible_tracks) + tuple(self.song().return_tracks) + (self.song().master_track,)
                 if selected_track != all_tracks[-1]:
@@ -282,7 +282,7 @@ class MixerComponent(CompoundComponent):
 
     def _prev_track_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._prev_track_button.is_momentary()):
+            if value != 0 or not self._prev_track_button.is_momentary():
                 selected_track = self.song().view.selected_track
                 all_tracks = tuple(self.song().visible_tracks) + tuple(self.song().return_tracks) + (self.song().master_track,)
                 if selected_track != all_tracks[0]:

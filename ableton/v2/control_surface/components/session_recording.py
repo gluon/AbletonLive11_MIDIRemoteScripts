@@ -160,7 +160,7 @@ class SessionRecordingComponent(Component):
             if clip:
                 if not track_frozen:
                     clip.clear_all_envelopes()
-                self._update_delete_automation_button_color()
+            self._update_delete_automation_button_color()
 
     def _get_playing_clip(self):
         playing_clip = None
@@ -207,7 +207,7 @@ class SessionRecordingComponent(Component):
 
     @listens('value')
     def __on_new_scene_button_value(self, value):
-        if not self.is_enabled() and value or self._prepare_new_action():
+        if self.is_enabled() and value and self._prepare_new_action():
             song = self.song
             selected_scene_index = list(song.scenes).index(song.view.selected_scene)
             try:

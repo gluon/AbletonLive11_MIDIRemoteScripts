@@ -112,10 +112,9 @@ class EventObjectMeta(type):
 class EventObject(with_metaclass(EventObjectMeta, CompoundDisconnectable)):
 
     def register_slot(self, *a, **k):
-        if a:
-            slot = a[0] if isinstance(a[0], Slot) else Slot(*a, **k)
-            self.register_disconnectable(slot)
-            return slot
+        slot = a[0] if a and isinstance(a[0], Slot) else Slot(*a, **k)
+        self.register_disconnectable(slot)
+        return slot
 
 
 class Slot(Disconnectable):
@@ -143,7 +142,7 @@ class Slot(Disconnectable):
         super(Slot, self).disconnect()
 
     def connect(self):
-        if not (self.is_connected or self.subject_valid)(self._subject) or self._listener is not None:
+        if not self.is_connected and self.subject_valid(self._subject) and (self._listener is not None):
             add_method = getattr(self._subject, 'add_' + self._event_name + '_listener')
             all_args = tuple(self._extra_args) + (self._listener,)
             try:
@@ -152,7 +151,7 @@ class Slot(Disconnectable):
                 pass
 
     def soft_disconnect(self):
-        if not self.is_connected and self.subject_valid(self._subject) or self._listener is not None:
+        if self.is_connected and self.subject_valid(self._subject) and (self._listener is not None):
             all_args = tuple(self._extra_args) + (self._listener,)
             remove_method = getattr(self._subject, 'remove_' + self._event_name + '_listener')
             try:

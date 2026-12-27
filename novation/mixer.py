@@ -6,11 +6,10 @@ from ableton.v2.control_surface.components import MixerComponent as MixerCompone
 class MixerComponent(MixerComponentBase):
 
     def __getattr__(self, name):
-        if name.startswith('set_'):
-            if name.endswith('controls') or name.endswith('displays'):
-                if not getattr(self, name[4:], None):
-                    return partial(self._set_controls_on_all_channel_strips, name[4:-1])
-                raise AttributeError
+        if name.startswith('set_') and (name.endswith('controls') or name.endswith('displays')):
+            if not getattr(self, name[4:], None):
+                return partial(self._set_controls_on_all_channel_strips, name[4:-1])
+        raise AttributeError
 
     def _set_controls_on_all_channel_strips(self, attr_name, controls):
         for strip, control in zip_longest(self._channel_strips, controls or []):

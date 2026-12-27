@@ -286,11 +286,10 @@ class SessionComponent(CompoundComponent):
             if not clip_slots_only:
                 scene.set_color_palette(color_palette)
                 scene.set_color_table(color_table)
-            else:
-                for x in range(self._num_tracks):
-                    slot = scene.clip_slot(x)
-                    slot.set_clip_palette(color_palette)
-                    slot.set_clip_rgb_table(color_table)
+            for x in range(self._num_tracks):
+                slot = scene.clip_slot(x)
+                slot.set_clip_palette(color_palette)
+                slot.set_clip_rgb_table(color_table)
 
     def on_enabled_changed(self):
         self.update()
@@ -455,14 +454,14 @@ class SessionComponent(CompoundComponent):
 
     def _stop_all_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._stop_all_button.is_momentary()):
+            if value != 0 or not self._stop_all_button.is_momentary():
                 self.song().stop_all_clips()
             self._update_stop_all_clips_button()
 
     @subject_slot('value')
     def _on_next_scene_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._next_scene_button.is_momentary()):
+            if value != 0 or not self._next_scene_button.is_momentary():
                 selected_scene = self.song().view.selected_scene
                 all_scenes = self.song().scenes
                 if selected_scene != all_scenes[-1]:
@@ -472,7 +471,7 @@ class SessionComponent(CompoundComponent):
     @subject_slot('value')
     def _on_prev_scene_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._prev_scene_button.is_momentary()):
+            if value != 0 or not self._prev_scene_button.is_momentary():
                 selected_scene = self.song().view.selected_scene
                 all_scenes = self.song().scenes
                 if selected_scene != all_scenes[0]:
@@ -482,7 +481,7 @@ class SessionComponent(CompoundComponent):
     @subject_slot_group('value')
     def _on_stop_track_value(self, value, button):
         if self.is_enabled():
-            if not (value is not 0 or button.is_momentary()):
+            if value != 0 or not button.is_momentary():
                 tracks = self.tracks_to_use()
                 track_index = list(self._stop_track_clip_buttons).index(button) + self.track_offset()
                 if in_range(track_index, 0, len(tracks)):
@@ -550,22 +549,20 @@ class SessionComponent(CompoundComponent):
         for instance in SessionComponent._linked_session_instances:
             new_track_offset = instance.track_offset() + track_increment
             new_scene_offset = instance.scene_offset() + scene_increment
-            if new_track_offset >= 0:
-                if new_scene_offset >= 0:
-                    if new_track_offset < len(instance.tracks_to_use()) and new_scene_offset < len(scenes):
-                        instances_covering_session += 1
-                        if minimal_track_offset < 0:
-                            minimal_track_offset = new_track_offset
-                        else:
-                            minimal_track_offset = min(minimal_track_offset, new_track_offset)
-                        if minimal_scene_offset < 0:
-                            minimal_scene_offset = new_scene_offset
-                        else:
-                            minimal_scene_offset = min(minimal_scene_offset, new_scene_offset)
+            if new_track_offset >= 0 and new_scene_offset >= 0:
+                if new_track_offset < len(instance.tracks_to_use()) and new_scene_offset < len(scenes):
+                    instances_covering_session += 1
+                    if minimal_track_offset < 0:
+                        minimal_track_offset = new_track_offset
                     else:
-                        found_negative_offset = True
-                        break
-
+                        minimal_track_offset = min(minimal_track_offset, new_track_offset)
+                    if minimal_scene_offset < 0:
+                        minimal_scene_offset = new_scene_offset
+                    else:
+                        minimal_scene_offset = min(minimal_scene_offset, new_scene_offset)
+            else:
+                found_negative_offset = True
+                break
         if not found_negative_offset:
             if instances_covering_session > 0:
                 SessionComponent._minimal_track_offset = minimal_track_offset

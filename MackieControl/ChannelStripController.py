@@ -211,7 +211,7 @@ class ChannelStripController(MackieControlComponent):
             channel_strip = self._ChannelStripController__channel_strips[stack_offset + strip_index]
             current_routing = self._ChannelStripController__routing_target(channel_strip)
             available_routings = self._ChannelStripController__available_routing_targets(channel_strip)
-            if not current_routing or available_routings:
+            if current_routing and available_routings:
                 if current_routing in available_routings:
                     i = list(available_routings).index(current_routing)
                     if direction == 1:
@@ -219,15 +219,13 @@ class ChannelStripController(MackieControlComponent):
                     else:
                         new_i = max(0, i + direction)
                     new_routing = available_routings[new_i]
-                else:
-                    if len(available_routings):
-                        new_routing = available_routings[0]
+                elif len(available_routings):
+                    new_routing = available_routings[0]
                 self._ChannelStripController__set_routing_target(channel_strip, new_routing)
+        elif self._ChannelStripController__assignment_mode == CSM_PLUGINS:
+            pass
         else:
-            if self._ChannelStripController__assignment_mode == CSM_PLUGINS:
-                pass
-            else:
-                channel_strip = self._ChannelStripController__channel_strips[stack_offset + strip_index]
+            channel_strip = self._ChannelStripController__channel_strips[stack_offset + strip_index]
 
     def handle_fader_touch(self, strip_offset, stack_offset, touched):
         self._ChannelStripController__reassign_channel_strip_parameters(for_display_only=True)
@@ -362,18 +360,14 @@ class ChannelStripController(MackieControlComponent):
         if t:
             if self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_MAIN:
                 t.input_routing_type = target_by_name(t.available_input_routing_types, target_string)
-        else:
-            pass
-        if self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_SUB:
-            t.input_routing_channel = target_by_name(t.available_input_routing_channels, target_string)
-        else:
-            if self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_MAIN:
-                t.output_routing_type = target_by_name(t.available_output_routing_types, target_string)
             else:
-                if self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
+                pass
+                if self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_INPUT_SUB:
+                    t.input_routing_channel = target_by_name(t.available_input_routing_channels, target_string)
+                elif self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_MAIN:
+                    t.output_routing_type = target_by_name(t.available_output_routing_types, target_string)
+                elif self._ChannelStripController__sub_mode_in_io_mode == CSM_IO_MODE_OUTPUT_SUB:
                     t.output_routing_channel = target_by_name(t.available_output_routing_channels, target_string)
-                else:
-                    pass
 
     def __set_channel_offset(self, new_offset):
         if new_offset < 0:
@@ -463,8 +457,7 @@ class ChannelStripController(MackieControlComponent):
             else:
                 if self._ChannelStripController__assignment_mode == CSM_SENDS:
                     self._ChannelStripController__send_mode_offset += len(self._ChannelStripController__channel_strips)
-                else:
-                    pass
+                pass
             self._ChannelStripController__reassign_channel_strip_parameters(for_display_only=False)
             self._ChannelStripController__update_channel_strip_strings()
             self._ChannelStripController__update_page_switch_leds()
@@ -816,9 +809,7 @@ class ChannelStripController(MackieControlComponent):
                         parameter = get_parameter_by_name(self._ChannelStripController__chosen_plugin, param_name)
                         if parameter:
                             parameter_name = parameter.name
-                        else:
-                            result.append((parameter, parameter_name))
-
+                        result.append((parameter, parameter_name))
             else:
                 result = [(p, p.name) for p in self._ChannelStripController__chosen_plugin.parameters[1:]]
         else:

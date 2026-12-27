@@ -91,9 +91,8 @@ class SessionComponent(Component):
             scene = self.scene(y)
             if not clip_slots_only:
                 getattr(scene, 'set_{}_button'.format(name))(button)
-            else:
-                for x in range(self._session_ring.num_tracks):
-                    getattr(scene.clip_slot(x), 'set_{}_button'.format(name))(button)
+            for x in range(self._session_ring.num_tracks):
+                getattr(scene.clip_slot(x), 'set_{}_button'.format(name))(button)
 
     def set_clip_launch_buttons(self, buttons):
         if buttons:
@@ -135,11 +134,10 @@ class SessionComponent(Component):
             if not clip_slots_only:
                 scene.set_color_palette(color_palette)
                 scene.set_color_table(color_table)
-            else:
-                for x in range(self._session_ring.num_tracks):
-                    slot = scene.clip_slot(x)
-                    slot.set_clip_palette(color_palette)
-                    slot.set_clip_rgb_table(color_table)
+            for x in range(self._session_ring.num_tracks):
+                slot = scene.clip_slot(x)
+                slot.set_clip_palette(color_palette)
+                slot.set_clip_rgb_table(color_table)
 
     def update(self):
         super(SessionComponent, self).update()
@@ -197,19 +195,18 @@ class SessionComponent(Component):
 
     def _stop_all_value(self, value):
         if self.is_enabled():
-            if not (value != 0 or self._stop_all_button.is_momentary()):
+            if value != 0 or not self._stop_all_button.is_momentary():
                 self.song.stop_all_clips()
             self._update_stop_all_clips_button()
 
     @listens_group('value')
     def __on_stop_track_value(self, value, button):
-        if self.is_enabled():
-            if not (value != 0 or button.is_momentary()):
-                tracks = self._session_ring.tracks_to_use()
-                track_index = list(self._stop_track_clip_buttons).index(button) + self._session_ring.track_offset
-                if in_range(track_index, 0, len(tracks)):
-                    if tracks[track_index] in self.song.tracks:
-                        tracks[track_index].stop_all_clips()
+        if self.is_enabled() and (value != 0 or not button.is_momentary()):
+            tracks = self._session_ring.tracks_to_use()
+            track_index = list(self._stop_track_clip_buttons).index(button) + self._session_ring.track_offset
+            if in_range(track_index, 0, len(tracks)):
+                if tracks[track_index] in self.song.tracks:
+                    tracks[track_index].stop_all_clips()
 
     @listens_group('fired_slot_index')
     def __on_fired_slot_index_changed(self, track_index):

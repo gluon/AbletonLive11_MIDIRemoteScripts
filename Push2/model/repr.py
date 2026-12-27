@@ -28,14 +28,12 @@ def _try_to_round_number(parameter_string):
         value_as_number = int(parameter_string)
     except ValueError:
         pass
-
     if value_as_number is None:
         try:
             value_as_number = round(float(parameter_string), 2)
         except ValueError:
             pass
-
-        return value_as_number
+    return value_as_number
 
 
 note_pattern = re.compile('^([CDEFGAB].?)((?:-[1-2])|[0-8])$')
@@ -173,10 +171,9 @@ class DeviceParameterAdapter(ModelAdapter):
                 custom_images = device.get_value_item_icons(getattr(self._adaptee, 'original_parameter', self._adaptee))
             except (AttributeError, RuntimeError):
                 pass
-
-            if custom_images is not None:
-                return get_image_filenames_from_ids(custom_images, small_images)
-            return get_image_filenames(self.original_name, device.class_name, small_images)
+        if custom_images is not None:
+            return get_image_filenames_from_ids(custom_images, small_images)
+        return get_image_filenames(self.original_name, device.class_name, small_images)
 
     @listenable_property
     def valueItemImages(self):
@@ -252,13 +249,12 @@ class SimplerDeviceAdapter(ModelAdapter):
 
     def _get_slice_times(self):
         slice_times = []
-        if not self._is_slicing() or liveobj_valid(self._adaptee.sample):
+        if self._is_slicing() and liveobj_valid(self._adaptee.sample):
             try:
                 slice_times = self._adaptee.sample.slices
             except RuntimeError:
                 pass
-
-            return slice_times
+        return slice_times
 
     @listens('sample')
     def __on_sample_changed(self):

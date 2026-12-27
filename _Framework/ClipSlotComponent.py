@@ -109,12 +109,12 @@ class ClipSlotComponent(ControlSurfaceComponent):
                     value_to_send = self._feedback_value()
                     if value_to_send in (None, -1):
                         button.turn_off()
-                else:
-                    pass
-                if in_range(value_to_send, 0, 128):
-                    button.send_value(value_to_send)
-                else:
-                    button.set_light(value_to_send)
+                    else:
+                        pass
+                        if in_range(value_to_send, 0, 128):
+                            button.send_value(value_to_send)
+                        else:
+                            button.set_light(value_to_send)
         else:
             self._update_requests += 1
 
@@ -243,7 +243,7 @@ class ClipSlotComponent(ControlSurfaceComponent):
                 self.song().view.highlighted_clip_slot = self._clip_slot
 
     def _do_duplicate_clip(self):
-        if not self._clip_slot or self._clip_slot.has_clip:
+        if self._clip_slot and self._clip_slot.has_clip:
             try:
                 track = self._clip_slot.canonical_parent
                 track.duplicate_clip_slot(list(track.clip_slots).index(self._clip_slot))

@@ -108,7 +108,7 @@ class PreciseButtonSliderElement(ButtonSliderElement):
 
     def _button_value(self, value, sender):
         self._last_sent_value = -1
-        if not (value != 0 or sender.is_momentary()):
+        if value != 0 or not sender.is_momentary():
             index_of_sender = list(self._buttons).index(sender)
             if self._parameter_to_map_to != None:
                 if self._parameter_to_map_to.is_enabled:

@@ -113,9 +113,7 @@ class LV2TransportController(FaderfoxTransportController):
                     if slot.has_clip:
                         self.slot_add_callback(slot, i, sloti)
                         self.clip_add_callback(slot.clip, i, sloti)
-                    else:
-                        sloti += 1
-
+                    sloti += 1
                 i += 1
 
     def remove_slot_listeners(self):

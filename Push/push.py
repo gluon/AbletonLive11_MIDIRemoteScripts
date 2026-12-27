@@ -351,7 +351,7 @@ class Push(PushBase):
 
     @listens('browse_mode')
     def _on_browse_mode_changed(self):
-        if self.application.browser.hotswap_target or self._main_modes.selected_mode == 'browse' or self._browser_hotswap_mode.is_entered:
+        if not self.application.browser.hotswap_target and (self._main_modes.selected_mode == 'browse' or self._browser_hotswap_mode.is_entered):
             self._main_modes.selected_mode = 'device'
 
     def _create_browser(self):

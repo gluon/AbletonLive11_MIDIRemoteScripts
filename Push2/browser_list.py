@@ -57,15 +57,13 @@ class BrowserList(EventObject, UniqueIdMixin):
         if isinstance(self._item_iterator, Live.Browser.BrowserItemIterator):
             if self.limit > 0 and len(self._items) < self.limit:
                 next_slice = islice(self._item_iterator, self.limit)
+            elif not self._access_all and len(self._items) < self.LAZY_ACCESS_COUNT:
+                next_slice = islice(self._item_iterator, self.LAZY_ACCESS_COUNT - len(self._items))
             else:
-                if not self._access_all or len(self._items) < self.LAZY_ACCESS_COUNT:
-                    next_slice = islice(self._item_iterator, self.LAZY_ACCESS_COUNT - len(self._items))
-                else:
-                    next_slice = self._item_iterator
+                next_slice = self._item_iterator
             self._items.extend(list(map(self._item_wrapper, next_slice)))
-        else:
-            if len(self._items) < len(self._item_iterator):
-                self._items = list(map(self._item_wrapper, self._item_iterator))
+        elif len(self._items) < len(self._item_iterator):
+            self._items = list(map(self._item_wrapper, self._item_iterator))
 
     @property
     def selected_item(self):

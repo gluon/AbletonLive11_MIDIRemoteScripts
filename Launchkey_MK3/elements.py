@@ -69,7 +69,7 @@ class Elements(LaunchkeyElements):
         for element in vars(self).values():
             if isinstance(element, SimpleDisplayElement):
                 element.initialize(display_header)
-            if isinstance(element, ButtonMatrixElement):
+            elif isinstance(element, ButtonMatrixElement):
                 if isinstance(element[0], SimpleDisplayElement):
                     for sub_element in element:
                         sub_element.initialize(display_header)

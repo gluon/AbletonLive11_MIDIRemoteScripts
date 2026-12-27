@@ -282,10 +282,9 @@ class ChannelStripComponent(ControlSurfaceComponent):
             self._update_requests += 1
 
     def _select_value(self, value):
-        if not self.is_enabled() or self._track != None:
-            if not (value != 0 or self._select_button.is_momentary()):
-                if self.song().view.selected_track != self._track:
-                    self.song().view.selected_track = self._track
+        if self.is_enabled() and self._track != None and (value != 0 or not self._select_button.is_momentary()):
+            if self.song().view.selected_track != self._track:
+                self.song().view.selected_track = self._track
 
     def _mute_value(self, value):
         if self.is_enabled():
@@ -302,15 +301,16 @@ class ChannelStripComponent(ControlSurfaceComponent):
 
     def _solo_value(self, value):
         if self.is_enabled():
-            if not self._track != None or self._track != self.song().master_track:
-                self._solo_pressed = value != 0 and self._solo_button.is_momentary()
-                if not (value != 0 or self._solo_button.is_momentary()):
-                    expected_solos_pressed = 1 if self._solo_pressed else 0
-                    solo_exclusive = self.song().exclusive_solo != self._shift_pressed and (not self._solo_button.is_momentary() or ChannelStripComponent.number_of_solos_pressed() == expected_solos_pressed)
-                    new_value = not self._track.solo
-                    respect_multi_selection = self._track.is_part_of_selection
-                    for track in chain(self.song().tracks, self.song().return_tracks):
-                        self.update_solo_state(solo_exclusive, new_value, respect_multi_selection, track)
+            if self._track != None:
+                if self._track != self.song().master_track:
+                    self._solo_pressed = value != 0 and self._solo_button.is_momentary()
+                    if value != 0 or not self._solo_button.is_momentary():
+                        expected_solos_pressed = 1 if self._solo_pressed else 0
+                        solo_exclusive = self.song().exclusive_solo != self._shift_pressed and (not self._solo_button.is_momentary() or ChannelStripComponent.number_of_solos_pressed() == expected_solos_pressed)
+                        new_value = not self._track.solo
+                        respect_multi_selection = self._track.is_part_of_selection
+                        for track in chain(self.song().tracks, self.song().return_tracks):
+                            self.update_solo_state(solo_exclusive, new_value, respect_multi_selection, track)
 
     def _arm_value(self, value):
         if self.is_enabled():
@@ -332,41 +332,42 @@ class ChannelStripComponent(ControlSurfaceComponent):
         self._shift_pressed = value != 0
 
     def _crossfade_toggle_value(self, value):
-        if self.is_enabled():
-            if self._track != None:
-                if not (value != 0 or self._crossfade_toggle.is_momentary()):
-                    self._track.mixer_device.crossfade_assign = (self._track.mixer_device.crossfade_assign - 1) % len(self._track.mixer_device.crossfade_assignments.values)
+        if self.is_enabled() and self._track != None and (value != 0 or not self._crossfade_toggle.is_momentary()):
+            self._track.mixer_device.crossfade_assign = (self._track.mixer_device.crossfade_assign - 1) % len(self._track.mixer_device.crossfade_assignments.values)
 
     def _on_sends_changed(self):
         if self.is_enabled():
             self.update()
 
     def _on_mute_changed(self):
-        if not self.is_enabled() or self._mute_button != None and self._track != None or self.empty_color == None:
-            if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.mute != self._invert_mute_feedback:
-                self._mute_button.turn_on()
+        if self.is_enabled() and self._mute_button != None:
+            if self._track != None or self.empty_color == None:
+                if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.mute != self._invert_mute_feedback:
+                    self._mute_button.turn_on()
+                else:
+                    self._mute_button.turn_off()
             else:
-                self._mute_button.turn_off()
-        else:
-            self._mute_button.set_light(self.empty_color)
+                self._mute_button.set_light(self.empty_color)
 
     def _on_solo_changed(self):
-        if not self.is_enabled() or self._solo_button != None and self._track != None or self.empty_color == None:
-            if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.solo:
-                self._solo_button.turn_on()
+        if self.is_enabled() and self._solo_button != None:
+            if self._track != None or self.empty_color == None:
+                if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.solo:
+                    self._solo_button.turn_on()
+                else:
+                    self._solo_button.turn_off()
             else:
-                self._solo_button.turn_off()
-        else:
-            self._solo_button.set_light(self.empty_color)
+                self._solo_button.set_light(self.empty_color)
 
     def _on_arm_changed(self):
-        if not self.is_enabled() or self._arm_button != None and self._track != None or self.empty_color == None:
-            if self._track in self.song().tracks and self._track.can_be_armed and self._track.arm:
-                self._arm_button.turn_on()
+        if self.is_enabled() and self._arm_button != None:
+            if self._track != None or self.empty_color == None:
+                if self._track in self.song().tracks and self._track.can_be_armed and self._track.arm:
+                    self._arm_button.turn_on()
+                else:
+                    self._arm_button.turn_off()
             else:
-                self._arm_button.turn_off()
-        else:
-            self._arm_button.set_light(self.empty_color)
+                self._arm_button.set_light(self.empty_color)
 
     def _on_track_name_changed(self):
         if self._track != None:

@@ -48,59 +48,53 @@ class SpecialMixerComponent(MixerComponent):
             if control:
                 control.set_channel(VOLUME_MAP_CHANNEL)
                 control.set_light_and_type('Mixer.Volume', FADER_TYPE_STANDARD)
-            else:
-                strip.set_volume_control(control)
+            strip.set_volume_control(control)
 
     def set_pan_controls(self, controls):
         for strip, control in zip_longest(self._channel_strips, controls or []):
             if control:
                 control.set_channel(PAN_MAP_CHANNEL)
                 control.set_light_and_type('Mixer.Pan', FADER_TYPE_BIPOLAR)
-            else:
-                strip.set_pan_control(control)
+            strip.set_pan_control(control)
 
     def set_send_controls(self, controls):
         self._send_controls = controls
         for strip, control in zip_longest(self._channel_strips, controls or []):
-            if not self.send_index is None or self.send_index not in range(8):
+            if self.send_index is None or self.send_index not in range(8):
                 strip.set_send_controls(None)
             else:
                 if control:
                     control.set_channel(SENDS_MAP_CHANNEL)
                     control.set_light_and_type(SEND_COLORS[self.send_index][0], FADER_TYPE_STANDARD)
-                strip.set_send_controls((None, ) * self._send_index + (control,))
+                strip.set_send_controls((None,) * self._send_index + (control,))
 
     def set_arm_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
                 button.set_on_off_values('Mixer.ArmOn', 'Mixer.ArmOff')
-            else:
-                strip.set_arm_button(button)
+            strip.set_arm_button(button)
 
     def set_solo_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
                 button.set_on_off_values('Mixer.SoloOn', 'Mixer.SoloOff')
-            else:
-                strip.set_solo_button(button)
+            strip.set_solo_button(button)
 
     def set_mute_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
                 button.set_on_off_values('Mixer.MuteOff', 'Mixer.MuteOn')
-            else:
-                strip.set_mute_button(button)
+            strip.set_mute_button(button)
 
     def set_track_select_buttons(self, buttons):
         for strip, button in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
                 button.set_on_off_values('Mixer.Selected', 'Mixer.Unselected')
-            else:
-                strip.set_select_button(button)
+            strip.set_select_button(button)
 
     @send_select_buttons.checked
     def send_select_buttons(self, button):

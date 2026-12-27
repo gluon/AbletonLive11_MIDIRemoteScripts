@@ -198,13 +198,14 @@ class DoublePressElement(WrapperElement):
         self.request_listen_nested_control_elements()
 
     def on_nested_control_element_value(self, value, control):
-        if not control.is_momentary() or value and self._double_press_task.is_killed:
-            self._double_press_context.break_double_press()
-            self._on_break_double_press.subject = self._double_press_context
-            self._double_press_task.restart()
-        else:
-            self.finish_double_press()
-            self._double_press_task.kill()
+        if not control.is_momentary() or value:
+            if self._double_press_task.is_killed:
+                self._double_press_context.break_double_press()
+                self._on_break_double_press.subject = self._double_press_context
+                self._double_press_task.restart()
+            else:
+                self.finish_double_press()
+                self._double_press_task.kill()
         super(DoublePressElement, self).on_nested_control_element_value(value, control)
 
     @subject_slot('break_double_press')

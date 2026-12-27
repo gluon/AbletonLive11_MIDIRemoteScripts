@@ -29,7 +29,7 @@ class SysexElement(InputControlElement):
 
     def _do_send_value(self, message):
         if self._optimized:
-            if not message != self._last_sent_message or self.send_midi(message):
+            if message != self._last_sent_message and self.send_midi(message):
                 self._last_sent_message = message
         else:
             self.send_midi(message)

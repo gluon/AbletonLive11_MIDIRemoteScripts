@@ -97,8 +97,7 @@ class TrackEQComponent(ControlSurfaceComponent):
                         parameter = get_parameter_by_name(self._device, gain_names[index])
                         if parameter != None:
                             self._gain_controls[index].connect_to(parameter)
-
-            if not self._cut_buttons != None or 'Cuts' in list(device_dict.keys()):
+            if self._cut_buttons != None and 'Cuts' in list(device_dict.keys()):
                 cut_names = device_dict['Cuts']
                 for index in range(len(self._cut_buttons)):
                     self._cut_buttons[index].turn_off()
@@ -109,13 +108,11 @@ class TrackEQComponent(ControlSurfaceComponent):
                                 self._cut_buttons[index].turn_on()
                             if not parameter.value_has_listener(self._on_cut_changed):
                                 parameter.add_value_listener(self._on_cut_changed)
-
         else:
             if self._cut_buttons != None:
                 for button in self._cut_buttons:
                     if button != None:
                         button.turn_off()
-
             if self._gain_controls != None:
                 for control in self._gain_controls:
                     control.release_parameter()
