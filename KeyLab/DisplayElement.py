@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
-from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
 
 class DisplayElement(PhysicalDisplayElement):
     _ascii_translations = {

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
 from ...base import clamp, depends, find_if, first, listens, listens_group, liveobj_changed, liveobj_valid
 from ..control import ButtonControl
 from .playable import PlayableComponent
@@ -116,11 +114,11 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
             self._update_assigned_drum_pads()
             self._update_note_translations()
 
-    @listens_group('solo')
+    @listens_group("solo")
     def __on_solo_changed(self, pad):
         self._update_led_feedback()
 
-    @listens_group('mute')
+    @listens_group("mute")
     def __on_mute_changed(self, pad):
         self._update_led_feedback()
 
@@ -130,34 +128,27 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
 
     def _update_button_color(self, button):
         pad = self._pad_for_button(button)
-        button.color = self._color_for_pad(pad) if pad else 'DefaultButton.On'
+        button.color = self._color_for_pad(pad) if pad else "DefaultButton.On"
 
     def _color_for_pad(self, pad):
-        has_soloed_pads = bool(find_if(lambda pad: pad.solo
-, self._all_drum_pads))
-        button_color = 'DrumGroup.PadEmpty'
+        has_soloed_pads = bool(find_if((lambda pad: pad.solo), self._all_drum_pads))
+        button_color = "DrumGroup.PadEmpty"
         if pad == self._selected_drum_pad:
-            button_color = 'DrumGroup.PadSelected'
-            if has_soloed_pads and not pad.solo or pad.mute:
-                button_color = 'DrumGroup.PadSelectedNotSoloed'
-            else:
-                if pad.mute and not pad.solo:
-                    button_color = 'DrumGroup.PadMutedSelected'
-                else:
-                    if not has_soloed_pads or pad.solo:
-                        button_color = 'DrumGroup.PadSoloedSelected'
-        else:
-            if pad.chains:
-                button_color = 'DrumGroup.PadFilled'
-                if has_soloed_pads and not pad.solo:
-                    button_color = 'DrumGroup.PadFilled' if (not pad.mute) else 'DrumGroup.PadMuted'
-                else:
-                    if not has_soloed_pads or pad.mute:
-                        button_color = 'DrumGroup.PadMuted'
-                    else:
-                        if has_soloed_pads:
-                            if pad.solo:
-                                button_color = 'DrumGroup.PadSoloed'
+            button_color = "DrumGroup.PadSelected"
+            if has_soloed_pads and not pad.solo and not pad.mute:
+                button_color = "DrumGroup.PadSelectedNotSoloed"
+            elif pad.mute and not pad.solo:
+                button_color = "DrumGroup.PadMutedSelected"
+            elif has_soloed_pads and pad.solo:
+                button_color = "DrumGroup.PadSoloedSelected"
+        elif pad.chains:
+            button_color = "DrumGroup.PadFilled"
+            if has_soloed_pads and not pad.solo:
+                button_color = "DrumGroup.PadFilled" if not pad.mute else "DrumGroup.PadMuted"
+            elif not has_soloed_pads and pad.mute:
+                button_color = "DrumGroup.PadMuted"
+            elif has_soloed_pads and pad.solo:
+                button_color = "DrumGroup.PadSoloed"
         return button_color
 
     def _button_coordinates_to_pad_index(self, first_note, coordinates):
@@ -182,10 +173,10 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
         if self.solo_button.is_pressed:
             selected_drum_pad.solo = not selected_drum_pad.solo
         if self.quantize_button.is_pressed:
-            button.color = 'DrumGroup.PadAction'
+            button.color = "DrumGroup.PadAction"
             self.quantize_pitch(selected_drum_pad.note)
         if self.delete_button.is_pressed:
-            button.color = 'DrumGroup.PadAction'
+            button.color = "DrumGroup.PadAction"
             self.delete_pitch(selected_drum_pad)
         if self.select_button.is_pressed:
             self._drum_group_device.view.selected_drum_pad = selected_drum_pad
@@ -194,22 +185,22 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
         if self.mute_button.is_pressed or self.solo_button.is_pressed:
             self._update_led_feedback()
 
-    @listens('visible_drum_pads')
+    @listens("visible_drum_pads")
     def __on_visible_drum_pads_changed(self):
         self._update_drum_pad_listeners()
         self._update_led_feedback()
 
-    @listens('drum_pads_scroll_position')
+    @listens("drum_pads_scroll_position")
     def __on_drum_pads_scroll_position_changed(self):
         self._update_note_translations()
         self._update_led_feedback()
         self.notify_position()
 
-    @listens('selected_drum_pad')
+    @listens("selected_drum_pad")
     def __on_selected_drum_pad_changed(self):
         self._update_selected_drum_pad()
 
-    @listens('chains')
+    @listens("chains")
     def __on_chains_changed(self):
         self._update_led_feedback()
 
@@ -256,8 +247,7 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
         if self.has_assigned_pads:
             identifier = self._button_coordinates_to_pad_index(first(self._assigned_drum_pads).note, button.coordinate)
             channel = self._translation_channel
-        return (
-         identifier, channel)
+        return (identifier, channel)
 
     def _update_note_translations(self):
         if self._assigned_drum_pads:
@@ -271,8 +261,7 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
 
         def create_translation_entry(button):
             row, col = button.coordinate
-            return (
-             col, row, button.identifier, button.channel)
+            return (col, row, button.identifier, button.channel)
 
         if self._can_set_pad_translations():
             translations = []

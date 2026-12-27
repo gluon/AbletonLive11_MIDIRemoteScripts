@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.builtins import unicode
 from ableton.v2.base import listens, liveobj_valid
 from novation.channel_strip import ChannelStripComponent as ChannelStripComponentBase
@@ -44,25 +43,25 @@ class ChannelStripComponent(ChannelStripComponentBase):
     def _update_select_button(self):
         if liveobj_valid(self._track) or self.empty_color is None:
             if self.song.view.selected_track == self._track:
-                self.select_button.color = 'Mixer.TrackSelected'
+                self.select_button.color = "Mixer.TrackSelected"
             else:
                 self.select_button.color = self._track_color_value
         else:
             self.select_button.color = self.empty_color
 
-    @listens('mixer_device.volume.value')
+    @listens("mixer_device.volume.value")
     def __on_volume_value_changed(self):
         self._update_volume_display()
 
-    @listens('mixer_device.panning.value')
+    @listens("mixer_device.panning.value")
     def __on_pan_value_changed(self):
         self._update_pan_display()
 
-    @listens('value')
+    @listens("value")
     def __on_send_a_value_changed(self):
         self._update_send_display(self.send_a_display, 0)
 
-    @listens('value')
+    @listens("value")
     def __on_send_b_value_changed(self):
         self._update_send_display(self.send_b_display, 1)
 

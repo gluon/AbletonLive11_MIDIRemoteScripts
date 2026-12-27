@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 import Live
 from .ComboElement import WrapperElement
@@ -12,12 +11,9 @@ def _not_implemented(value):
 
 
 _map_modes = map_modes = Live.MidiMap.MapMode
-ENCODER_VALUE_NORMALIZER = {_map_modes.relative_smooth_two_compliment: lambda v: v if v <= 64 else v - 128
-, 
- _map_modes.relative_smooth_signed_bit: lambda v: v if v <= 64 else 64 - v
-, 
- _map_modes.relative_smooth_binary_offset: lambda v: v - 64
-}
+ENCODER_VALUE_NORMALIZER = {(_map_modes.relative_smooth_two_compliment): (lambda v: v if v <= 64 else v - 128), 
+ (_map_modes.relative_smooth_signed_bit): (lambda v: v if v <= 64 else 64 - v), 
+ (_map_modes.relative_smooth_binary_offset): (lambda v: v - 64)}
 MAX_14_BIT_CC = 95
 
 class EncoderElement(InputControlElement):
@@ -26,7 +22,7 @@ class EncoderElement(InputControlElement):
         normalize_value = nop
 
     __subject_events__ = (
-     SubjectEvent(name='normalized_value', signal=InputSignal),)
+     SubjectEvent(name="normalized_value", signal=InputSignal),)
     encoder_sensitivity = 1.0
 
     def __init__(self, msg_type, channel, identifier, map_mode, encoder_sensitivity=None, *a, **k):
@@ -122,7 +118,7 @@ class FineGrainWithModifierEncoderElement(WrapperElement):
     def normalized_value_has_listener(self, listener):
         return listener in self._normalized_value_listeners
 
-    @subject_slot('normalized_value')
+    @subject_slot("normalized_value")
     def __on_normalized_value(self, value):
         for listener in self._normalized_value_listeners:
             listener(value)

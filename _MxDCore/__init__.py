@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import str
-from future.utils import string_types
 import sys, warnings
 from ableton.v2.base import old_hasattr
 from .MxDCore import MxDCore as _MxDCore
@@ -26,11 +23,11 @@ def execute_command(device_id, object_id, command, arguments):
                     _MxDCore.instance._print_warning(device_id, object_id, str(warning.message))
 
         except:
-            if sys.exc_info()[0].__name__ == 'RuntimeError':
+            if sys.exc_info()[0].__name__ == "RuntimeError":
                 assert_reason = str(sys.exc_info()[1])
             else:
-                assert_reason = 'Invalid syntax'
+                assert_reason = "Invalid syntax"
             _MxDCore.instance._print_error(device_id, object_id, assert_reason)
 
     else:
-        _MxDCore.instance._print_error(device_id, object_id, 'Unknown command: ' + command)
+        _MxDCore.instance._print_error(device_id, object_id, "Unknown command: " + command)

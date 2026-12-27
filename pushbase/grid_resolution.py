@@ -1,4 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
 import Live
 from ableton.v2.base import listenable_property, product
@@ -33,8 +32,8 @@ DEFAULT_INDEX = 3
 
 class GridResolution(ControlManager):
     quantization_buttons = control_list(RadioButtonControl,
-      checked_color='NoteEditor.QuantizationSelected',
-      unchecked_color='NoteEditor.QuantizationUnselected',
+      checked_color="NoteEditor.QuantizationSelected",
+      unchecked_color="NoteEditor.QuantizationUnselected",
       control_count=8)
     index = listenable_property.managed(DEFAULT_INDEX)
 

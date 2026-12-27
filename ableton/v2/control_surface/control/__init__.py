@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .button import ButtonControl, ButtonControlBase, DoubleClickContext, PlayableControl
 from .control import Connectable, Control, ControlManager, InputControl, SendValueControl, SendValueMixin, control_color, control_event, forward_control
 from .control_list import ControlList, MatrixControl, RadioButtonGroup, control_list, control_matrix

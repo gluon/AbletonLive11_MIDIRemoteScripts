@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.LogicalDisplaySegment import LogicalDisplaySegment
+from _Framework.LogicalDisplaySegment import LogicalDisplaySegment as LogicalDisplaySegment
 
 class NumericalDisplaySegment(LogicalDisplaySegment):
 
@@ -16,7 +15,7 @@ class NumericalDisplaySegment(LogicalDisplaySegment):
           '7': 55,
           '8': 56,
           '9': 57}
-        resulting_string = ''
+        resulting_string = ""
         for char in original:
             if char in characters_to_retain:
                 resulting_string = resulting_string + char
@@ -31,7 +30,7 @@ class NumericalDisplaySegment(LogicalDisplaySegment):
         LogicalDisplaySegment.__init__(self, width, update_callback)
 
     def display_string(self):
-        resulting_string = ' ' * int(self._width)
+        resulting_string = " " * int(self._width)
         if self._data_source != None:
             resulting_string = NumericalDisplaySegment.adjust_string(self._data_source.display_string(), self._width)
         return resulting_string

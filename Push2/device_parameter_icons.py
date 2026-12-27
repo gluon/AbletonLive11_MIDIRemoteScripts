@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 IMAGE_ID_TO_FILENAME = {
   'amp_bass': ('amp_bass.svg', ''),
   'amp_blues': ('amp_blues.svg', ''),
@@ -100,6 +99,7 @@ IMAGE_ID_TO_FILENAME = {
   'icon_horizontal15': ('icon_horizontal15.svg', ''),
   'lfo_free': ('lfo_free.svg', ''),
   'lfo_phase': ('lfo_phase.svg', ''),
+  'lfo_ratio': ('lfo_ratio.svg', ''),
   'lfo_spin': ('lfo_spin.svg', ''),
   'lfo_sync': ('lfo_sync.svg', ''),
   'lfo_sine_small': ('', 'lfo_sine_small.svg'),
@@ -108,6 +108,7 @@ IMAGE_ID_TO_FILENAME = {
   'lfo_saw_down_small': ('', 'lfo_saw_down_small.svg'),
   'lfo_square_small': ('', 'lfo_square_small.svg'),
   'lfo_random_small': ('', 'lfo_random_small.svg'),
+  'lfo_time': ('lfo_time.svg', ''),
   'mic_condenser': ('mic_condenser.svg', ''),
   'mic_dynamic': ('mic_dynamic.svg', ''),
   'mic_far': ('mic_far.svg', ''),
@@ -157,6 +158,10 @@ IMAGE_ID_TO_FILENAME = {
   'utility_swap': ('utility_swap.svg', ''),
   'tube_b': ('tube_b.svg', ''),
   'tube_c': ('tube_c.svg', ''),
+  'voicemode_mono': ('voicemode_mono.svg', ''),
+  'voicemode_poly': ('voicemode_poly.svg', ''),
+  'voicemode_stereo': ('utility_stereo.svg', ''),
+  'voicemode_unison': ('voicemode_unison.svg', ''),
   'voices_2': ('voices_2.svg', ''),
   'voices_3': ('voices_3.svg', ''),
   'voices_4': ('voices_4.svg', ''),
@@ -164,8 +169,14 @@ IMAGE_ID_TO_FILENAME = {
   'voices_6': ('voices_6.svg', ''),
   'voices_7': ('voices_7.svg', ''),
   'voices_8': ('voices_8.svg', ''),
+  'wave_linenv': ('wave_linenv.svg', ''),
+  'wave_logenv': ('wave_logenv.svg', ''),
   'wave_noise_loop': ('wave_noise_loop.svg', ''),
+  'wave_noiseramp': ('wave_noiseramp.svg', ''),
   'wave_noise_white': ('wave_noise_white.svg', ''),
+  'wave_pulse': ('', 'wave_pulse_small.svg'),
+  'wave_saturated': ('', 'wave_saturated_small.svg'),
+  'wave_sharktooth': ('', 'wave_sharktooth_small.svg'),
   'wave_saw_16': ('wave_saw_16.svg', ''),
   'wave_saw_3': ('wave_saw_3.svg', ''),
   'wave_saw_32': ('wave_saw_32.svg', ''),
@@ -174,13 +185,13 @@ IMAGE_ID_TO_FILENAME = {
   'wave_saw_64': ('wave_saw_64.svg', ''),
   'wave_saw_8': ('wave_saw_8.svg', ''),
   'wave_saw_down': ('wave_saw_down.svg', ''),
-  'wave_saw_up': ('wave_saw_up.svg', ''),
+  'wave_saw_up': ('wave_saw_up.svg', 'wave_saw_small.svg'),
   'wave_sh_mono': ('wave_sh_mono.svg', ''),
   'wave_sh_stereo': ('wave_sh_stereo.svg', ''),
-  'wave_sine': ('wave_sine.svg', ''),
+  'wave_sine': ('wave_sine.svg', 'wave_sine_small.svg'),
   'wave_sine_4bit': ('wave_sine_4bit.svg', ''),
   'wave_sine_8bit': ('wave_sine_8bit.svg', ''),
-  'wave_square': ('wave_square.svg', ''),
+  'wave_square': ('wave_square.svg', 'wave_square_small.svg'),
   'wave_square_16': ('wave_square_16.svg', ''),
   'wave_square_3': ('wave_square_3.svg', ''),
   'wave_square_32': ('wave_square_32.svg', ''),
@@ -188,7 +199,7 @@ IMAGE_ID_TO_FILENAME = {
   'wave_square_6': ('wave_square_6.svg', ''),
   'wave_square_64': ('wave_square_64.svg', ''),
   'wave_square_8': ('wave_square_8.svg', ''),
-  'wave_triangle': ('wave_triangle.svg', ''),
+  'wave_triangle': ('wave_triangle.svg', 'wave_triangle_small.svg'),
   'wave_user': ('wave_user.svg', ''),
   'wavetable_effect_classic': ('wavetable_effect_classic.svg', ''),
   'wavetable_effect_fm': ('wavetable_effect_fm.svg', ''),
@@ -252,6 +263,14 @@ IMAGE_ID_TO_FILENAME = {
   'hybrid_reverb_routing_parallel_eq_pre_algo': ('hybrid_route_parallel_eqon_paon.svg', ''),
   'hybrid_reverb_routing_convo_eq_pre_algo': ('hybrid_route_convo_eqon.svg', ''),
   'hybrid_reverb_routing_algo_eq_pre_algo': ('hybrid_route_algo_eqon_paon.svg', '')}
+DRIFT_OSC1 = ('wave_sine', 'wave_triangle', 'wave_sharktooth', 'wave_saturated', 'wave_saw_up',
+              'wave_pulse', 'wave_square')
+DRIFT_OSC2 = ('wave_sine', 'wave_triangle', 'wave_saturated', 'wave_saw_up', 'wave_square')
+DRIFT_LFO = ('wave_sine', 'wave_triangle', 'wave_saw_up', 'wave_saw_down', 'wave_square',
+             'wave_sh_mono', 'wave_noiseramp', 'wave_linenv', 'wave_logenv')
+DRIFT_LFO_MODES = ('lfo_free', 'lfo_time', 'lfo_ratio', 'lfo_sync')
+DRIFT_VOICE_MODES = ('voicemode_poly', 'voicemode_mono', 'voicemode_stereo', 'voicemode_unison')
+DRIFT_FILTERS = ('filter_low_12', 'filter_low_24')
 OPERATOR_OSCILLATORS = ('wave_sine', 'wave_sine_4bit', 'wave_sine_8bit', 'wave_saw_3',
                         'wave_saw_4', 'wave_saw_6', 'wave_saw_8', 'wave_saw_16',
                         'wave_saw_32', 'wave_saw_64', 'wave_saw_down', 'wave_square_3',
@@ -307,7 +326,15 @@ GENERIC_PARAMETER_IMAGES = {
   'Side Listen': ACTIVATE,
   'EQ On': ACTIVATE,
   'EQ Mode': ('filter_low_shelf', 'filter_bell', 'filter_high_shelf', 'filter_low_48', 'filter_band_24', 'filter_high_48')}
-DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
+DEVICE_PARAMETER_IMAGES = {'Drift':{
+   'Osc 1 Wave': DRIFT_OSC1,
+   'Osc 2 Wave': DRIFT_OSC2,
+   'Voice Mode': DRIFT_VOICE_MODES,
+   'LFO Wave': DRIFT_LFO,
+   'LFO Time Mode': DRIFT_LFO_MODES,
+   'Cyc Env Time Mode': DRIFT_LFO_MODES,
+   'LP Type': DRIFT_FILTERS}, 
+ 'UltraAnalog':{
    'OSC1 On/Off': ACTIVATE,
    'OSC2 On/Off': ACTIVATE,
    'F1 On/Off': ACTIVATE,
@@ -331,7 +358,7 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    'F2 Type': ANALOG_FILTERS,
    'LFO1 Shape': ANALOG_L_F_O,
    'LFO2 Shape': ANALOG_L_F_O}, 
- 'ChannelEq':{'Highpass On': ACTIVATE}, 
+ 'ChannelEq':{"Highpass On": ACTIVATE}, 
  'Collision':{
    'Res 1 Type': RESONANCE_TYPES,
    'Res 2 Type': RESONANCE_TYPES,
@@ -478,7 +505,7 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    'Microphone Position': ('mic_nearon', 'mic_nearoff', 'mic_far')}, 
  'Chorus':{'LFO Extend On':ACTIVATE, 
   'Link On':ACTIVATE}, 
- 'Chorus2':{'Mode': ('chorus_ensemble_classic', 'chorus_ensemble_ensemble', 'chorus_ensemble_vibrato')}, 
+ 'Chorus2':{"Mode": ('chorus_ensemble_classic', 'chorus_ensemble_ensemble', 'chorus_ensemble_vibrato')}, 
  'Compressor2':{'Auto Release On/Off':ACTIVATE, 
   'Makeup':ACTIVATE, 
   'Model':COMPRESSOR_MODES}, 
@@ -498,8 +525,8 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    'L Sync Enum': SYNC,
    'R Sync Enum': SYNC,
    'Ping Pong': ('delay_pingpong_off', 'delay_pingpong_on')}, 
- 'DrumBuss':{'Drive Type': ('drumbuss_soft', 'drumbuss_medium', 'drumbuss_hard')}, 
- 'Tube':{'Tube Type': ('tube_a', 'tube_b', 'tube_c')}, 
+ 'DrumBuss':{"Drive Type": ('drumbuss_soft', 'drumbuss_medium', 'drumbuss_hard')}, 
+ 'Tube':{"Tube Type": ('tube_a', 'tube_b', 'tube_c')}, 
  'Echo':{
    'L Sync Mode': ('echo_note', 'echo_triplet', 'echo_dotted', 'echo_16th'),
    'R Sync Mode': ('echo_note', 'echo_triplet', 'echo_dotted', 'echo_16th'),
@@ -526,7 +553,23 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    '5 Filter On A': ACTIVATE,
    '6 Filter On A': ACTIVATE,
    '7 Filter On A': ACTIVATE,
-   '8 Filter On A': ACTIVATE}, 
+   '8 Filter On A': ACTIVATE,
+   '1 Filter Type B': EQ8_FILTER_TYPES,
+   '2 Filter Type B': EQ8_FILTER_TYPES,
+   '3 Filter Type B': EQ8_FILTER_TYPES,
+   '4 Filter Type B': EQ8_FILTER_TYPES,
+   '5 Filter Type B': EQ8_FILTER_TYPES,
+   '6 Filter Type B': EQ8_FILTER_TYPES,
+   '7 Filter Type B': EQ8_FILTER_TYPES,
+   '8 Filter Type B': EQ8_FILTER_TYPES,
+   '1 Filter On B': ACTIVATE,
+   '2 Filter On B': ACTIVATE,
+   '3 Filter On B': ACTIVATE,
+   '4 Filter On B': ACTIVATE,
+   '5 Filter On B': ACTIVATE,
+   '6 Filter On B': ACTIVATE,
+   '7 Filter On B': ACTIVATE,
+   '8 Filter On B': ACTIVATE}, 
  'FilterEQ3':{'LowOn':ACTIVATE, 
   'MidOn':ACTIVATE,  'HighOn':ACTIVATE}, 
  'FilterDelay':{
@@ -538,8 +581,8 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    '3 Delay Mode': ACTIVATE}, 
  'FrequencyShifter':{'Wide':ACTIVATE, 
   'Drive On/Off':ACTIVATE}, 
- 'GlueCompressor':{'Peak Clip In': ACTIVATE}, 
- 'GrainDelay':{'Delay Mode': ACTIVATE}, 
+ 'GlueCompressor':{"Peak Clip In": ACTIVATE}, 
+ 'GrainDelay':{"Delay Mode": ACTIVATE}, 
  'Hybrid':{
    'Section': ('hybrid_reverb_section_convolution', 'hybrid_reverb_section_algo', 'hybrid_reverb_section_mix', 'hybrid_reverb_section_eq'),
    'Algo Type': ('hybrid_reverb_type_darkhall', 'hybrid_reverb_type_quartz', 'hybrid_reverb_type_shimmer', 'hybrid_reverb_type_tides', 'hybrid_reverb_type_prism'),
@@ -577,7 +620,7 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    'Poly Voices': WAVETABLE_VOICES}, 
  'Limiter':{'Auto':ACTIVATE, 
   'Link Channels':ACTIVATE}, 
- 'Looper':{'Reverse': ACTIVATE}, 
+ 'Looper':{"Reverse": ACTIVATE}, 
  'MultibandDynamics':{
    'Band Activator (Low)': ACTIVATE,
    'Band Activator (Mid)': ACTIVATE,
@@ -585,7 +628,7 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    'Soft Knee On/Off': ACTIVATE}, 
  'Pedal':{'Type':('pedal_overdrive', 'pedal_distortion', 'pedal_fuzz'), 
   'Sub':ACTIVATE}, 
- 'Redux':{'Bit On': ACTIVATE}, 
+ 'Redux':{"Bit On": ACTIVATE}, 
  'Redux2':{'DC Shift':ACTIVATE, 
   'Pre-Filter On':ACTIVATE}, 
  'Resonator':{
@@ -614,7 +657,7 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    'Channel Mode': ('utility_left', 'utility_stereo', 'utility_right', 'utility_swap'),
    'Left Inv': ACTIVATE,
    'Right Inv': ACTIVATE}, 
- 'Transmute':{'Mod Mode': ('transmute_mod_mode_none', 'transmute_mod_mode_chorus', 'transmute_mod_mode_wander',
+ 'Transmute':{"Mod Mode": ('transmute_mod_mode_none', 'transmute_mod_mode_chorus', 'transmute_mod_mode_wander',
  'transmute_mod_mode_granular')}, 
  'Spectral':{'Mode':('spectraltime_manual', 'spectraltime_retrigger'), 
   'On':ACTIVATE, 
@@ -630,8 +673,8 @@ DEVICE_PARAMETER_IMAGES = {'UltraAnalog':{
    'Vel. Retrigger': ACTIVATE}, 
  'MidiNoteLength':{'Trigger Mode':ACTIVATE, 
   'Sync On':ACTIVATE}, 
- 'MidiRandom':{'Mode': ACTIVATE}, 
- 'MidiScale':{'Fold': ACTIVATE}}
+ 'MidiRandom':{"Mode": ACTIVATE}, 
+ 'MidiScale':{"Fold": ACTIVATE}}
 
 def get_image_filenames_from_ids(image_ids, small_images=False, image_id_to_filename=IMAGE_ID_TO_FILENAME):
     image_index = 1 if small_images else 0
@@ -642,8 +685,7 @@ def get_image_filenames(parameter_name, device_type, small_images=False, device_
     image_ids = []
     if device_type in device_parameter_images and parameter_name in device_parameter_images[device_type]:
         image_ids = device_parameter_images[device_type][parameter_name]
-    else:
-        if parameter_name in generic_parameter_images:
-            image_ids = generic_parameter_images[parameter_name]
+    elif parameter_name in generic_parameter_images:
+        image_ids = generic_parameter_images[parameter_name]
     return get_image_filenames_from_ids(image_ids,
       small_images=small_images, image_id_to_filename=image_id_to_filename)

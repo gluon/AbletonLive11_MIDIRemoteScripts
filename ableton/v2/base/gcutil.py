@@ -1,15 +1,13 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.builtins import range
 import gc
 from collections import defaultdict
 from .util import old_hasattr
 
 def typename(obj):
-    if old_hasattr(obj, '__class__'):
+    if old_hasattr(obj, "__class__"):
         return obj.__class__.__name__
-    if old_hasattr(obj, '__name__'):
+    if old_hasattr(obj, "__name__"):
         return obj.__name__
-    return '<unknown>'
+    return "<unknown>"
 
 
 def histogram(name_filter=None, objs=None):
@@ -18,8 +16,7 @@ def histogram(name_filter=None, objs=None):
     def _name_filter(name):
         return name_filter is None or name_filter in name
 
-    hist = defaultdict(lambda: 0
-)
+    hist = defaultdict((lambda: 0))
     for o in all_:
         n = typename(o)
         if _name_filter(n):

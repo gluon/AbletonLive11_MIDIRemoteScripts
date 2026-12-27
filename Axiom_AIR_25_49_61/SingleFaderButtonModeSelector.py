@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import *
 
 class SingleFaderButtonModeSelector(ModeSelectorComponent):
@@ -38,14 +37,13 @@ class SingleFaderButtonModeSelector(ModeSelectorComponent):
                 if self._mode_index == 0:
                     strip.set_mute_button(fader_button)
                     self._mode_toggle.send_value(AMB_FULL, True)
+                elif self._mode_index == 1:
+                    strip.set_solo_button(fader_button)
+                    self._mode_toggle.send_value(AMB_FULL, True)
+                    self._flashing_button = self._mode_toggle
                 else:
-                    if self._mode_index == 1:
-                        strip.set_solo_button(fader_button)
-                        self._mode_toggle.send_value(AMB_FULL, True)
-                        self._flashing_button = self._mode_toggle
-                    else:
-                        strip.set_arm_button(fader_button)
-                        self._mode_toggle.send_value(RED_FULL, True)
+                    strip.set_arm_button(fader_button)
+                    self._mode_toggle.send_value(RED_FULL, True)
 
     def _on_timer(self):
         if self._flashing_button != None:

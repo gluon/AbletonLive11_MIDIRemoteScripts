@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ButtonElement import ButtonElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
 from _Framework.InputControlElement import MIDI_CC_STATUS, MIDI_CC_TYPE, MIDI_NOTE_TYPE
 from .consts import *
 

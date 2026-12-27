@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import lazy_attribute, task
 from ableton.v2.control_surface.control import ButtonControl as ButtonControlBase
@@ -8,10 +7,10 @@ DEFAULT_BLINK_PERIOD = 0.1
 class BlinkingButtonControl(ButtonControlBase):
 
     class State(ButtonControlBase.State):
-        blink_on_color = control_color('DefaultButton.On')
-        blink_off_color = control_color('DefaultButton.Off')
+        blink_on_color = control_color("DefaultButton.On")
+        blink_off_color = control_color("DefaultButton.Off")
 
-        def __init__(self, blink_on_color='DefaultButton.On', blink_off_color='DefaultButton.Off', blink_period=DEFAULT_BLINK_PERIOD, *a, **k):
+        def __init__(self, blink_on_color="DefaultButton.On", blink_off_color="DefaultButton.Off", blink_period=DEFAULT_BLINK_PERIOD, *a, **k):
             (super(BlinkingButtonControl.State, self).__init__)(*a, **k)
             self.blink_on_color = blink_on_color
             self.blink_off_color = blink_off_color

@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
 from _Framework import Task
-from _Framework.ControlSurface import ControlSurface
+from _Framework.ControlSurface import ControlSurface as ControlSurface
 SETUP_MSG_PREFIX = (240, 0, 32, 107, 127, 66)
 SETUP_MSG_SUFFIX = (247, )
 WRITE_COMMAND = 2

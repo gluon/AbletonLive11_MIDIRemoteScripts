@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 import Live
 from ...base import Event, clamp, const, in_range, listens, nop

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import clamp, listenable_property, listens
 from ableton.v2.control_surface import Component
@@ -21,7 +20,7 @@ QUANTIZATION_NAMES_UNICODE = ('¼', '⅛', '⅛T', '⅛+T', '\ue001', '\ue001T',
                               '\ue002')
 
 def quantize_amount_to_string(amount):
-    return '%i%%' % int(amount * 100.0)
+    return "%i%%" % int(amount * 100.0)
 
 
 class QuantizationSettingsComponent(Component):
@@ -29,8 +28,8 @@ class QuantizationSettingsComponent(Component):
     quantize_to_encoder = StepEncoderControl()
     quantize_amount_encoder = EncoderControl()
     record_quantization_encoder = StepEncoderControl()
-    record_quantization_toggle_button = ToggleButtonControl(toggled_color='Recording.FixedLengthRecordingOn',
-      untoggled_color='Recording.FixedLengthRecordingOff')
+    record_quantization_toggle_button = ToggleButtonControl(toggled_color="Recording.FixedLengthRecordingOn",
+      untoggled_color="Recording.FixedLengthRecordingOff")
     quantize_amount = listenable_property.managed(1.0)
     quantize_to_index = listenable_property.managed(DEFAULT_QUANTIZATION_INDEX)
     record_quantization_index = listenable_property.managed(DEFAULT_QUANTIZATION_INDEX)
@@ -87,11 +86,11 @@ class QuantizationSettingsComponent(Component):
     def record_quantization_toggle_button(self, value, button):
         self._update_record_quantization()
 
-    @listens('swing_amount')
+    @listens("swing_amount")
     def __on_swing_amount_changed(self):
         self.notify_swing_amount()
 
-    @listens('midi_recording_quantization')
+    @listens("midi_recording_quantization")
     def __on_record_quantization_changed(self):
         quant_value = self.song.midi_recording_quantization
         quant_on = quant_value != RecordingQuantization.rec_q_no_q
@@ -110,7 +109,7 @@ class QuantizationComponent(Component, Messenger):
 
     def __init__(self, settings_class=None, quantization_names=QUANTIZATION_NAMES, *a, **k):
         (super(QuantizationComponent, self).__init__)(*a, **k)
-        self.settings = settings_class(name='Quantization_Settings',
+        self.settings = settings_class(name="Quantization_Settings",
           quantization_names=quantization_names,
           is_enabled=False,
           parent=self)

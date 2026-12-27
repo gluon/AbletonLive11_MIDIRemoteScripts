@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, zip
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ...base import clamp, listens, liveobj_valid
 from ..component import Component
 from .channel_strip import ChannelStripComponent, release_control
@@ -90,7 +88,7 @@ class MixerComponent(Component):
 
     @send_index.setter
     def send_index(self, index):
-        if index is None or 0<= index < self.num_sends:
+        if index is None or 0 <= index < self.num_sends:
             if self._send_index != index:
                 self._send_index = index
                 self.set_send_controls(self._send_controls)
@@ -125,50 +123,50 @@ class MixerComponent(Component):
         self.update()
 
     def set_volume_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.set_volume_control(control)
 
     def set_pan_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.set_pan_control(control)
 
     def set_send_controls(self, controls):
         self._send_controls = controls
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             if self._send_index is None:
                 strip.set_send_controls(None)
             else:
                 strip.set_send_controls((None, ) * self._send_index + (control,))
 
     def set_arm_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_arm_button(button)
 
     def set_solo_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_solo_button(button)
 
     def set_mute_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_mute_button(button)
 
     def set_track_select_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_select_button(button)
 
     def set_shift_button(self, button):
         for strip in self._channel_strips or []:
             strip.set_shift_button(button)
 
-    @listens('offset')
+    @listens("offset")
     def __on_offset_changed(self, *a):
         self._reassign_tracks()
 
-    @listens('visible_tracks')
+    @listens("visible_tracks")
     def __on_track_list_changed(self):
         self._reassign_tracks()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_selected_strip()
         self._on_selected_track_changed()
@@ -184,7 +182,7 @@ class MixerComponent(Component):
     def _on_selected_track_changed(self):
         pass
 
-    @listens('return_tracks')
+    @listens("return_tracks")
     def __on_return_tracks_changed(self):
         self._update_send_index()
         self.on_num_sends_changed()
@@ -213,12 +211,12 @@ class MixerComponent(Component):
 
     def _reassign_tracks(self):
         tracks = self._track_assigner.tracks(self._provider)
-        for track, channel_strip in zip(tracks, self._channel_strips):
+        for (track, channel_strip) in zip(tracks, self._channel_strips):
             channel_strip.set_track(track)
 
     def _auto_name(self):
-        self.name = 'Mixer'
-        self.master_strip().name = 'Master_Channel_Strip'
-        self.selected_strip().name = 'Selected_Channel_Strip'
-        for index, strip in enumerate(self._channel_strips):
-            strip.name = 'Channel_Strip_%d' % index
+        self.name = "Mixer"
+        self.master_strip().name = "Master_Channel_Strip"
+        self.selected_strip().name = "Selected_Channel_Strip"
+        for (index, strip) in enumerate(self._channel_strips):
+            strip.name = "Channel_Strip_%d" % index

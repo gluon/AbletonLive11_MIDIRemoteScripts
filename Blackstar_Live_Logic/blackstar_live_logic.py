@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens
 from ableton.v2.control_surface import Layer, SimpleControlSurface
 from ableton.v2.control_surface.midi import is_sysex
@@ -11,7 +10,7 @@ class Blackstar_Live_Logic(SimpleControlSurface):
         (super(Blackstar_Live_Logic, self).__init__)(*a, **k)
         with self.component_guard():
             self._elements = Elements()
-            self._looper = LooperComponent(name='Looper',
+            self._looper = LooperComponent(name="Looper",
               is_enabled=False,
               layer=Layer(foot_switches=(self._elements.foot_switches),
               time_display=(self._elements.time_display)))

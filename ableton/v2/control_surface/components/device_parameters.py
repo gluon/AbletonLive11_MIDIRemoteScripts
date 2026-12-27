@@ -1,8 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
-from future.moves.itertools import zip_longest
 from past.builtins import unicode
-from itertools import chain, repeat
+from itertools import chain, repeat, zip_longest
 from ableton.v2.base import listens, listens_group, liveobj_valid
 from ableton.v2.control_surface import Component, ParameterProvider
 from ableton.v2.control_surface.control import ControlList, MappedSensitivitySettingControl
@@ -32,7 +29,7 @@ class DeviceParameterComponent(Component):
 
     def _connect_parameters(self):
         parameters = self._parameter_provider.parameters[:self.controls.control_count]
-        for control, parameter_info in zip_longest(self.controls, parameters):
+        for (control, parameter_info) in zip_longest(self.controls, parameters):
             parameter = parameter_info.parameter if parameter_info else None
             control.mapped_parameter = parameter
             if parameter:
@@ -42,7 +39,7 @@ class DeviceParameterComponent(Component):
         if self.is_enabled():
             self._connect_parameters()
 
-    @listens('parameters')
+    @listens("parameters")
     def _on_parameters_changed(self):
         self._update_parameters()
 
@@ -69,21 +66,19 @@ class DisplayingDeviceParameterComponent(DeviceParameterComponent):
 
     @property
     def parameters(self):
-        return list(map(lambda p: p and p.parameter
-, self._parameter_provider.parameters))
+        return list(map((lambda p: p and p.parameter), self._parameter_provider.parameters))
 
     @property
     def parameter_names(self):
-        return list(map(lambda p: p and (p.name) or ''
-, self.parameters))
+        return list(map((lambda p: p and p.name or ""), self.parameters))
 
     def set_parameter_name_displays(self, displays):
-        for data_source, display in zip_longest(self._parameter_name_data_sources, displays or []):
+        for (data_source, display) in zip_longest(self._parameter_name_data_sources, displays or []):
             if display:
                 display.set_data_sources([data_source])
 
     def set_parameter_value_displays(self, displays):
-        for data_source, display in zip_longest(self._parameter_value_data_sources, displays or []):
+        for (data_source, display) in zip_longest(self._parameter_value_data_sources, displays or []):
             if display:
                 display.set_data_sources([data_source])
 
@@ -101,7 +96,7 @@ class DisplayingDeviceParameterComponent(DeviceParameterComponent):
 
     def clear_display(self):
         for source in chain(self._parameter_name_data_sources, self._parameter_value_data_sources):
-            source.set_display_string('')
+            source.set_display_string("")
 
     def _update_parameters(self):
         super(DisplayingDeviceParameterComponent, self)._update_parameters()
@@ -112,34 +107,34 @@ class DisplayingDeviceParameterComponent(DeviceParameterComponent):
             self._update_parameter_names()
             self._update_parameter_values()
 
-    @listens_group('name')
+    @listens_group("name")
     def _on_parameter_name_changed(self, parameter):
         self._update_parameter_names()
 
-    @listens_group('value')
+    @listens_group("value")
     def _on_parameter_value_changed(self, parameter):
         self._update_parameter_values()
 
     def _update_parameter_names(self):
         if self.is_enabled():
             params = zip(chain(self.parameter_provider.parameters, repeat(None)), self._parameter_name_data_sources)
-            for info, name_data_source in params:
+            for (info, name_data_source) in params:
                 name = self.info_to_name(info)
-                name_data_source.set_display_string(name or '')
+                name_data_source.set_display_string(name or "")
 
     def _update_parameter_values(self):
         if self.is_enabled():
-            for parameter, data_source in zip_longest(self.parameters, self._parameter_value_data_sources):
+            for (parameter, data_source) in zip_longest(self.parameters, self._parameter_value_data_sources):
                 value_string = self.parameter_to_string(parameter)
                 if data_source:
                     data_source.set_display_string(value_string)
 
     def info_to_name(self, info):
-        return info and (info.name) or ''
+        return info and info.name or ""
 
     def parameter_to_string(self, parameter):
         if not liveobj_valid(parameter):
-            return ''
+            return ""
         return unicode(parameter)
 
     def parameter_to_value(self, parameter):

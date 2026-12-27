@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens
 from ableton.v2.control_surface.control import MappedControl
 
@@ -12,7 +11,7 @@ class RingedMappedEncoderControl(MappedControl):
             if self._direct_mapping:
                 self._on_parameter_value()
 
-        @listens('value')
+        @listens("value")
         def _on_parameter_value(self):
             if self._control_element:
                 if self.enabled:

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from ableton.v2.base import task
 from ableton.v2.control_surface import ControlElement, midi
 METERS_PER_SEGMENT = 2

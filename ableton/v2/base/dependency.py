@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems
 from functools import wraps
 from .util import union
 __all__ = ('inject', 'depends', 'dependency')
@@ -38,13 +36,13 @@ def get_dependency_for(name, default=None):
     accessor = _global_injection_registry.get(name, default)
     if accessor is not None:
         return accessor()
-    raise DependencyError('Required dependency %s not provided' % name)
+    raise DependencyError("Required dependency %s not provided" % name)
 
 
 class dependency(object):
 
     def __init__(self, **k):
-        self._dependency_name, self._dependency_default = next(iter(k.items()))
+        (self._dependency_name, self._dependency_default) = next(iter(k.items()))
 
     def __get__(self, _, cls=None):
         return get_dependency_for(self._dependency_name, self._dependency_default)
@@ -56,7 +54,7 @@ def depends(**dependencies):
 
         @wraps(func)
         def wrapper(*a, **explicit):
-            deps = dict([(k, get_dependency_for(k, v)) for k, v in iteritems(dependencies) if k not in explicit])
+            deps = dict([(k, get_dependency_for(k, v)) for k, v in dependencies.items() if k not in explicit])
             return func(*a, **union(deps, explicit))
 
         return wrapper
@@ -104,6 +102,9 @@ class RegistryInjector(Injector):
         registry = self._registry
         for k in self._provides_dict:
             registry.unregister_key(k, self)
+
+    def update(self, **k):
+        self._provides_dict.update(k)
 
 
 class InjectionFactory(object):

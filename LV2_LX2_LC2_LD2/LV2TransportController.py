@@ -1,13 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from .consts import *
 from .FaderfoxTransportController import FaderfoxTransportController
 
 class LV2TransportController(FaderfoxTransportController):
     __module__ = __name__
-    __doc__ = 'Class representing the transport section of LV2 controllers'
-    __filter_funcs__ = ['update_display', 'log']
+    __doc__ = "Class representing the transport section of LV2 controllers"
+    __filter_funcs__ = ["update_display", "log"]
     __use_slot_led__ = True
 
     def __init__(self, parent):
@@ -49,7 +47,7 @@ class LV2TransportController(FaderfoxTransportController):
                 self.set_slot_launch_led(track_idx, clip_idx, False)
 
     def set_slot_launch_led(self, track_idx, clip_idx, playing):
-        self.log('set slot launch led %s %s %s' % (track_idx, clip_idx, playing))
+        self.log("set slot launch led %s %s %s" % (track_idx, clip_idx, playing))
         channel = AUX_CHANNEL_SETUP2
         note_no = 0
         if clip_idx > 7:
@@ -114,6 +112,7 @@ class LV2TransportController(FaderfoxTransportController):
                         self.slot_add_callback(slot, i, sloti)
                         self.clip_add_callback(slot.clip, i, sloti)
                     sloti += 1
+
                 i += 1
 
     def remove_slot_listeners(self):

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import move_current_song_time
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.control import ButtonControl, EncoderControl
@@ -9,7 +8,7 @@ class ArrangementComponent(Component):
 
     @set_or_delete_cue_button.pressed
     def set_or_delete_cue_button(self, _):
-        if self.application.view.focused_document_view == 'Arranger':
+        if self.application.view.focused_document_view == "Arranger":
             self.song.set_or_delete_cue()
 
     @jump_encoder.value

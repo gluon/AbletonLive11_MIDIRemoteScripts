@@ -1,12 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import clamp, listens, liveobj_valid
 from ableton.v2.control_surface import ParameterInfo
 from ableton.v2.control_surface.components import DeviceComponent as DeviceComponentBase
 from ableton.v2.control_surface.control import ButtonControl, TextDisplayControl, ToggleButtonControl
 
 class DeviceComponent(DeviceComponentBase):
-    prev_bank_button = ButtonControl(color='Action.Off', pressed_color='Action.On')
-    next_bank_button = ButtonControl(color='Action.Off', pressed_color='Action.On')
+    prev_bank_button = ButtonControl(color="Action.Off", pressed_color="Action.On")
+    next_bank_button = ButtonControl(color="Action.Off", pressed_color="Action.On")
     bank_name_display = TextDisplayControl()
     device_lock_button = ToggleButtonControl()
 
@@ -45,7 +44,7 @@ class DeviceComponent(DeviceComponentBase):
             self._device_bank_registry.set_device_bank(self.device(), new_index)
 
     def _update_bank_name_display(self):
-        bank_name = ''
+        bank_name = ""
         device = self.device()
         if liveobj_valid(device):
             device_bank_names = self._banking_info.device_bank_names(device)
@@ -56,6 +55,6 @@ class DeviceComponent(DeviceComponentBase):
     def _update_device_lock_button(self):
         self.device_lock_button.is_toggled = self._device_provider.is_locked_to_device
 
-    @listens('is_locked_to_device')
+    @listens("is_locked_to_device")
     def __on_is_locked_to_device_changed(self):
         self._update_device_lock_button()

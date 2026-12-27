@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 START_BYTE = 240
 END_BYTE = 247
 ON_VALUE = 127

@@ -1,16 +1,16 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ...base import liveobj_valid
+from ...live import liveobj_valid
+from ..display import Renderable
 from .page import Pageable, PageComponent
 MAX_DRUM_GROUP_SCROLL_POSITION = 28
 
-class DrumGroupScrollComponent(PageComponent, Pageable):
+class DrumGroupScrollComponent(PageComponent, Pageable, Renderable):
     position_count = 32
     page_length = 4
     page_offset = 1
 
-    def __init__(self, *a, **k):
+    def __init__(self, name='Drum_Group_Scroll', *a, **k):
         self._drum_group_device = None
-        (super().__init__)(*a, scroll_skin_name='DrumGroup.Scroll', **k)
+        (super().__init__)(*a, name=name, scroll_skin_name="DrumGroup.Scroll", **k)
 
     def set_scroll_encoder(self, encoder):
         self._position_scroll.set_scroll_encoder(encoder)
@@ -34,3 +34,19 @@ class DrumGroupScrollComponent(PageComponent, Pageable):
         if not liveobj_valid(self._drum_group_device):
             return False
         return super().can_scroll_page_up()
+
+    def scroll_page_up(self):
+        super().scroll_page_up()
+        self.notify(self.notifications.DrumGroup.Page.up)
+
+    def scroll_page_down(self):
+        super().scroll_page_down()
+        self.notify(self.notifications.DrumGroup.Page.down)
+
+    def scroll_up(self):
+        super().scroll_up()
+        self.notify(self.notifications.DrumGroup.Scroll.up)
+
+    def scroll_down(self):
+        super().scroll_down()
+        self.notify(self.notifications.DrumGroup.Scroll.down)

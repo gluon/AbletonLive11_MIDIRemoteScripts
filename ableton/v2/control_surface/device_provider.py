@@ -1,15 +1,15 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ..base import EventObject, listenable_property, listens, liveobj_changed, liveobj_valid
 
 def device_to_appoint(device):
     appointed_device = device
-    if liveobj_valid(device) and device.can_have_drum_pads:
-        if not device.has_macro_mappings:
-            if len(device.chains) > 0:
-                if liveobj_valid(device.view.selected_chain):
-                    if len(device.view.selected_chain.devices) > 0:
-                        appointed_device = device_to_appoint(device.view.selected_chain.devices[0])
+    if liveobj_valid(device):
+        if device.can_have_drum_pads:
+            if not device.has_macro_mappings:
+                if len(device.chains) > 0:
+                    if liveobj_valid(device.view.selected_chain):
+                        if len(device.view.selected_chain.devices) > 0:
+                            appointed_device = device_to_appoint(device.view.selected_chain.devices[0])
     return appointed_device
 
 
@@ -17,7 +17,8 @@ def select_and_appoint_device(song, device_to_select, ignore_unmapped_macros=Tru
     appointed_device = device_to_select
     if ignore_unmapped_macros:
         appointed_device = device_to_appoint(device_to_select)
-    song.view.select_device(device_to_select, False)
+    if device_to_select != song.view.selected_track.view.selected_device:
+        song.view.select_device(device_to_select, False)
     song.appointed_device = appointed_device
 
 
@@ -79,25 +80,25 @@ class DeviceProvider(EventObject):
     def _appoint_device_from_song(self):
         self.device = device_to_appoint(self.song.appointed_device)
 
-    @listens('appointed_device')
+    @listens("appointed_device")
     def __on_appointed_device_changed(self):
         self._appoint_device_from_song()
 
-    @listens('has_macro_mappings')
+    @listens("has_macro_mappings")
     def __on_has_macro_mappings_changed(self):
         self.song.appointed_device = device_to_appoint(self.song.view.selected_track.view.selected_device)
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._DeviceProvider__on_selected_device_changed.subject = self.song.view.selected_track.view
         if self.device_selection_follows_track_selection:
             self.update_device_selection()
 
-    @listens('selected_device')
+    @listens("selected_device")
     def __on_selected_device_changed(self):
         self._update_appointed_device()
 
-    @listens('chains')
+    @listens("chains")
     def __on_chains_changed(self):
         self._update_appointed_device()
 

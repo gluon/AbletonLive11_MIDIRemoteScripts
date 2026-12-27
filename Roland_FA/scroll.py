@@ -1,12 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface.components import ScrollComponent as ScrollComponentBase
 from ableton.v2.control_surface.control import ButtonControl
 
 class ScrollComponent(ScrollComponentBase):
-    scroll_up_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
-    scroll_down_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
+    scroll_up_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
+    scroll_down_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
 
     @scroll_up_button.pressed
     def scroll_up_button(self, button):

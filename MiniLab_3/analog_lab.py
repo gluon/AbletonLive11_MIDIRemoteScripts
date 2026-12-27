@@ -1,25 +1,23 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 import Live
-import Live.Track as Track
-from ableton.v3.base import SlotGroup, depends, is_track_armed, listens, liveobj_valid
+from Live.Track import Track as Track
+from ableton.v3.base import SlotGroup, depends, listens
 from ableton.v3.control_surface import Component, find_instrument_devices, find_instrument_meeting_requirement
+from ableton.v3.live import is_track_armed, liveobj_valid
 from .midi import ARTURIA_PROGRAM_CLEAR_SCREEN_MESSAGE, ARTURIA_PROGRAM_GENERIC_PARAMETER_FEEDBACK_MESSAGE
-ANALOG_LAB_NAME_PREFIX = 'Analog Lab'
+ANALOG_LAB_NAME_PREFIX = "Analog Lab"
 
 def tracks_with_analog_lab(song):
     return [track for track in song.tracks if has_analog_lab_instance(track)]
 
 
 def has_analog_lab_instance(track):
-    instance = find_instrument_meeting_requirement(lambda d: isinstance(d, Live.PluginDevice.PluginDevice) and d.name.startswith(ANALOG_LAB_NAME_PREFIX)
-, track)
+    instance = find_instrument_meeting_requirement((lambda d: isinstance(d, Live.PluginDevice.PluginDevice) and d.name.startswith(ANALOG_LAB_NAME_PREFIX)), track)
     return liveobj_valid(instance)
 
 
 def track_can_receive_midi(track):
-    if track.has_midi_input and not is_track_armed(track):
-        return track.current_monitoring_state == Track.monitoring_states.IN and not track.is_frozen and track.current_monitoring_state != Track.monitoring_states.OFF
+    return track.has_midi_input and (is_track_armed(track) or track.current_monitoring_state == Track.monitoring_states.IN) and not track.is_frozen and track.current_monitoring_state != Track.monitoring_states.OFF
 
 
 class AnalogLabComponent(Component):
@@ -39,10 +37,10 @@ class AnalogLabComponent(Component):
                       'is_frozen'):
             self._track_slot_groups.append(self.register_disconnectable(SlotGroup(self.update, event)))
 
-        self._rack_slot_group = self.register_disconnectable(SlotGroup(self.update, 'chains'))
-        self._chain_slot_group = self.register_disconnectable(SlotGroup(self.update, 'devices'))
+        self._rack_slot_group = self.register_disconnectable(SlotGroup(self.update, "chains"))
+        self._chain_slot_group = self.register_disconnectable(SlotGroup(self.update, "devices"))
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed(self):
         self.update()
 
@@ -68,10 +66,9 @@ class AnalogLabComponent(Component):
     def _update_analog_lab_connected(self, analog_lab_tracks):
         if analog_lab_tracks and any((track_can_receive_midi(t) for t in analog_lab_tracks)):
             self._analog_lab_connected = True
-        else:
-            if self._analog_lab_connected:
-                self._analog_lab_connected = False
-                self._disconnect_analog_lab()
+        elif self._analog_lab_connected:
+            self._analog_lab_connected = False
+            self._disconnect_analog_lab()
 
     def _disconnect_analog_lab(self):
         self._send_midi(ARTURIA_PROGRAM_CLEAR_SCREEN_MESSAGE)

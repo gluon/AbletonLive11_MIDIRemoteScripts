@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
 import Live
 from ableton.v2.base import NamedTuple, listens, task
@@ -52,7 +50,7 @@ class HandshakeComponent(Component):
         (super(HandshakeComponent, self).__init__)(*a, **k)
         self._identity_control = identity_control
         self._presentation_control = presentation_control
-        self._dongle_one, self._dongle_two = dongle
+        (self._dongle_one, self._dongle_two) = dongle
         self._on_identity_value.subject = identity_control
         self._on_dongle_value.subject = dongle_control
         self._delay_dongle_task = self._tasks.add(task.sequence(task.wait(DONGLE_DELAY), task.run(dongle_control.enquire_value)))
@@ -74,7 +72,7 @@ class HandshakeComponent(Component):
                                                                                                   0,
                                                                                                   0,
                                                                                                   0)
-        return get_version_number_from_string(' %d %d %d %d' % version_bytes)
+        return get_version_number_from_string(" %d %d %d %d" % version_bytes)
 
     def has_version_requirements(self, major_version, minor_version):
         if self._hardware_identity is None:
@@ -91,7 +89,7 @@ class HandshakeComponent(Component):
         self._identification_timeout_task.restart()
         self._identity_control.enquire_value()
 
-    @listens('value')
+    @listens("value")
     def _on_identity_value(self, value):
         if len(value) == 25:
             if value[9:] == tuple(range(1, 17)):
@@ -105,7 +103,7 @@ class HandshakeComponent(Component):
         else:
             self._do_fail()
 
-    @listens('value')
+    @listens("value")
     def _on_dongle_value(self, value):
         success = False
         if len(value) >= 18:
@@ -143,10 +141,10 @@ class MinimumFirmwareVersionElement(ToggleElement):
         self._on_handshake_success.subject = handshake_component
         self._on_handshake_failure.subject = handshake_component
 
-    @listens('success')
+    @listens("success")
     def _on_handshake_success(self):
         self.set_toggled(self._handshake_component.has_version_requirements(self._major_version, self._minor_version))
 
-    @listens('failure')
+    @listens("failure")
     def _on_handshake_failure(self, _):
         self.set_toggled(False)

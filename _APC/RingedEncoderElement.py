@@ -1,7 +1,6 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
-from _Framework.ButtonElement import ButtonElement
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 RING_OFF_VALUE = 0
 RING_SIN_VALUE = 1
 RING_VOL_VALUE = 2
@@ -45,18 +44,16 @@ class RingedEncoderElement(EncoderElement):
         if self._ring_mode_button != None:
             if self.is_mapped_manually():
                 self._ring_mode_button.send_value(RING_SIN_VALUE, force=True)
-            else:
-                if self._parameter_to_map_to != None:
-                    param = self._parameter_to_map_to
-                    p_range = param.max - param.min
-                    value = old_div(param.value - param.min, p_range) * 127
-                    self.send_value((int(value)), force=True)
-                    if self._parameter_to_map_to.min == -1 * self._parameter_to_map_to.max:
-                        self._ring_mode_button.send_value(RING_PAN_VALUE, force=True)
-                    else:
-                        if self._parameter_to_map_to.is_quantized:
-                            self._ring_mode_button.send_value(RING_SIN_VALUE, force=True)
-                        else:
-                            self._ring_mode_button.send_value(RING_VOL_VALUE, force=True)
+            elif self._parameter_to_map_to != None:
+                param = self._parameter_to_map_to
+                p_range = param.max - param.min
+                value = old_div(param.value - param.min, p_range) * 127
+                self.send_value((int(value)), force=True)
+                if self._parameter_to_map_to.min == -1 * self._parameter_to_map_to.max:
+                    self._ring_mode_button.send_value(RING_PAN_VALUE, force=True)
+                elif self._parameter_to_map_to.is_quantized:
+                    self._ring_mode_button.send_value(RING_SIN_VALUE, force=True)
                 else:
-                    self._ring_mode_button.send_value(RING_OFF_VALUE, force=True)
+                    self._ring_mode_button.send_value(RING_VOL_VALUE, force=True)
+            else:
+                self._ring_mode_button.send_value(RING_OFF_VALUE, force=True)

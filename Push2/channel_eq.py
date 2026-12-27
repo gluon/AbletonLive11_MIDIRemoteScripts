@@ -1,11 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from .device_component import ButtonRange, DeviceComponentWithTrackColorViewData
 from .visualisation_settings import VisualisationGuides
 
 class ChannelEqDeviceComponent(DeviceComponentWithTrackColorViewData):
     VISUALISATION_POSITION = ButtonRange(1, 6)
-    FILTER_PARAMETERS = ['Highpass On','Low','Mid','Mid Freq','High']
+    FILTER_PARAMETERS = ["Highpass On","Low","Mid","Mid Freq","High"]
 
     def _parameter_touched(self, parameter):
         self._update_visualisation_view_data(self._adjustment_view_data)
@@ -22,7 +20,7 @@ class ChannelEqDeviceComponent(DeviceComponentWithTrackColorViewData):
                 adjusting_filter = True
                 break
 
-        return {'AdjustingFilter': adjusting_filter}
+        return {"AdjustingFilter": adjusting_filter}
 
     @property
     def _visualisation_visible(self):

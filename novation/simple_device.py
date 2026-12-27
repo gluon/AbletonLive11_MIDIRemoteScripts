@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from _Generic.Devices import best_of_parameter_bank, parameter_banks
 from ableton.v2.base import EventObject, clamp, depends, listens, liveobj_valid, nop
 from ableton.v2.control_surface import Component
@@ -13,8 +12,8 @@ def release_control(control):
 
 class SimpleDeviceParameterComponent(Component):
     bank_select_buttons = FixedRadioButtonGroup(control_count=8,
-      unchecked_color='Mode.Device.Bank.Available',
-      checked_color='Mode.Device.Bank.Selected')
+      unchecked_color="Mode.Device.Bank.Available",
+      checked_color="Mode.Device.Bank.Selected")
     device_lock_button = ToggleButtonControl()
 
     @depends(device_provider=None)
@@ -91,7 +90,7 @@ class SimpleDeviceParameterComponent(Component):
         self._parameter_controls = controls
         self.update()
 
-    @listens('device')
+    @listens("device")
     def __on_provided_device_changed(self):
         for control in self._parameter_controls or []:
             release_control(control)
@@ -104,12 +103,12 @@ class SimpleDeviceParameterComponent(Component):
         else:
             self.bank_index = 0
 
-    @listens('device_bank')
+    @listens("device_bank")
     def __on_bank_changed(self, device, bank):
         if device == self._device:
             self.bank_index = bank
 
-    @listens('is_locked_to_device')
+    @listens("is_locked_to_device")
     def __on_is_locked_to_device_changed(self):
         self._update_device_lock_button()
 
@@ -129,16 +128,16 @@ class SimpleDeviceParameterComponent(Component):
     def _disconnect_parameters(self):
         for control in self._parameter_controls or []:
             release_control(control)
-            self._empty_control_slots.register_slot(control, nop, 'value')
+            self._empty_control_slots.register_slot(control, nop, "value")
 
     def _connect_parameters(self):
-        for control, parameter in zip_longest(self._parameter_controls or [], self.selected_bank):
+        for (control, parameter) in zip_longest(self._parameter_controls or [], self.selected_bank):
             if liveobj_valid(control):
                 if liveobj_valid(parameter):
                     control.connect_to(parameter)
                 else:
                     control.release_parameter()
-                    self._empty_control_slots.register_slot(control, nop, 'value')
+                    self._empty_control_slots.register_slot(control, nop, "value")
 
     def _update_parameter_banks(self):
         if liveobj_valid(self._device):

@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.MixerComponent import MixerComponent
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.MixerComponent import MixerComponent as MixerComponent
 from .DefChannelStripComponent import DefChannelStripComponent
 
 class SpecialMixerComponent(MixerComponent):

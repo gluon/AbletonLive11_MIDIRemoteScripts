@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import clamp, listens_group, liveobj_valid
 from ableton.v2.control_surface.control import SendValueControl, control_list
 from novation.fixed_radio_button_group import FixedRadioButtonGroup
@@ -11,7 +10,7 @@ SEND_FADER_BANK = 2
 
 class MixerComponent(MixerComponentBase):
     send_select_buttons = FixedRadioButtonGroup(control_count=8,
-      unchecked_color='Mode.Sends.Bank.Available')
+      unchecked_color="Mode.Sends.Bank.Available")
     return_track_color_controls = control_list(SendValueControl, control_count=8)
     stop_fader_control = SendReceiveValueControl()
 
@@ -42,9 +41,8 @@ class MixerComponent(MixerComponentBase):
     def on_send_index_changed(self):
         if self.send_index is None:
             self.send_select_buttons.active_control_count = 0
-        else:
-            if self.send_index < self.send_select_buttons.active_control_count:
-                self.send_select_buttons[self.send_index].is_checked = True
+        elif self.send_index < self.send_select_buttons.active_control_count:
+            self.send_select_buttons[self.send_index].is_checked = True
         self._update_send_control_colors()
 
     def _update_send_control_colors(self):
@@ -63,6 +61,6 @@ class MixerComponent(MixerComponentBase):
         for strip, control in zip_longest(self._channel_strips, self.return_track_color_controls):
             control.value = value if liveobj_valid(strip.track) else 0
 
-    @listens_group('color')
+    @listens_group("color")
     def __on_return_track_color_changed(self, _):
         self._update_send_control_colors()

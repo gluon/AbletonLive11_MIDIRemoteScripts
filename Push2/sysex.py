@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import chunks
 from ableton.v2.control_surface import midi
 from pushbase.sysex import LIVE_MODE, USER_MODE
@@ -11,7 +10,7 @@ def make_mono_aftertouch_enabled_message(scene, track, is_enabled):
 
 
 def make_aftertouch_mode_message(mode_id):
-    mode_byte = 0 if mode_id == 'mono' else 1
+    mode_byte = 0 if mode_id == "mono" else 1
     return make_message(30, (mode_byte,))
 
 
@@ -20,7 +19,7 @@ def make_mode_switch_messsage(mode_id):
 
 
 def make_rgb_palette_entry_message(index, hex_color, white_balance):
-    r, g, b = _make_rgb_from_hex(hex_color)
+    (r, g, b) = _make_rgb_from_hex(hex_color)
     return make_message(3, (index,) + to_7L1M(r) + to_7L1M(g) + to_7L1M(b) + to_7L1M(white_balance))
 
 
@@ -39,33 +38,27 @@ def make_reapply_palette_message():
 def make_touch_strip_mode_message(mode):
     mode_bytes = ()
     if mode == TouchStripModes.CUSTOM_PITCHBEND:
-        mode_bytes = int('1111001', 2)
+        mode_bytes = int("1111001", 2)
+    elif mode == TouchStripModes.CUSTOM_VOLUME:
+        mode_bytes = int("0000001", 2)
+    elif mode == TouchStripModes.CUSTOM_PAN:
+        mode_bytes = int("0010001", 2)
+    elif mode == TouchStripModes.CUSTOM_DISCRETE:
+        mode_bytes = int("0011001", 2)
+    elif mode == TouchStripModes.CUSTOM_FREE:
+        mode_bytes = int("0001011", 2)
+    elif mode == TouchStripModes.MODWHEEL:
+        mode_bytes = int("0000100", 2)
+    elif mode == TouchStripModes.PITCHBEND:
+        mode_bytes = int("1111000", 2)
     else:
-        if mode == TouchStripModes.CUSTOM_VOLUME:
-            mode_bytes = int('0000001', 2)
-        else:
-            if mode == TouchStripModes.CUSTOM_PAN:
-                mode_bytes = int('0010001', 2)
-            else:
-                if mode == TouchStripModes.CUSTOM_DISCRETE:
-                    mode_bytes = int('0011001', 2)
-                else:
-                    if mode == TouchStripModes.CUSTOM_FREE:
-                        mode_bytes = int('0001011', 2)
-                    else:
-                        if mode == TouchStripModes.MODWHEEL:
-                            mode_bytes = int('0000100', 2)
-                        else:
-                            if mode == TouchStripModes.PITCHBEND:
-                                mode_bytes = int('1111000', 2)
-                            else:
-                                raise RuntimeError('Touch strip mode %i not supported' % mode)
+        raise RuntimeError("Touch strip mode %i not supported" % mode)
     return make_message(23, (mode_bytes,))
 
 
-TOUCHSTRIP_STATE_TO_BRIGHTNESS = {TouchStripStates.STATE_OFF: 0, 
- TouchStripStates.STATE_HALF: 1, 
- TouchStripStates.STATE_FULL: 6}
+TOUCHSTRIP_STATE_TO_BRIGHTNESS = {(TouchStripStates.STATE_OFF): 0, 
+ (TouchStripStates.STATE_HALF): 1, 
+ (TouchStripStates.STATE_FULL): 6}
 
 def _make_touch_strip_light(state):
     if len(state) == 2:

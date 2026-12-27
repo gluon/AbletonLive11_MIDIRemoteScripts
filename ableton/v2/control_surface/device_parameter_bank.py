@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from ..base import EventObject, clamp, find_if, listenable_property, listens, listens_group, liveobj_valid, old_hasattr
 from .banking_util import BANK_FORMAT, BANK_MAIN_KEY, BANK_PARAMETERS_KEY, all_parameters
 
@@ -38,7 +36,7 @@ class DeviceParameterBank(EventObject):
 
     index = property(_get_index, _set_index)
 
-    @listens('parameters')
+    @listens("parameters")
     def _on_parameters_changed(self):
         self._index = self._adjust_index(self._index)
         self._update_parameters()
@@ -54,7 +52,7 @@ class DeviceParameterBank(EventObject):
     def name(self):
         if liveobj_valid(self._device):
             return self._calc_name()
-        return ''
+        return ""
 
     @property
     def device(self):
@@ -82,7 +80,7 @@ class DescribedDeviceParameterBank(DeviceParameterBank):
         (super(DescribedDeviceParameterBank, self).__init__)(*a, device=device, banking_info=banking_info, **k)
         self._update_parameters()
 
-    @listens_group('content')
+    @listens_group("content")
     def _on_slot_content_changed(self, _slot):
         self._update_parameters()
 
@@ -97,8 +95,7 @@ class DescribedDeviceParameterBank(DeviceParameterBank):
             slot.set_parameter_host(None)
             self.unregister_disconnectable(slot)
 
-        self._dynamic_slots = list(filter(lambda s: old_hasattr(s, 'notify_content')
-, self._content_slots()))
+        self._dynamic_slots = list(filter((lambda s: old_hasattr(s, "notify_content")), self._content_slots()))
         for slot in self._dynamic_slots:
             self.register_disconnectable(slot)
             slot.set_parameter_host(self.device)
@@ -112,8 +109,7 @@ class DescribedDeviceParameterBank(DeviceParameterBank):
         parameters = self._device.parameters
         bank_slots = self._current_parameter_slots()
         return [(
-         find_if(lambda p: p.original_name == str(slot_definition)
-, parameters), getattr(slot_definition, 'display_name', None)) for slot_definition in bank_slots]
+         find_if((lambda p: p.original_name == str(slot_definition)), parameters), getattr(slot_definition, "display_name", None)) for slot_definition in bank_slots]
 
     def _update_parameters(self):
         self._setup_dynamic_slots()
@@ -135,7 +131,7 @@ class MaxDeviceParameterBank(DeviceParameterBank):
             return provided_name
         return super(MaxDeviceParameterBank, self)._calc_name()
 
-    @listens('bank_parameters_changed')
+    @listens("bank_parameters_changed")
     def _on_bank_parameters_changed(self):
         self._update_parameters()
 
@@ -154,10 +150,9 @@ def create_device_bank(device, banking_info):
     if liveobj_valid(device):
         if banking_info.has_bank_count(device):
             bank_class = MaxDeviceParameterBank
+        elif banking_info.device_bank_definition(device) is not None:
+            bank_class = DescribedDeviceParameterBank
         else:
-            if banking_info.device_bank_definition(device) is not None:
-                bank_class = DescribedDeviceParameterBank
-            else:
-                bank_class = DeviceParameterBank
+            bank_class = DeviceParameterBank
         bank = bank_class(device=device, size=8, banking_info=banking_info)
     return bank

@@ -1,14 +1,16 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import liveobj_valid
 from ableton.v2.control_surface import DecoratorFactory
 from .delay_decoration import DelayDeviceDecorator
+from .drift_decoration import DriftDeviceDecorator
 from .simpler_decoration import SimplerDeviceDecorator
 from .wavetable_decoration import WavetableDeviceDecorator
 
 class DeviceDecoratorFactory(DecoratorFactory):
-    DECORATOR_CLASSES = {'Delay':DelayDeviceDecorator, 
-     'OriginalSimpler':SimplerDeviceDecorator, 
-     'InstrumentVector':WavetableDeviceDecorator}
+    DECORATOR_CLASSES = {
+      'Delay': DelayDeviceDecorator,
+      'Drift': DriftDeviceDecorator,
+      'OriginalSimpler': SimplerDeviceDecorator,
+      'InstrumentVector': WavetableDeviceDecorator}
 
     @classmethod
     def generate_decorated_device(cls, device, additional_properties={}, song=None, *a, **k):

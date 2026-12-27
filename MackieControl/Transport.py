@@ -1,4 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
 from ableton.v2.base import move_current_song_time
 from .MackieControlComponent import *
@@ -29,7 +28,7 @@ class Transport(MackieControlComponent):
         self.song().add_punch_in_listener(self._Transport__update_punch_in_button_led)
         self.song().add_can_jump_to_prev_cue_listener(self._Transport__update_prev_cue_button_led)
         self.song().add_can_jump_to_next_cue_listener(self._Transport__update_next_cue_button_led)
-        self.application().view.add_is_view_visible_listener('Session', self._Transport__on_session_is_visible_changed)
+        self.application().view.add_is_view_visible_listener("Session", self._Transport__on_session_is_visible_changed)
         self.refresh_state()
 
     def destroy(self):
@@ -40,7 +39,7 @@ class Transport(MackieControlComponent):
         self.song().remove_punch_in_listener(self._Transport__update_punch_in_button_led)
         self.song().remove_can_jump_to_prev_cue_listener(self._Transport__update_prev_cue_button_led)
         self.song().remove_can_jump_to_next_cue_listener(self._Transport__update_next_cue_button_led)
-        self.application().view.remove_is_view_visible_listener('Session', self._Transport__on_session_is_visible_changed)
+        self.application().view.remove_is_view_visible_listener("Session", self._Transport__on_session_is_visible_changed)
         for note in transport_control_switch_ids:
             self.send_midi((NOTE_ON_STATUS, note, BUTTON_STATE_OFF))
 
@@ -80,7 +79,7 @@ class Transport(MackieControlComponent):
         self._Transport__update_scrub_button_led()
 
     def session_is_visible(self):
-        return self.application().view.is_view_visible('Session')
+        return self.application().view.is_view_visible("Session")
 
     def selected_clip_slot(self):
         return self.song().view.highlighted_clip_slot
@@ -128,69 +127,57 @@ class Transport(MackieControlComponent):
         if switch_id == SID_MARKER_FROM_PREV:
             if value == BUTTON_PRESSED:
                 self._Transport__jump_to_prev_cue()
-        else:
-            if switch_id == SID_MARKER_FROM_NEXT:
-                if value == BUTTON_PRESSED:
-                    self._Transport__jump_to_next_cue()
-            else:
-                if switch_id == SID_MARKER_LOOP:
-                    if value == BUTTON_PRESSED:
-                        self._Transport__toggle_loop()
+        elif switch_id == SID_MARKER_FROM_NEXT:
+            if value == BUTTON_PRESSED:
+                self._Transport__jump_to_next_cue()
+        elif switch_id == SID_MARKER_LOOP:
+            if value == BUTTON_PRESSED:
+                self._Transport__toggle_loop()
+        elif switch_id == SID_MARKER_PI:
+            if value == BUTTON_PRESSED:
+                if self.control_is_pressed():
+                    self._Transport__set_loopstart_from_cur_position()
                 else:
-                    if switch_id == SID_MARKER_PI:
-                        if value == BUTTON_PRESSED:
-                            if self.control_is_pressed():
-                                self._Transport__set_loopstart_from_cur_position()
-                            else:
-                                self._Transport__toggle_punch_in()
-                    else:
-                        if switch_id == SID_MARKER_PO:
-                            if value == BUTTON_PRESSED:
-                                if self.control_is_pressed():
-                                    self._Transport__set_loopend_from_cur_position()
-                                else:
-                                    self._Transport__toggle_punch_out()
-                        else:
-                            if switch_id == SID_MARKER_HOME:
-                                if value == BUTTON_PRESSED:
-                                    self._Transport__goto_home()
-                            else:
-                                if switch_id == SID_MARKER_END:
-                                    if value == BUTTON_PRESSED:
-                                        self._Transport__goto_end()
+                    self._Transport__toggle_punch_in()
+        elif switch_id == SID_MARKER_PO:
+            if value == BUTTON_PRESSED:
+                if self.control_is_pressed():
+                    self._Transport__set_loopend_from_cur_position()
+                else:
+                    self._Transport__toggle_punch_out()
+        elif switch_id == SID_MARKER_HOME:
+            if value == BUTTON_PRESSED:
+                self._Transport__goto_home()
+        elif switch_id == SID_MARKER_END:
+            if value == BUTTON_PRESSED:
+                self._Transport__goto_end()
 
     def handle_transport_switch_ids(self, switch_id, value):
         if switch_id == SID_TRANSPORT_REWIND:
             if value == BUTTON_PRESSED:
                 self._Transport__rewind()
                 self._Transport____rewind_button_down = True
-            else:
-                if value == BUTTON_RELEASED:
-                    self._Transport____rewind_button_down = False
-                    self._Transport__fast___rewind_counter = 0
+            elif value == BUTTON_RELEASED:
+                self._Transport____rewind_button_down = False
+                self._Transport__fast___rewind_counter = 0
             self._Transport__update_forward_rewind_leds()
-        else:
-            if switch_id == SID_TRANSPORT_FAST_FORWARD:
-                if value == BUTTON_PRESSED:
-                    self._Transport__fast_forward()
-                    self._Transport__forward_button_down = True
-                else:
-                    if value == BUTTON_RELEASED:
-                        self._Transport__forward_button_down = False
-                        self._Transport____fast_forward_counter = 0
-                self._Transport__update_forward_rewind_leds()
-            else:
-                if switch_id == SID_TRANSPORT_STOP:
-                    if value == BUTTON_PRESSED:
-                        self._Transport__stop_song()
-                else:
-                    if switch_id == SID_TRANSPORT_PLAY:
-                        if value == BUTTON_PRESSED:
-                            self._Transport__start_song()
-                    else:
-                        if switch_id == SID_TRANSPORT_RECORD:
-                            if value == BUTTON_PRESSED:
-                                self._Transport__toggle_record()
+        elif switch_id == SID_TRANSPORT_FAST_FORWARD:
+            if value == BUTTON_PRESSED:
+                self._Transport__fast_forward()
+                self._Transport__forward_button_down = True
+            elif value == BUTTON_RELEASED:
+                self._Transport__forward_button_down = False
+                self._Transport____fast_forward_counter = 0
+            self._Transport__update_forward_rewind_leds()
+        elif switch_id == SID_TRANSPORT_STOP:
+            if value == BUTTON_PRESSED:
+                self._Transport__stop_song()
+        elif switch_id == SID_TRANSPORT_PLAY:
+            if value == BUTTON_PRESSED:
+                self._Transport__start_song()
+        elif switch_id == SID_TRANSPORT_RECORD:
+            if value == BUTTON_PRESSED:
+                self._Transport__toggle_record()
 
     def handle_jog_wheel_rotation(self, value):
         backwards = value >= 64
@@ -205,38 +192,37 @@ class Transport(MackieControlComponent):
                 amount = value
             tempo = max(20, min(999, self.song().tempo + amount * step))
             self.song().tempo = tempo
-        else:
-            if self.session_is_visible():
-                num_steps_per_session_scroll = 4
-                if backwards:
-                    self._Transport__jog_step_count_backwards += 1
-                    if self._Transport__jog_step_count_backwards >= num_steps_per_session_scroll:
-                        self._Transport__jog_step_count_backwards = 0
-                        step = -1
-                    else:
-                        step = 0
+        elif self.session_is_visible():
+            num_steps_per_session_scroll = 4
+            if backwards:
+                self._Transport__jog_step_count_backwards += 1
+                if self._Transport__jog_step_count_backwards >= num_steps_per_session_scroll:
+                    self._Transport__jog_step_count_backwards = 0
+                    step = -1
                 else:
-                    self._Transport__jog_step_count_forward += 1
-                    if self._Transport__jog_step_count_forward >= num_steps_per_session_scroll:
-                        self._Transport__jog_step_count_forward = 0
-                        step = 1
-                    else:
-                        step = 0
-                if step:
-                    new_index = list(self.song().scenes).index(self.song().view.selected_scene) + step
-                    new_index = min(len(self.song().scenes) - 1, max(0, new_index))
-                    self.song().view.selected_scene = self.song().scenes[new_index]
+                    step = 0
             else:
-                if backwards:
-                    step = max(1.0, (value - 64) / 2.0)
+                self._Transport__jog_step_count_forward += 1
+                if self._Transport__jog_step_count_forward >= num_steps_per_session_scroll:
+                    self._Transport__jog_step_count_forward = 0
+                    step = 1
                 else:
-                    step = max(1.0, value / 2.0)
-                if self.song().is_playing:
-                    step *= 4.0
-                if self.alt_is_pressed():
-                    step /= 4.0
-                move_current_song_time((self.song()),
-                  (-step if backwards else step), truncate_to_beat=False)
+                    step = 0
+            if step:
+                new_index = list(self.song().scenes).index(self.song().view.selected_scene) + step
+                new_index = min(len(self.song().scenes) - 1, max(0, new_index))
+                self.song().view.selected_scene = self.song().scenes[new_index]
+        else:
+            if backwards:
+                step = max(1.0, (value - 64) / 2.0)
+            else:
+                step = max(1.0, value / 2.0)
+            if self.song().is_playing:
+                step *= 4.0
+            if self.alt_is_pressed():
+                step /= 4.0
+            move_current_song_time((self.song()),
+              (-step if backwards else step), truncate_to_beat=False)
 
     def handle_jog_wheel_switch_ids(self, switch_id, value):
         if switch_id == SID_JOG_CURSOR_UP:
@@ -280,43 +266,44 @@ class Transport(MackieControlComponent):
                 else:
                     self._Transport__zoom_button_down = not self._Transport__zoom_button_down
                     self._Transport__update_zoom_button_led()
-        elif switch_id == SID_JOG_SCRUB and value == BUTTON_PRESSED:
-            if self.session_is_visible():
-                if self.option_is_pressed():
-                    self.song().stop_all_clips()
+        elif switch_id == SID_JOG_SCRUB:
+            if value == BUTTON_PRESSED:
+                if self.session_is_visible():
+                    if self.option_is_pressed():
+                        self.song().stop_all_clips()
+                    else:
+                        self.song().view.selected_scene.fire_as_selected()
                 else:
-                    self.song().view.selected_scene.fire_as_selected()
-            else:
-                self._Transport__scrub_button_down = not self._Transport__scrub_button_down
-                self._Transport__update_scrub_button_led()
+                    self._Transport__scrub_button_down = not self._Transport__scrub_button_down
+                    self._Transport__update_scrub_button_led()
 
     def __on_cursor_up_pressed(self):
         nav = Live.Application.Application.View.NavDirection
         if self._Transport__zoom_button_down:
-            self.application().view.zoom_view(nav.up, '', self.alt_is_pressed())
+            self.application().view.zoom_view(nav.up, "", self.alt_is_pressed())
         else:
-            self.application().view.scroll_view(nav.up, '', self.alt_is_pressed())
+            self.application().view.scroll_view(nav.up, "", self.alt_is_pressed())
 
     def __on_cursor_down_pressed(self):
         nav = Live.Application.Application.View.NavDirection
         if self._Transport__zoom_button_down:
-            self.application().view.zoom_view(nav.down, '', self.alt_is_pressed())
+            self.application().view.zoom_view(nav.down, "", self.alt_is_pressed())
         else:
-            self.application().view.scroll_view(nav.down, '', self.alt_is_pressed())
+            self.application().view.scroll_view(nav.down, "", self.alt_is_pressed())
 
     def __on_cursor_left_pressed(self):
         nav = Live.Application.Application.View.NavDirection
         if self._Transport__zoom_button_down:
-            self.application().view.zoom_view(nav.left, '', self.alt_is_pressed())
+            self.application().view.zoom_view(nav.left, "", self.alt_is_pressed())
         else:
-            self.application().view.scroll_view(nav.left, '', self.alt_is_pressed())
+            self.application().view.scroll_view(nav.left, "", self.alt_is_pressed())
 
     def __on_cursor_right_pressed(self):
         nav = Live.Application.Application.View.NavDirection
         if self._Transport__zoom_button_down:
-            self.application().view.zoom_view(nav.right, '', self.alt_is_pressed())
+            self.application().view.zoom_view(nav.right, "", self.alt_is_pressed())
         else:
-            self.application().view.scroll_view(nav.right, '', self.alt_is_pressed())
+            self.application().view.scroll_view(nav.right, "", self.alt_is_pressed())
 
     def __toggle_record(self):
         self.song().record_mode = not self.song().record_mode
@@ -338,11 +325,10 @@ class Transport(MackieControlComponent):
                 self.song().continue_playing()
             else:
                 self.song().stop_playing()
+        elif self.control_is_pressed():
+            self.song().play_selection()
         else:
-            if self.control_is_pressed():
-                self.song().play_selection()
-            else:
-                self.song().start_playing()
+            self.song().start_playing()
 
     def __toggle_loop(self):
         self.song().loop = not self.song().loop
@@ -386,22 +372,20 @@ class Transport(MackieControlComponent):
             if clip_slot and clip_slot.clip:
                 if clip_slot.clip.is_triggered:
                     state = CLIP_TRIGGERED
+                elif clip_slot.clip.is_playing:
+                    state = CLIP_PLAYING
                 else:
-                    if clip_slot.clip.is_playing:
-                        state = CLIP_PLAYING
-                    else:
-                        state = CLIP_STOPPED
+                    state = CLIP_STOPPED
             else:
                 state = CLIP_STOPPED
             if state != self._Transport__last_focussed_clip_play_state:
                 self._Transport__last_focussed_clip_play_state = state
                 if state == CLIP_PLAYING:
                     self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_ON))
+                elif state == CLIP_TRIGGERED:
+                    self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_BLINKING))
                 else:
-                    if state == CLIP_TRIGGERED:
-                        self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_BLINKING))
-                    else:
-                        self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
+                    self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
 
     def __update_forward_rewind_leds(self):
         if self._Transport__forward_button_down:
@@ -418,11 +402,10 @@ class Transport(MackieControlComponent):
     def __update_zoom_button_led(self):
         if self.session_is_visible():
             self._Transport__update_zoom_led_in_session()
+        elif self._Transport__zoom_button_down:
+            self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_ON))
         else:
-            if self._Transport__zoom_button_down:
-                self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_ON))
-            else:
-                self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
+            self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
 
     def __update_scrub_button_led(self):
         if self._Transport__scrub_button_down and not self.session_is_visible():

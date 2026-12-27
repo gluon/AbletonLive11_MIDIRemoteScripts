@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import depends
 from ableton.v2.control_surface import MIDI_CC_TYPE, MIDI_NOTE_TYPE, PrioritizedResource, midi
 from ableton.v2.control_surface.elements import ButtonElement, SysexElement
@@ -18,7 +17,7 @@ def create_note_button(note, name, skin=None, **k):
 
 
 def make_send_message_generator(prefix):
-    return lambda value_bytes: prefix + value_bytes + (midi.SYSEX_END,)
+    return (lambda value_bytes: prefix + value_bytes + (midi.SYSEX_END,))
 
 
 def create_sysex_element(message_prefix, enquire_message=None, default_value=None):

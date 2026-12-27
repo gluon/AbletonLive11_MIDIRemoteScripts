@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
 from past.builtins import unicode
+from itertools import zip_longest
 from _Generic.Devices import parameter_bank_names
 from ableton.v2.base import listens_group, liveobj_valid, task
 from ableton.v2.control_surface.control import control_list
@@ -31,13 +30,13 @@ class DeviceComponent(SimpleDeviceNavigationComponent, SimpleDeviceParameterComp
     def show_device_name_and_bank(self):
         device = self._device_provider.device
         if liveobj_valid(device):
-            self._show_notification(device.name, parameter_bank_names(device)[self._bank_index] if self.num_banks else 'Best of Parameters')
+            self._show_notification(device.name, parameter_bank_names(device)[self._bank_index] if self.num_banks else "Best of Parameters")
         else:
             self._show_notification(None, None)
 
     def _on_device_lock_button_toggled(self):
         super(DeviceComponent, self)._on_device_lock_button_toggled()
-        self._show_notification('Device', 'Lock {}'.format('On' if self._device_provider.is_locked_to_device else 'Off'))
+        self._show_notification("Device", "Lock {}".format("On" if self._device_provider.is_locked_to_device else "Off"))
 
     def update(self):
         super(DeviceComponent, self).update()
@@ -47,11 +46,11 @@ class DeviceComponent(SimpleDeviceNavigationComponent, SimpleDeviceParameterComp
         self._update_parameter_name_displays()
         self._update_parameter_value_displays()
 
-    @listens_group('name')
+    @listens_group("name")
     def __on_parameter_name_changed(self, _):
         self._update_parameter_name_displays()
 
-    @listens_group('value')
+    @listens_group("value")
     def __on_parameter_value_changed(self, parameter):
         if self.is_enabled():
             display = self.parameter_value_displays[self.selected_bank.index(parameter)]
@@ -60,9 +59,9 @@ class DeviceComponent(SimpleDeviceNavigationComponent, SimpleDeviceParameterComp
     def _update_parameter_name_displays(self):
         if self.is_enabled():
             for parameter, display in zip_longest(self.selected_bank, self.parameter_name_displays):
-                display.message = parameter.name if liveobj_valid(parameter) else '-'
+                display.message = parameter.name if liveobj_valid(parameter) else "-"
 
     def _update_parameter_value_displays(self):
         if self.is_enabled():
             for parameter, display in zip_longest(self.selected_bank, self.parameter_value_displays):
-                display.message = unicode(parameter) if liveobj_valid(parameter) else '-'
+                display.message = unicode(parameter) if liveobj_valid(parameter) else "-"

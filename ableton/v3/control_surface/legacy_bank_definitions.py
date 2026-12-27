@@ -1,9 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Generic.Devices import BANK_NAME_DICT, DEVICE_BOB_DICT, DEVICE_DICT
 from ableton.v2.base.collection import IndexedDict
 from ..base import memoize
 from . import BANK_PARAMETERS_KEY
-BEST_OF_PARAMETERS_KEY = 'Best of Parameters'
+BEST_OF_PARAMETERS_KEY = "Best of Parameters"
 
 @memoize
 def banked():
@@ -12,4 +11,4 @@ def banked():
 
 @memoize
 def best_of_banks():
-    return {device_name: IndexedDict([(BEST_OF_PARAMETERS_KEY, {BANK_PARAMETERS_KEY: parameters[0]})]) for device_name, parameters in DEVICE_BOB_DICT.items()}
+    return {device_name: IndexedDict([(BEST_OF_PARAMETERS_KEY, {BANK_PARAMETERS_KEY: (parameters[0])})]) for device_name, parameters in DEVICE_BOB_DICT.items()}

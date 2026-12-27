@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from _Framework.Control import ButtonControl
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.SubjectSlot import Subject, subject_slot
 from .consts import ACTION_BUTTON_COLORS
 _Q = Live.Song.Quantization
@@ -100,13 +99,13 @@ class ClipActionsComponent(ControlSurfaceComponent, Subject):
             self._track = self.song().view.selected_track
             self._on_selection_changed()
 
-    @subject_slot('target_track')
+    @subject_slot("target_track")
     def _on_track_changed(self):
         if not self._use_selected_track:
             self._track = self._target_track_component.target_track
             self._on_selection_changed()
 
-    @subject_slot('playing_slot_index')
+    @subject_slot("playing_slot_index")
     def _on_selection_changed(self):
         self._selected_clip = None
         if self._track in self.song().tracks:

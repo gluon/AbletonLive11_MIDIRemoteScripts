@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, object
 from ableton.v2.base import EventObject, flatten, listenable_property, listens, listens_group, liveobj_valid, old_hasattr
 from ableton.v2.control_surface import find_instrument_devices
 from ableton.v2.control_surface.control import ButtonControl
@@ -11,8 +9,7 @@ from .decoration import find_decorated_object
 from .device_decoration import SimplerDecoratedPropertiesCopier
 
 def find_simplers(chain):
-    return list(filter(lambda i: old_hasattr(i, 'playback_mode')
-, find_instrument_devices(chain)))
+    return list(filter((lambda i: old_hasattr(i, "playback_mode")), find_instrument_devices(chain)))
 
 
 def find_all_simplers_on_pad(drum_pad):
@@ -91,12 +88,12 @@ class DrumPadColorNotifier(EventObject):
         self._update_drum_group_listeners()
         self.notify_note_colors()
 
-    @listens_group('chains')
+    @listens_group("chains")
     def __on_drum_pad_chains_changed(self, pad):
         self._update_drum_group_listeners()
         self.notify_note_colors()
 
-    @listens_group('color_index')
+    @listens_group("color_index")
     def __on_chain_color_index_changed(self, pad):
         self.notify_note_colors()
 
@@ -140,8 +137,8 @@ class DrumGroupComponent(DrumGroupComponentBase):
     def __init__(self, tracks_provider=None, device_decorator_factory=None, color_chooser=None, *a, **k):
         self._decorator_factory = device_decorator_factory
         (super(DrumGroupComponent, self).__init__)(*a, **k)
-        self.mute_button.color = 'DefaultButton.Transparent'
-        self.solo_button.color = 'DefaultButton.Transparent'
+        self.mute_button.color = "DefaultButton.Transparent"
+        self.solo_button.color = "DefaultButton.Transparent"
         self._tracks_provider = tracks_provider
         self._hotswap_indication_mode = None
         self._color_chooser = color_chooser
@@ -172,18 +169,17 @@ class DrumGroupComponent(DrumGroupComponentBase):
             if liveobj_valid(pad) and pad.chains and liveobj_valid(pad.chains[0]):
                 self._color_chooser.object = DrumPadColorAdapter(pad)
             else:
-                self.show_notification('Cannot color an empty drum pad')
+                self.show_notification("Cannot color an empty drum pad")
         else:
             super(DrumGroupComponent, self)._on_matrix_pressed(button)
         self.notify_mute_solo_stop_cancel_action_performed()
 
     def _on_selected_drum_pad_changed(self):
         super(DrumGroupComponent, self)._on_selected_drum_pad_changed()
-        if self._selected_drum_pad:
-            chain = self._selected_drum_pad.chains[0] if len(self._selected_drum_pad.chains) > 0 else None
-            if self.song.view.selected_track.is_showing_chains:
-                if liveobj_valid(chain):
-                    self._tracks_provider.set_selected_item_without_updating_view(self._selected_drum_pad.chains[0])
+        chain = self._selected_drum_pad.chains[0] if (self._selected_drum_pad and len(self._selected_drum_pad.chains) > 0) else None
+        if self.song.view.selected_track.is_showing_chains:
+            if liveobj_valid(chain):
+                self._tracks_provider.set_selected_item_without_updating_view(self._selected_drum_pad.chains[0])
 
     @property
     def hotswap_indication_mode(self):
@@ -196,24 +192,24 @@ class DrumGroupComponent(DrumGroupComponentBase):
 
     def _color_for_pad(self, pad):
         if self._is_hotswapping(pad):
-            color = 'DrumGroup.PadHotswapping'
+            color = "DrumGroup.PadHotswapping"
         else:
             color = super(DrumGroupComponent, self)._color_for_pad(pad)
             color = self._chain_color_for_pad(pad, color)
         return color
 
     def _chain_color_for_pad(self, pad, color):
-        if color == 'DrumGroup.PadFilled':
+        if color == "DrumGroup.PadFilled":
             color = IndexedColor.from_live_index(pad.chains[0].color_index)
         else:
-            if color == 'DrumGroup.PadMuted':
+            if color == "DrumGroup.PadMuted":
                 color = IndexedColor.from_live_index((pad.chains[0].color_index), shade_level=1)
         return color
 
     def _is_hotswapping(self, pad):
-        if self._hotswap_indication_mode == 'current_pad':
+        if self._hotswap_indication_mode == "current_pad":
             return pad == self._selected_drum_pad
-        if self._hotswap_indication_mode == 'all_pads':
+        if self._hotswap_indication_mode == "all_pads":
             return True
         return False
 
@@ -221,7 +217,7 @@ class DrumGroupComponent(DrumGroupComponentBase):
         super(DrumGroupComponent, self)._update_drum_pad_listeners()
         self._drum_pad_color_notifier.set_drum_group(self._drum_group_device)
 
-    @listens('note_colors')
+    @listens("note_colors")
     def __on_drum_pad_note_colors_changed(self):
         self._update_led_feedback()
 

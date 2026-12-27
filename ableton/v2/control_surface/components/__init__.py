@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .accent import AccentComponent
 from .auto_arm import AutoArmBase, AutoArmComponent
 from .background import BackgroundComponent, ModifierBackgroundComponent

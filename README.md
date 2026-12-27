@@ -1,6 +1,6 @@
 # Ableton Live 11 MIDI Remote Scripts
 
-Unofficial repository for Ableton Live 11.2.11 MIDI Remote Scripts Python sources, by Julien Bayle / Structure Void.
+Unofficial repository for Ableton Live 11.3.43 MIDI Remote Scripts Python sources, by Julien Bayle / Structure Void.
 
 ## Sources for the other versions of Live
 
@@ -23,15 +23,30 @@ If you want to control Live rather than write a Remote Script, have a look at [L
 
 ## State of the sources
 
-These are decompiled sources, cleaned up in December 2026:
+These are the sources of the MIDI Remote Scripts of Live 11.3.43 (build 2025-10-06), rebuilt in December 2026 and checked against the bytecode that Live ships. They replace the Live 11.2.11 sources this repository held before.
 
-- The merge conflict markers that had been in most files since June 2023 are gone. All scripts now come from Live 11.2.11.
-- Every file compiles with Python 3.7, the version Live 11 uses, and imports between the scripts resolve.
-- Two decompiler errors were fixed everywhere: `import x.Name as Name` where the original was `from x.Name import Name`, and a missing `*` in calls such as `super().__init__(*a, **k)`.
-- About 200 functions with wrong logic, mostly inverted conditions, were corrected. Each fix was accepted only when the compiled function matched the bytecode of a later version of Live. This started from the work of [hdavid](https://github.com/hdavid) on `_Framework`, `_Generic` and `ableton/v2/base` in [pull request #19](https://github.com/gluon/AbletonLive11_MIDIRemoteScripts/pull/19).
-- 23 files were repaired by hand. For 11 of them, the original Live 11.2.11 `.pyc` file was available, and the result gives the same bytecode instructions.
+The judge is the bytecode, never a decompiler. A function is called proven only when its source, compiled with Python 3.7, the version Live 11 uses, gives exactly the same instructions as the original `.pyc` file, jump targets included.
 
-About 95% of the functions that also exist in later versions of Live match their bytecode. The others may have changed in Live, or may still contain a decompilation error. Read them as a reference, and keep a copy of your original `MIDI Remote Scripts` folder if you try them.
+| | Proven | Total | |
+| --- | --- | --- | --- |
+| Functions | 16043 | 16043 | 100 % |
+| Class bodies | 2592 | 2592 | 100 % |
+| Module-level code | 1321 | 1321 | 100 % |
+
+- All 1321 compiled scripts of Live 11.3.43 have their source file here, and no other Python file is left: 199 files are new, and 15 files of the 11.2.11 tree that this version no longer has were removed.
+- Every file compiles with Python 3.7, and imports between the scripts resolve.
+- No function is left unverified in this version. A function that could not be proven would carry the comment `# unverified: does not match the original bytecode` above it.
+- The candidates came from uncompyle6 3.9.1, decompyle3 3.9.1 and the earlier sources of this repository. They were merged function by function, each one accepted only on an exact bytecode match. About 210 units in 104 files that no candidate got right were then rewritten by hand from the disassembly, under the same judge.
+- The earlier sources included the fixes of [hdavid](https://github.com/hdavid) on `_Framework`, `_Generic` and `ableton/v2/base`, from [pull request #19](https://github.com/gluon/AbletonLive11_MIDIRemoteScripts/pull/19).
+
+Limits:
+
+- A proof is about compiled instructions. It is not a test inside Live: these sources have not been run in Live. Keep a copy of your original `MIDI Remote Scripts` folder if you try them.
+- Comments and docstrings are not in the compiled scripts and cannot be recovered. `assert` statements, if the original sources had any, are lost in the same way.
+- Local names are those of the bytecode. Layout, line breaks and the choice between two forms that compile to the same instructions are not Ableton's.
+- One trace of removed code is known and not recovered: in `Push2/spectral.py`, the original `SpectralDeviceDecorator.options` lists two names, `_additional_parameters` and `register_disconnectable`, that none of its instructions use.
+- The files that are not Python (`Preset.syx`, `Setup.syx`, the texts in `_Tools`, the Push 2 firmware) were not updated and are not those of Live 11.3.43.
+- The check was run on macOS (Apple Silicon) with CPython 3.7.17.
 
 A decompilation of Live 11.3.12 by [Ideae](https://github.com/Ideae) can be read in [pull request #12](https://github.com/gluon/AbletonLive11_MIDIRemoteScripts/pull/12).
 

@@ -1,26 +1,13 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ...base import EventObject, clamp, listens
+from ...base import EventObject, clamp
 from .. import Component
 from .scroll import Scrollable, ScrollComponent
 
 class Pageable(EventObject):
     __events__ = ('position', )
-
-    @property
-    def position_count(self):
-        raise NotImplementedError
-
-    @property
-    def position(self):
-        raise NotImplementedError
-
-    @property
-    def page_offset(self):
-        raise NotImplementedError
-
-    @property
-    def page_length(self):
-        raise NotImplementedError
+    position_count = NotImplemented
+    position = NotImplemented
+    page_offset = NotImplemented
+    page_length = NotImplemented
 
 
 class PageComponent(Component, Scrollable):
@@ -36,7 +23,7 @@ class PageComponent(Component, Scrollable):
         self._page_scroll.can_scroll_down = self.can_scroll_page_down
         self._page_scroll.scroll_down = self.scroll_page_down
         self._page_scroll.scroll_up = self.scroll_page_up
-        self._PageComponent__on_position_changed.subject = self._pageable
+        self.register_slot(self._pageable, self.update, "position")
 
     def set_scroll_up_button(self, button):
         self._position_scroll.set_scroll_up_button(button)
@@ -92,19 +79,13 @@ class PageComponent(Component, Scrollable):
             remainder = (model.position - model.page_offset) % model.page_length
             if sign > 0:
                 delta = model.page_length - remainder
+            elif remainder == 0:
+                delta = -model.page_length
             else:
-                if remainder == 0:
-                    delta = -model.page_length
-                else:
-                    delta = -remainder
+                delta = -remainder
             self._scroll_position(delta)
 
     def update(self):
         super().update()
-        self._position_scroll.update()
-        self._page_scroll.update()
-
-    @listens('position')
-    def __on_position_changed(self):
         self._position_scroll.update()
         self._page_scroll.update()

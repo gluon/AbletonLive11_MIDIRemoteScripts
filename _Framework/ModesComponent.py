@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object
 from functools import partial
 from ableton.v2.base import old_hasattr
 from . import Defaults, Task
@@ -72,7 +70,7 @@ class ContextManagerMode(Mode):
 
 def generator_mode(function):
     makecontext = infinite_context_manager(function)
-    return lambda *a, **k: ContextManagerMode(makecontext(*a, **k))
+    return (lambda *a, **k: ContextManagerMode(makecontext(*a, **k)))
 
 
 class ComponentMode(Mode):
@@ -291,8 +289,7 @@ class CancellableBehaviour(ModeButtonBehaviour):
     def press_immediate(self, component, mode):
         active_modes = component.active_modes
         groups = component.get_mode_groups(mode)
-        can_cancel_mode = mode in active_modes or any(map(lambda other: groups & component.get_mode_groups(other)
-, active_modes))
+        can_cancel_mode = mode in active_modes or any(map((lambda other: groups & component.get_mode_groups(other)), active_modes))
         if can_cancel_mode:
             if groups:
                 component.pop_groups(groups)
@@ -394,7 +391,7 @@ class ExcludingBehaviourMixin(ModeButtonBehaviour):
         if not self.is_excluded(component, selected_mode):
             super(ExcludingBehaviourMixin, self).update_button(component, mode, selected_mode)
         else:
-            component.get_mode_button(mode).set_light('DefaultButton.Disabled')
+            component.get_mode_button(mode).set_light("DefaultButton.Disabled")
 
 
 class _ModeEntry(NamedTuple):
@@ -488,9 +485,8 @@ class ModesComponent(CompoundComponent):
         if not self.is_enabled():
             self._last_selected_mode = self.selected_mode
             self._mode_stack.release_all()
-        else:
-            if self._last_selected_mode:
-                self.push_mode(self._last_selected_mode)
+        elif self._last_selected_mode:
+            self.push_mode(self._last_selected_mode)
 
     def update(self):
         super(ModesComponent, self).update()
@@ -500,11 +496,10 @@ class ModesComponent(CompoundComponent):
         if not isinstance(groups, set):
             groups = set(groups)
         mode = tomode(mode_or_component)
-        task = self._tasks.add(Task.sequence(Task.wait(Defaults.MOMENTARY_DELAY), Task.run(lambda: self._get_mode_behaviour(name).press_delayed(self, name)
-)))
+        task = self._tasks.add(Task.sequence(Task.wait(Defaults.MOMENTARY_DELAY), Task.run(lambda: self._get_mode_behaviour(name).press_delayed(self, name))))
         task.kill()
         slot = self.register_slot(listener=(partial(self._on_mode_button_value, name)),
-          event='value',
+          event="value",
           extra_kws=dict(identify_sender=True))
         self._mode_list.append(name)
         self._mode_map[name] = _ModeEntry(mode=mode,
@@ -513,13 +508,13 @@ class ModesComponent(CompoundComponent):
           subject_slot=slot,
           momentary_task=task,
           groups=groups)
-        button_setter = 'set_' + name + '_button'
+        button_setter = "set_" + name + "_button"
         if not old_hasattr(self, button_setter):
             setattr(self, button_setter, partial(self.set_mode_button, name))
 
     def _get_mode_behaviour(self, name):
         entry = self._mode_map.get(name, None)
-        return entry and (entry.behaviour) or (self.default_behaviour)
+        return entry and entry.behaviour or self.default_behaviour
 
     def get_mode(self, name):
         entry = self._mode_map.get(name, None)
@@ -551,7 +546,7 @@ class ModesComponent(CompoundComponent):
 
     def _update_buttons(self, selected):
         if self.is_enabled():
-            for name, entry in self._mode_map.items():
+            for (name, entry) in self._mode_map.items():
                 if entry.subject_slot.subject != None:
                     self._get_mode_behaviour(name).update_button(self, name, selected)
 
@@ -571,17 +566,16 @@ class ModesComponent(CompoundComponent):
                     if value:
                         behaviour.press_immediate(self, name)
                         task.restart()
+                    elif task.is_killed:
+                        behaviour.release_delayed(self, name)
                     else:
-                        if task.is_killed:
-                            behaviour.release_delayed(self, name)
-                        else:
-                            behaviour.release_immediate(self, name)
-                            task.kill()
+                        behaviour.release_immediate(self, name)
+                        task.kill()
                 else:
                     behaviour.press_immediate(self, name)
                     behaviour.release_immediate(self, name)
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_toggle_value(self, value):
         shift = self._shift_button and self._shift_button.is_pressed()
         if not shift:
@@ -593,10 +587,9 @@ class ModesComponent(CompoundComponent):
                     if not self._mode_toggle.is_momentary() or is_press:
                         self.cycle_mode(1)
                         self._mode_toggle_task.restart()
-                    else:
-                        if is_release:
-                            if self.momentary_toggle or can_latch:
-                                self.cycle_mode(-1)
+                    elif is_release:
+                        if self.momentary_toggle or can_latch:
+                            self.cycle_mode(-1)
                     self._last_toggle_value = value
 
     def cycle_mode(self, delta=1):
@@ -625,8 +618,8 @@ class DisplayingModesComponent(ModesComponent):
 
     def _update_data_sources(self, selected):
         if self.is_enabled():
-            for name, (source, string) in self._mode_data_sources.items():
-                source.set_display_string('*' + string if name == selected else string)
+            for (name, (source, string)) in self._mode_data_sources.items():
+                source.set_display_string("*" + string if name == selected else string)
 
 
 class EnablingModesComponent(ModesComponent):
@@ -634,6 +627,6 @@ class EnablingModesComponent(ModesComponent):
     def __init__(self, component=None, toggle_value=False, disabled_value=False, *a, **k):
         (super(EnablingModesComponent, self).__init__)(*a, **k)
         component.set_enabled(False)
-        self.add_mode('disabled', None, disabled_value)
-        self.add_mode('enabled', component, toggle_value)
-        self.selected_mode = 'disabled'
+        self.add_mode("disabled", None, disabled_value)
+        self.add_mode("enabled", component, toggle_value)
+        self.selected_mode = "disabled"

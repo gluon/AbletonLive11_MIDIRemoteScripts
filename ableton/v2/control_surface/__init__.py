@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .banking_util import BANK_FORMAT, BANK_MAIN_KEY, BANK_PARAMETERS_KEY, MX_MAIN_BANK_INDEX, BankingInfo, all_parameters, device_bank_definition
 from .clip_creator import ClipCreator
 from .component import Component
@@ -16,6 +15,7 @@ from .identifiable_control_surface import IdentifiableControlSurface
 from .input_control_element import MIDI_CC_TYPE, MIDI_INVALID_TYPE, MIDI_NOTE_TYPE, MIDI_PB_TYPE, MIDI_SYSEX_TYPE, InputControlElement, InputSignal, ParameterSlot
 from .internal_parameter import EnumWrappingParameter, IntegerParameter, InternalParameter, InternalParameterBase, RelativeInternalParameter, WrappingParameter, to_percentage_display
 from .layer import BackgroundLayer, CompoundLayer, Layer, LayerClient, LayerError, SimpleLayerOwner, UnhandledElementError
+from .message_scheduler import MessageScheduler
 from .midi_map import MidiMap
 from .parameter_provider import ParameterInfo, ParameterProvider, is_parameter_quantized
 from .parameter_slot_description import use
@@ -33,8 +33,8 @@ __all__ = ('BackgroundLayer', 'BANK_FORMAT', 'BANK_MAIN_KEY', 'BANK_PARAMETERS_K
            'EnumWrappingParameter', 'ExclusiveResource', 'IdentifiableControlSurface',
            'InputControlElement', 'InputSignal', 'IntegerParameter', 'InternalParameter',
            'InternalParameterBase', 'Layer', 'LayerClient', 'LayerError', 'LiveObjectDecorator',
-           'MIDI_CC_TYPE', 'MIDI_INVALID_TYPE', 'MIDI_NOTE_TYPE', 'MIDI_PB_TYPE',
-           'MIDI_SYSEX_TYPE', 'MidiMap', 'MX_MAIN_BANK_INDEX', 'NestedElementClient',
+           'MessageScheduler', 'MIDI_CC_TYPE', 'MIDI_INVALID_TYPE', 'MIDI_NOTE_TYPE',
+           'MIDI_PB_TYPE', 'MIDI_SYSEX_TYPE', 'MidiMap', 'MX_MAIN_BANK_INDEX', 'NestedElementClient',
            'NotifyingControlElement', 'NotifyingList', 'OptimizedOwnershipHandler',
            'ParameterInfo', 'ParameterProvider', 'ParameterSlot', 'PercussionInstrumentFinder',
            'PitchParameter', 'PrioritizedResource', 'ProxyResource', 'RelativeInternalParameter',

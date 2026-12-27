@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import math
 from functools import partial
 from itertools import chain, repeat
@@ -21,7 +20,7 @@ class TouchStripElement(EncoderElement):
         super().release_parameter()
         self._TouchStripElement__on_parameter_value.subject = None
 
-    @listens('value')
+    @listens("value")
     def __on_parameter_value(self):
         self._update_feedback_leds()
 
@@ -33,8 +32,7 @@ class TouchStripElement(EncoderElement):
 def map_value_to_led_states(on, off, num_leds, value):
     mid_index = int(math.floor(num_leds / 2))
     active_length = mid_index + 1
-    active_led_states = list(map(lambda i: on if i / active_length <= abs(value) else off
-, map(float, range(active_length))))
+    active_led_states = list(map((lambda i: on if i / active_length <= abs(value) else off), map(float, range(active_length))))
     inactive_led_states = repeat(0, num_leds - active_length)
     if value < 0:
         return chain(reversed(active_led_states), inactive_led_states)

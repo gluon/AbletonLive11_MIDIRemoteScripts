@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
-from future.utils import iteritems
 from itertools import repeat
 from ..base import Disconnectable, nop
 from .control_element import ControlElementClient, get_element
@@ -39,14 +36,14 @@ class LayerClient(ControlElementClient):
             control_element = None
         for name in names:
             try:
-                handler = getattr(owner, 'set_' + name)
+                handler = getattr(owner, "set_" + name)
             except AttributeError:
                 try:
                     control = getattr(owner, name)
                     handler = control.set_control_element
                 except AttributeError:
-                    if name[0] != '_':
-                        raise UnhandledElementError('Component %s has no handler for control_element %s' % (
+                    if name[0] != "_":
+                        raise UnhandledElementError("Component %s has no handler for control_element %s" % (
                          str(owner), name))
                     else:
                         handler = nop
@@ -108,7 +105,7 @@ class Layer(LayerBase):
         self._name_to_elements = dict(zip([key for key in elements], repeat(None)))
         self._element_to_names = dict()
         self._element_clients = dict()
-        for name, element in iteritems(elements):
+        for (name, element) in elements.items():
             self._element_to_names.setdefault(get_element(element), []).append(name)
 
     def __getattr__(self, name):
@@ -119,7 +116,7 @@ class Layer(LayerBase):
 
     def on_received(self, client, *a, **k):
         for element in self._element_to_names:
-            k.setdefault('priority', self._priority)
+            k.setdefault("priority", self._priority)
             (element.resource.grab)(self._get_control_client(client), *a, **k)
 
     def on_lost(self, client):
@@ -144,7 +141,7 @@ class BackgroundLayer(LayerBase):
 
     def on_received(self, client, *a, **k):
         for element in self._elements:
-            k.setdefault('priority', self._priority)
+            k.setdefault("priority", self._priority)
             (element.resource.grab)(self, *a, **k)
 
     def on_lost(self, client):

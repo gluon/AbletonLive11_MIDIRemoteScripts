@@ -1,6 +1,15 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .colors import BasicColors
-from .skin import Skin
+from .skin import Skin, merge_skins
+
+def create_skin(skin=None, colors=None):
+    skins = [
+     default_skin]
+    if skin:
+        skins.append(Skin(skin))
+    if colors:
+        skins.append(Skin(colors))
+    return merge_skins(*skins)
+
 
 class DefaultColors:
 
@@ -16,17 +25,8 @@ class DefaultColors:
     class Transport:
         PlayOn = BasicColors.ON
         PlayOff = BasicColors.OFF
-        ContinueOn = BasicColors.ON
-        ContinueOff = BasicColors.OFF
         StopOn = BasicColors.ON
         StopOff = BasicColors.OFF
-        ArrangementRecordingOn = BasicColors.ON
-        ArrangementRecordingOff = BasicColors.OFF
-        SessionRecordingOn = BasicColors.ON
-        SessionRecordingTransition = BasicColors.ON
-        SessionRecordingOff = BasicColors.OFF
-        OverdubOn = BasicColors.ON
-        OverdubOff = BasicColors.OFF
         AutomationArmOn = BasicColors.ON
         AutomationArmOff = BasicColors.OFF
         LoopOn = BasicColors.ON
@@ -47,6 +47,21 @@ class DefaultColors:
         CannotJumpToCue = BasicColors.OFF
         SetCuePressed = BasicColors.ON
         SetCue = BasicColors.OFF
+        RecordQuantizeOn = BasicColors.ON
+        RecordQuantizeOff = BasicColors.OFF
+
+    class Recording:
+        ArrangementRecordOn = BasicColors.ON
+        ArrangementRecordOff = BasicColors.OFF
+        ArrangementOverdubOn = BasicColors.ON
+        ArrangementOverdubOff = BasicColors.OFF
+        SessionRecordOn = BasicColors.ON
+        SessionRecordTransition = BasicColors.ON
+        SessionRecordOff = BasicColors.OFF
+        SessionOverdubOn = BasicColors.ON
+        SessionOverdubOff = BasicColors.OFF
+        NewPressed = BasicColors.ON
+        New = BasicColors.OFF
 
     class UndoRedo:
         UndoPressed = BasicColors.ON
@@ -70,10 +85,15 @@ class DefaultColors:
         BrowserOn = BasicColors.ON
         BrowserOff = BasicColors.OFF
 
+    class Zoom:
+        VerticalPressed = BasicColors.ON
+        Vertical = BasicColors.ON
+        HorizontalPressed = BasicColors.ON
+        Horizontal = BasicColors.ON
+
     class Mixer:
         ArmOn = BasicColors.ON
         ArmOff = BasicColors.OFF
-        ImplicitArmOn = BasicColors.ON
         MuteOn = BasicColors.ON
         MuteOff = BasicColors.OFF
         SoloOn = BasicColors.ON
@@ -83,9 +103,10 @@ class DefaultColors:
         CrossfadeA = BasicColors.ON
         CrossfadeB = BasicColors.ON
         CrossfadeOff = BasicColors.OFF
-        CycleSendIndexPressed = BasicColors.OFF
-        CycleSendIndex = BasicColors.ON
-        CycleSendIndexDisabled = BasicColors.OFF
+        CycleSendIndexPressed = BasicColors.ON
+        CycleSendIndex = BasicColors.OFF
+        IncrementSendIndexPressed = BasicColors.OFF
+        IncrementSendIndex = BasicColors.ON
         NoTrack = BasicColors.OFF
 
     class Session:
@@ -119,16 +140,20 @@ class DefaultColors:
         DeletePressed = BasicColors.ON
         Double = BasicColors.OFF
         DoublePressed = BasicColors.ON
+        Duplicate = BasicColors.OFF
+        DuplicatePressed = BasicColors.ON
         Quantize = BasicColors.OFF
         QuantizedPressed = BasicColors.ON
 
     class Device:
         On = BasicColors.ON
         Off = BasicColors.OFF
+        FoldOn = BasicColors.ON
+        FoldOff = BasicColors.OFF
         LockOn = BasicColors.ON
         LockOff = BasicColors.OFF
         NavigationPressed = BasicColors.ON
-        Navigation = BasicColors.OFF
+        Navigation = BasicColors.ON
 
         class Bank:
             Selected = BasicColors.ON
@@ -160,6 +185,32 @@ class DefaultColors:
         PadAction = BasicColors.ON
         ScrollPressed = BasicColors.ON
         Scroll = BasicColors.ON
+
+    class NoteEditor:
+        NoClip = BasicColors.OFF
+        StepDisabled = BasicColors.OFF
+        StepEmpty = BasicColors.OFF
+        StepFilled = BasicColors.ON
+        StepMuted = BasicColors.OFF
+
+        class Resolution:
+            Selected = BasicColors.ON
+            NotSelected = BasicColors.OFF
+
+    class LoopSelector:
+        InsideLoopSelected = BasicColors.ON
+        InsideLoop = BasicColors.OFF
+        OutsideLoopSelected = BasicColors.ON
+        OutsideLoop = BasicColors.OFF
+        Playhead = BasicColors.OFF
+        PlayheadRecord = BasicColors.OFF
+        NavigationPressed = BasicColors.ON
+        Navigation = BasicColors.ON
+
+    class Clipboard:
+        Empty = BasicColors.OFF
+        Filled = BasicColors.ON
+        CopyPressed = BasicColors.ON
 
     class Translation:
 

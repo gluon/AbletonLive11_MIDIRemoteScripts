@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, range, str, zip
 from past.utils import old_div
 import Live
 from ableton.v2.base import flatten, listens, listens_group, liveobj_valid, old_hasattr, task
@@ -21,7 +19,7 @@ def param_value_to_graphic(param, graphic):
         value = int(old_div(param.value - param.min, param_range) * graph_range)
         graphic_display_string = graphic[value]
     else:
-        graphic_display_string = ' '
+        graphic_display_string = " "
     return graphic_display_string
 
 
@@ -29,14 +27,14 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
 
     def __init__(self, *a, **k):
         (super(SpecialChanStripComponent, self).__init__)(*a, **k)
-        self.empty_color = 'Option.Unused'
+        self.empty_color = "Option.Unused"
         self._invert_mute_feedback = True
         self._duplicate_button = None
         self._selector_button = None
         self._delete_handler = None
-        self._track_parameter_name_sources = [DisplayDataSource(' ') for _ in range(14)]
-        self._track_parameter_data_sources = [DisplayDataSource(' ') for _ in range(14)]
-        self._track_parameter_graphic_sources = [DisplayDataSource(' ') for _ in range(14)]
+        self._track_parameter_name_sources = [DisplayDataSource(" ") for _ in range(14)]
+        self._track_parameter_data_sources = [DisplayDataSource(" ") for _ in range(14)]
+        self._track_parameter_graphic_sources = [DisplayDataSource(" ") for _ in range(14)]
         self._on_return_tracks_changed.subject = self.song
         self._on_selected_track_changed.subject = self.song.view
         self._fold_task = self._tasks.add(task.sequence(task.wait(TRACK_FOLD_DELAY), task.run(self._do_fold_track))).kill()
@@ -47,7 +45,7 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
 
     def _update_control_sensitivities(self, control):
         if control:
-            if old_hasattr(control, 'set_sensitivities'):
+            if old_hasattr(control, "set_sensitivities"):
                 control.set_sensitivities(CONTINUOUS_MAPPING_SENSITIVITY, FINE_GRAINED_CONTINUOUS_MAPPING_SENSITIVITY)
             else:
                 control.mapping_sensitivity = CONTINUOUS_MAPPING_SENSITIVITY
@@ -96,25 +94,25 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
         self._on_explicit_arm_changed.subject = arm_subject
         self._on_implicit_arm_changed.subject = arm_subject
 
-    @listens('arm')
+    @listens("arm")
     def _on_explicit_arm_changed(self):
         if self.is_enabled():
             if self._track:
                 self._update_track_button()
 
-    @listens('implicit_arm')
+    @listens("implicit_arm")
     def _on_implicit_arm_changed(self):
         if self.is_enabled():
             if self._track:
                 self._update_track_button()
 
-    @listens('return_tracks')
+    @listens("return_tracks")
     def _on_return_tracks_changed(self):
         self._update_track_listeners()
         self._update_parameter_name_sources()
         self._update_parameter_values()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def _on_selected_track_changed(self):
         self._update_track_listeners()
         self._update_track_name_data_source()
@@ -145,21 +143,21 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
 
     def _update_parameter_name_sources(self):
         num_params = len(self._track.mixer_device.sends) + 2 if self._track else 0
-        for index, source in enumerate(self._track_parameter_name_sources):
+        for (index, source) in enumerate(self._track_parameter_name_sources):
             if index < num_params:
                 track_parameter_names = ('Volume', 'Pan') + SEND_PARAMETER_NAMES
                 source.set_display_string(track_parameter_names[index])
             else:
-                source.set_display_string(' ')
+                source.set_display_string(" ")
 
     def _update_track_name_data_source(self):
         if self._track_name_data_source:
             if liveobj_valid(self._track):
                 selected = self._track == self.song.view.selected_track
-                prefix = consts.CHAR_SELECT if selected else ''
+                prefix = consts.CHAR_SELECT if selected else ""
                 self._track_name_data_source.set_display_string(prefix + self._track.name)
             else:
-                self._track_name_data_source.set_display_string(' ')
+                self._track_name_data_source.set_display_string(" ")
 
     @property
     def _is_deleting(self):
@@ -170,22 +168,21 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
             if self._track:
                 if self._duplicate_button and self._duplicate_button.is_pressed():
                     self._do_duplicate_track(self._track)
+                elif self._is_deleting:
+                    self._do_delete_track(self._track)
+                elif self._shift_pressed:
+                    toggle_arm((self._track), (self.song), exclusive=False)
                 else:
-                    if self._is_deleting:
-                        self._do_delete_track(self._track)
-                    else:
-                        if self._shift_pressed:
-                            toggle_arm((self._track), (self.song), exclusive=False)
-                        else:
-                            self._select_value_without_modifier(button)
+                    self._select_value_without_modifier(button)
 
     def _mute_value(self, value):
         if self.is_enabled():
-            if liveobj_valid(self._track) and (not self._mute_button.is_momentary() or value != 0):
-                if self._is_deleting:
-                    self._delete_handler.delete_clip_envelope(self._track.mixer_device.track_activator)
-                else:
-                    super(SpecialChanStripComponent, self)._mute_value(value)
+            if liveobj_valid(self._track):
+                if not self._mute_button.is_momentary() or value != 0:
+                    if self._is_deleting:
+                        self._delete_handler.delete_clip_envelope(self._track.mixer_device.track_activator)
+                    else:
+                        super(SpecialChanStripComponent, self)._mute_value(value)
 
     def _select_value_without_modifier(self, button):
         if self.song.view.selected_track == self._track:
@@ -232,7 +229,7 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
                 if self._track.is_foldable:
                     self._track.fold_state = not self._track.fold_state
 
-    @listens('value')
+    @listens("value")
     def _on_volume_value_changed(self):
         if self.is_enabled():
             if liveobj_valid(self._track):
@@ -242,7 +239,7 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
                 text.set_display_string(str(param))
                 graph.set_display_string(param_value_to_graphic(param, consts.GRAPH_VOL))
 
-    @listens('value')
+    @listens("value")
     def _on_panning_value_changed(self):
         if self.is_enabled():
             if liveobj_valid(self._track):
@@ -252,7 +249,7 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
                 text.set_display_string(str(param))
                 graph.set_display_string(param_value_to_graphic(param, consts.GRAPH_PAN))
 
-    @listens_group('value')
+    @listens_group("value")
     def _on_sends_value_changed(self, send):
         if self.is_enabled():
             if liveobj_valid(self._track):
@@ -266,7 +263,7 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
 
     def _update_parameter_values(self):
         for source in flatten(list(zip(self._track_parameter_data_sources, self._track_parameter_graphic_sources))):
-            source.set_display_string(' ')
+            source.set_display_string(" ")
 
         self._on_volume_value_changed()
         self._on_panning_value_changed()
@@ -279,11 +276,11 @@ class SpecialChanStripComponent(components.ChannelStripComponent, Messenger):
         if self.is_enabled():
             self._update_track_button()
 
-    @listens('panning_mode')
+    @listens("panning_mode")
     def _on_panning_mode_changed(self):
         self.update()
 
-    @listens('value')
+    @listens("value")
     def _on_pan_control_value_changed(self, _):
         pass
 

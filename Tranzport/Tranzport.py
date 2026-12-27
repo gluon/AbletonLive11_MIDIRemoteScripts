@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, range, str
 from past.utils import old_div
 from itertools import chain
 import Live
@@ -201,9 +199,10 @@ class Tranzport(object):
             else:
                 if button == TRANZ_REC:
                     if status > 0:
-                        self.song().record_mode = self._Tranzport__shift_pressed or not self.song().record_mode
-                    else:
-                        pass
+                        if not self._Tranzport__shift_pressed:
+                            self.song().record_mode = not self.song().record_mode
+                        else:
+                            pass
                 else:
                     if button == TRANZ_FFWD:
                         if status > 0:
@@ -255,38 +254,38 @@ class Tranzport(object):
                     self._Tranzport__nexttrack_pressed = False
             else:
                 if button == TRANZ_ARM_TRACK:
-                    if not status > 0 or list(self.song().visible_tracks).count(self._Tranzport__current_track) > 0:
-                        if not self.song().exclusive_arm or self._Tranzport__shift_pressed:
-                            if not (self._Tranzport__shift_pressed and self.song().exclusive_arm):
+                    if status > 0:
+                        if list(self.song().visible_tracks).count(self._Tranzport__current_track) > 0:
+                            if self.song().exclusive_arm and not self._Tranzport__shift_pressed or self._Tranzport__shift_pressed and not self.song().exclusive_arm:
                                 for i in self.song().tracks:
                                     if i != self._Tranzport__current_track:
                                         if i.can_be_armed:
                                             i.arm = False
 
-                            if not self._Tranzport__current_track or self._Tranzport__current_track.can_be_armed:
+                            if self._Tranzport__current_track and self._Tranzport__current_track.can_be_armed:
                                 self._Tranzport__current_track.arm = not self._Tranzport__current_track.arm
                 else:
                     if button == TRANZ_MUTE_TRACK:
-                        if not status > 0 or (list(self.song().visible_tracks) + list(self.song().return_tracks)).count(self._Tranzport__current_track) > 0:
-                            if not self._Tranzport__shift_pressed:
-                                self._Tranzport__current_track.mute = not self._Tranzport__current_track.mute
-                            else:
-                                for i in chain(self.song().tracks, self.song().return_tracks):
-                                    i.mute = False
+                        if status > 0:
+                            if (list(self.song().visible_tracks) + list(self.song().return_tracks)).count(self._Tranzport__current_track) > 0:
+                                if not self._Tranzport__shift_pressed:
+                                    self._Tranzport__current_track.mute = not self._Tranzport__current_track.mute
+                                else:
+                                    for i in chain(self.song().tracks, self.song().return_tracks):
+                                        i.mute = False
 
                     else:
                         if button == TRANZ_SOLO_TRACK:
                             if status > 0:
                                 if (list(self.song().visible_tracks) + list(self.song().return_tracks)).count(self._Tranzport__current_track) > 0:
-                                    if not self.song().exclusive_solo or self._Tranzport__shift_pressed:
-                                        if not (self._Tranzport__shift_pressed and self.song().exclusive_solo):
-                                            for i in chain(self.song().tracks, self.song().return_tracks):
-                                                if i.solo:
-                                                    if not i == self._Tranzport__current_track:
-                                                        i.solo = False
+                                    if self.song().exclusive_solo and not self._Tranzport__shift_pressed or self._Tranzport__shift_pressed and not self.song().exclusive_solo:
+                                        for i in chain(self.song().tracks, self.song().return_tracks):
+                                            if i.solo:
+                                                if not i == self._Tranzport__current_track:
+                                                    i.solo = False
 
-                                        if self._Tranzport__current_track:
-                                            self._Tranzport__current_track.solo = not self._Tranzport__current_track.solo
+                                    if self._Tranzport__current_track:
+                                        self._Tranzport__current_track.solo = not self._Tranzport__current_track.solo
 
     def __on_loop_button_pressed(self, button, status):
         current_pos = self.song().current_song_time
@@ -461,10 +460,11 @@ class Tranzport(object):
                                         self._Tranzport__current_send_index = 0
 
     def __on_undo_pressed(self, status):
-        if not status > 0 or (self._Tranzport__shift_pressed or self.song()).can_undo:
-            self.song().undo()
-        else:
-            if self.song().can_redo:
+        if status > 0:
+            if not self._Tranzport__shift_pressed:
+                if self.song().can_undo:
+                    self.song().undo()
+            elif self.song().can_redo:
                 self.song().redo()
 
     def __on_selected_scene_changed(self):

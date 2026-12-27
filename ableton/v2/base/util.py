@@ -1,11 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.builtins import map, range
-from future.moves.itertools import zip_longest
-from future.utils import iteritems
 import sys
 from contextlib import contextmanager
 from functools import partial, reduce, wraps
-from itertools import chain
+from itertools import chain, zip_longest
 from math import ceil, floor
 from numbers import Number
 PY2 = sys.version_info[0] < 3
@@ -35,7 +31,7 @@ def old_round(value):
 
 
 def const(value):
-    return lambda *a, **k: value
+    return (lambda *a, **k: value)
 
 
 def in_range(value, lower_bound, upper_open_bound):
@@ -68,7 +64,7 @@ def chunks(lst, chunk_size):
 
 
 def maybe(fn):
-    return lambda x: fn(x) if x is not None else None
+    return (lambda x: fn(x) if x is not None else None)
 
 
 def memoize(function):
@@ -90,7 +86,7 @@ def memoize(function):
 def mixin(*args):
     if len(args) == 1:
         return args[0]
-    name = 'Mixin_%s' % '_'.join((cls.__name__ for cls in args))
+    name = "Mixin_%s" % "_".join((cls.__name__ for cls in args))
     return type(str(name), args, {})
 
 
@@ -122,17 +118,20 @@ def monkeypatch_extend(target, name=None):
         if old_hasattr(target, patchname):
             oldfunc = getattr(target, patchname)
             if not callable(oldfunc):
-                raise TypeError('Can not extend non callable attribute')
+                raise TypeError("Can not extend non callable attribute")
 
             @wraps(oldfunc)
             def extended(*a, **k):
                 ret = oldfunc(*a, **k)
                 func(*a, **k)
                 return ret
+
             newfunc = extended
-        pass
+        else:
+            pass
         setattr(target, patchname, newfunc)
         return func
+
     return patcher
 
 
@@ -143,7 +142,7 @@ def instance_decorator(decorator):
         def __init__(self, func=nop, *args, **kws):
             self.__name__ = func.__name__
             self.__doc__ = func.__doc__
-            self._data_name = '%s_%d_decorated_instance' % (func.__name__, id(self))
+            self._data_name = "%s_%d_decorated_instance" % (func.__name__, id(self))
             self._func = func
             self._args = args
             self._kws = kws
@@ -249,20 +248,19 @@ def is_iterable(value):
 
 
 def recursive_map(fn, element, sequence_type=None):
-    if sequence_type is None:
+    if (sequence_type is None):
         return recursive_map(fn, element, type(element))
-    if isinstance(element, sequence_type):
-        return list(map(lambda x: recursive_map(fn, x, sequence_type)
-, element))
-    return fn(element)
+    else:
+        if isinstance(element, sequence_type):
+            return list(map((lambda x: recursive_map(fn, x, sequence_type)), element))
+        return fn(element)
 
 
 def is_matrix(iterable):
-    if is_iterable(iterable):
-        if len(iterable) > 0:
-            return all(map(lambda x: is_iterable(x) and len(iterable[0]) == len(x) and len(x) > 0
-, iterable))
-    return False
+    if is_iterable(iterable) and len(iterable) > 0:
+        return all(map((lambda x: is_iterable(x) and len(iterable[0]) == len(x) and len(x) > 0), iterable))
+    else:
+        return False
 
 
 def first(seq):
@@ -278,12 +276,11 @@ def third(seq):
 
 
 def compose(*funcs):
-    return lambda x: reduce(lambda x, f: f(x)
-, funcs[::-1], x)
+    return (lambda x: reduce((lambda x, f: f(x)), funcs[::-1], x))
 
 
 def is_contextmanager(value):
-    return callable(getattr(value, '__enter__', None)) and callable(getattr(value, '__exit__', None))
+    return callable(getattr(value, "__enter__", None)) and callable(getattr(value, "__exit__", None))
 
 
 def infinite_context_manager(generator):
@@ -312,12 +309,8 @@ def aggregate_contexts(handlers):
     try:
         yield
     except BaseException as e:
-        try:
-            exc_info = sys.exc_info()
-            err = e
-        finally:
-            e = None
-            del e
+        exc_info = sys.exc_info()
+        err = e
 
     for handler in reversed(handlers):
         if (handler.__exit__)(*exc_info):
@@ -385,8 +378,7 @@ class OutermostOnlyContext(object):
 
 def dict_diff(left, right):
     dummy = object()
-    return dict(filter(lambda kv: left.get(kv[0], dummy) != kv[1]
-, iteritems(right)))
+    return dict(filter((lambda kv: left.get(kv[0], dummy) != kv[1]), right.items()))
 
 
 class NamedTuple(object):
@@ -399,14 +391,14 @@ class NamedTuple(object):
             self.__dict__.update(diff)
 
         self.__dict__.update(k)
-        if '_eq_dict' in self.__dict__:
+        if "_eq_dict" in self.__dict__:
             self._eq_dict.update(k)
 
     def __setattr__(self, name, value):
-        raise AttributeError('Named tuple is constant')
+        raise AttributeError("Named tuple is constant")
 
     def __delattr__(self, name):
-        raise AttributeError('Named tuple is constant')
+        raise AttributeError("Named tuple is constant")
 
     def __getitem__(self, name):
         return self.__dict__[name]
@@ -415,12 +407,9 @@ class NamedTuple(object):
     def _eq_dict(self):
 
         def public(objdict):
-            return dict(filter(lambda kv: not kv[0].startswith('_')
-, iteritems(objdict)))
+            return dict(filter((lambda kv: not kv[0].startswith("_")), objdict.items()))
 
-        return reduce(lambda a, b: union(b, a)
-, map(lambda c: public(c.__dict__)
-, self.__class__.__mro__), public(self.__dict__))
+        return reduce((lambda a, b: union(b, a)), map((lambda c: public(c.__dict__)), self.__class__.__mro__), public(self.__dict__))
 
     def __eq__(self, other):
         return isinstance(other, NamedTuple) and self._eq_dict == other._eq_dict
@@ -431,7 +420,7 @@ class NamedTuple(object):
     def __getstate__(self):
         res = dict(self.__dict__)
         try:
-            del res['_eq_dict']
+            del res["_eq_dict"]
         except KeyError:
             pass
 
@@ -447,13 +436,12 @@ class Slicer(object):
         self._extractor = extractor
 
     def __getitem__(self, key):
-        new = key if isinstance(key, tuple) else (key,)
-        keys = self._keys + new
-        if len(keys) == self._dimensions:
-            return (self._extractor)(*keys)
-        return Slicer(dimensions=(self._dimensions),
-          extractor=(self._extractor),
-          keys=keys)
+        new = (key if isinstance(key, tuple) else (key,))
+        keys = (self._keys + new)
+        if (len(keys) == self._dimensions):
+            return self._extractor(*keys)
+        else:
+            return Slicer(dimensions=self._dimensions, extractor=self._extractor, keys=keys)
 
     def __call__(self):
         return self
@@ -475,7 +463,7 @@ def slicer(dimensions):
 
 
 def print_message(*messages):
-    print(' '.join(list(map(str, messages))))
+    print(" ".join(list(map(str, messages))))
 
 
 def old_hasattr(obj, attr):
@@ -508,7 +496,7 @@ class overlaymap(object):
     def values(self):
         return [self[key] for key in self.keys()]
 
-    def iteritems(self):
+    def items(self):
         for key in self.keys():
             yield (key, self[key])
 

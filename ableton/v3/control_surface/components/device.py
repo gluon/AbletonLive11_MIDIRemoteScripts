@@ -1,9 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ...base import depends, find_if, listens, liveobj_changed, liveobj_valid
+from typing import cast
+from ableton.v2.control_surface.simpler_slice_nudging import SimplerSliceNudging
+from ...base import depends, find_if, listenable_property, listens
+from ...live import deduplicate_parameters, liveobj_changed, liveobj_valid
 from .. import DEFAULT_BANK_SIZE, BankingInfo, Component, ParameterProvider, create_parameter_bank, legacy_bank_definitions
 from ..controls import MappedButtonControl, ToggleButtonControl
 from ..default_bank_definitions import BANK_DEFINITIONS
 from ..device_decorators import DeviceDecoratorFactory
+from ..display import Renderable
 from ..parameter_info import ParameterInfo
 from ..parameter_mapping_sensitivities import DEFAULT_CONTINUOUS_PARAMETER_SENSITIVITY, DEFAULT_QUANTIZED_PARAMETER_SENSITIVITY, parameter_mapping_sensitivities
 from .device_bank_navigation import DeviceBankNavigationComponent
@@ -19,11 +22,13 @@ def create_device_decorator_factory(device_decorator_factory, bank_definitions):
     return device_decorator_factory or DeviceDecoratorFactory() if bank_definitions not in [legacy_bank_definitions.banked(), legacy_bank_definitions.best_of_banks()] else None
 
 
-class DeviceComponent(ParameterProvider, Component):
+class DeviceComponent(ParameterProvider, Component, Renderable):
     device_on_off_button = MappedButtonControl(color="Device.Off", on_color="Device.On")
+    device_fold_button = ToggleButtonControl(color="Device.FoldOff",
+      on_color="Device.FoldOn",
+      enabled=False)
     device_lock_button = ToggleButtonControl(color="Device.LockOff",
       on_color="Device.LockOn")
-    __events__ = ('device', )
 
     @depends(device_provider=None,
       device_bank_registry=None,
@@ -49,17 +54,22 @@ class DeviceComponent(ParameterProvider, Component):
         super().__init__(*a, name=name, **k)
         self._toggle_lock = toggle_lock
         self._show_message = show_message
+        self._slice_nudging = self.register_disconnectable(SimplerSliceNudging())
         self.add_children(self._parameters_component, self._bank_navigation_component)
         self._DeviceComponent__on_provided_device_changed.subject = device_provider
         self._DeviceComponent__on_provided_device_changed()
         self.register_slot(self._device_provider, self._update_device_lock_button, "is_locked_to_device")
         self._update_device_lock_button()
 
+    def disconnect(self):
+        super().disconnect()
+        self._disconnect_decorated_device()
+
     @property
     def parameters(self):
         return self._provided_parameters
 
-    @property
+    @listenable_property
     def device(self):
         return self._decorated_device
 
@@ -67,8 +77,15 @@ class DeviceComponent(ParameterProvider, Component):
     def device(self, device):
         self._device_provider.device = device
 
+    @listenable_property
+    def bank_name(self):
+        if self.device:
+            return self._current_bank_details()[0]
+        return ""
+
     def set_parameter_controls(self, controls):
         self._parameters_component.set_parameter_controls(controls)
+        self._show_device_and_bank_info()
 
     def __getattr__(self, name):
         if name.startswith("set_"):
@@ -79,6 +96,22 @@ class DeviceComponent(ParameterProvider, Component):
     @device_lock_button.toggled
     def device_lock_button(self, *_):
         self._toggle_lock()
+        if liveobj_valid(self.device):
+            self.notify(self.notifications.Device.lock, cast(str, self.device.name), self._device_provider.is_locked_to_device)
+
+    @device_on_off_button.pressed
+    def device_on_off_button(self, _):
+        self._on_device_on_off_pressed()
+
+    def _on_device_on_off_pressed(self):
+        if liveobj_valid(self.device):
+            self.notify(self.notifications.Device.on_off, cast(str, self.device.name), str(get_on_off_parameter(self.device)))
+
+    @device_fold_button.pressed
+    def device_fold_button(self, _):
+        fold_state = not self.device.view.is_showing_chain_devices
+        self.device.view.is_showing_chain_devices = fold_state
+        self.notify(self.notifications.Device.fold, cast(str, self.device.name), fold_state)
 
     def _create_parameter_info(self, parameter, name):
         default, fine_grain = self._parameter_mapping_sensitivities(parameter, self.device)
@@ -95,7 +128,13 @@ class DeviceComponent(ParameterProvider, Component):
         self._update_parameters()
         self._DeviceComponent__on_parameters_changed_in_device.subject = device
         self.device_on_off_button.mapped_parameter = get_on_off_parameter(device)
+        is_rack = liveobj_valid(device) and device.can_have_chains
+        self._DeviceComponent__on_is_showing_chain_devices_changed.subject = device.view if is_rack else None
+        self.device_fold_button.enabled = is_rack
+        if is_rack:
+            self._DeviceComponent__on_is_showing_chain_devices_changed()
         self.notify_device()
+        self.notify_bank_name()
 
     def _get_decorated_device(self, device):
         if self._decorator_factory is not None:
@@ -103,9 +142,15 @@ class DeviceComponent(ParameterProvider, Component):
         return device
 
     def _set_decorated_device(self, decorated_device):
+        self._disconnect_decorated_device()
         self._decorated_device = decorated_device
+        self._slice_nudging.set_device(decorated_device)
         self._setup_bank(decorated_device)
         self._DeviceComponent__on_bank_parameters_changed.subject = self._bank
+
+    def _disconnect_decorated_device(self):
+        if hasattr(self._decorated_device, "disconnect"):
+            self._decorated_device.disconnect()
 
     def _on_device_changed(self, device):
         current_device = getattr(self.device, "_live_object", self.device)
@@ -123,10 +168,9 @@ class DeviceComponent(ParameterProvider, Component):
     def _set_bank_index(self, bank):
         if self._bank is not None:
             self._bank.index = bank
-        device = self.device
-        if liveobj_valid(device):
-            if self._parameters_component.controls[0].control_element:
-                self._show_message("Controlling {}: {}".format(device.name, self._current_bank_details()[0]))
+        if liveobj_valid(self.device):
+            self.notify_bank_name()
+            self._show_device_and_bank_info()
 
     def _current_bank_details(self):
         if self._bank is not None:
@@ -134,9 +178,18 @@ class DeviceComponent(ParameterProvider, Component):
         return (
          "", [None] * self._parameters_component.controls.control_count)
 
+    def _show_device_and_bank_info(self):
+        device = self.device
+        if liveobj_valid(device):
+            if self._parameters_component.controls[0].control_element:
+                self._show_message("Controlling {}: {}".format(device.name, self.bank_name))
+
     def _get_provided_parameters(self):
         _, parameters = self._current_bank_details() if self.device else (None, ())
-        return [self._create_parameter_info(param, name) for param, name in parameters]
+        parameter_infos = [self._create_parameter_info(param, name) for param, name in parameters]
+        if self._banking_info.num_simultaneous_banks > 1:
+            return deduplicate_parameters(parameter_infos)
+        return parameter_infos
 
     def _update_parameters(self):
         self._provided_parameters = self._get_provided_parameters()
@@ -144,6 +197,10 @@ class DeviceComponent(ParameterProvider, Component):
 
     def _update_device_lock_button(self):
         self.device_lock_button.is_on = self._device_provider.is_locked_to_device
+
+    @listens("is_showing_chain_devices")
+    def __on_is_showing_chain_devices_changed(self):
+        self.device_fold_button.is_on = self.device.view.is_showing_chain_devices
 
     @listens("device")
     def __on_provided_device_changed(self):
@@ -162,3 +219,4 @@ class DeviceComponent(ParameterProvider, Component):
     def __on_bank_parameters_changed(self):
         self._update_parameters()
         self._device_bank_registry.set_device_bank(self.device, self._bank.index)
+

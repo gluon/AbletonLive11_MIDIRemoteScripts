@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.components import PlayableComponent
 from .drum_group import DrumGroupComponent as DrumGroupComponentBase
@@ -38,7 +37,7 @@ class DrumGroupComponent(DrumGroupComponentBase):
                 color = self._track_color
         button.color = color
 
-    @listens('color')
+    @listens("color")
     def __on_track_color_changed(self):
         self._track_color = get_midi_color_value_for_track(self._track)
         self._update_led_feedback()

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems, string_types
 import logging, re, traceback
 from ..base import Disconnectable, Event, EventObject, const, depends, lazy_attribute, nop, second, task
 from .resource import StackingResource
@@ -36,26 +34,26 @@ class OptimizedOwnershipHandler(ElementOwnershipHandler):
     def commit_ownership_changes(self, traceback=None):
         notify = super(OptimizedOwnershipHandler, self).handle_ownership_change
         while self._ownership_changes:
-            notifications = sorted((iteritems(self._ownership_changes)), key=second)
+            notifications = sorted((self._ownership_changes.items()), key=second)
             self._ownership_changes.clear()
             for (control, client, status), _ in notifications:
                 try:
                     notify(control, client, status)
                 except Exception:
-                    logger.error('Error when trying to give control: %s', control.name)
+                    logger.error("Error when trying to give control: %s", control.name)
                     traceback.print_exc()
 
         self._ownership_changes.clear()
         self._sequence_number = 0
 
 
-_element_list_access_expr = re.compile('(\\w+)\\[([+-]?\\d+)\\]')
+_element_list_access_expr = re.compile("(\\w+)\\[([+-]?\\d+)\\]")
 
 @depends(element_container=(const(None)))
 def get_element(obj, element_container=None):
-    if isinstance(obj, string_types):
+    if isinstance(obj, str):
         if element_container is None:
-            raise RuntimeError('Control elements can only be accessed by name, if an element container is available')
+            raise RuntimeError("Control elements can only be accessed by name, if an element container is available")
         match = _element_list_access_expr.match(obj)
         if match:
             name = match.group(1)
@@ -85,7 +83,7 @@ class ControlElement(Disconnectable):
         return self.ProxiedInterface(outer=self)
 
     canonical_parent = None
-    name = ''
+    name = ""
     optimized_send_midi = True
     _has_resource = False
     _resource_type = StackingResource
@@ -148,5 +146,5 @@ class ControlElement(Disconnectable):
 
 class NotifyingControlElement(EventObject, ControlElement):
     __events__ = (
-     Event(name='value',
-       doc=' Called when the control element receives a MIDI value\n                             from the hardware '),)
+     Event(name="value",
+       doc=" Called when the control element receives a MIDI value\n                             from the hardware "),)

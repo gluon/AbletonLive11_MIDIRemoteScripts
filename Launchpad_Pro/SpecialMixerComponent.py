@@ -1,11 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
 from functools import partial
-from _Framework.ChannelStripComponent import ChannelStripComponent
+from itertools import zip_longest
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
 from _Framework.Control import ControlList, RadioButtonControl, RadioButtonGroup
 from _Framework.Dependency import depends
-from _Framework.MixerComponent import MixerComponent
+from _Framework.MixerComponent import MixerComponent as MixerComponent
 from _Framework.Util import clamp
 from .consts import FADER_LAYOUT_SYSEX_BYTE, FADER_TYPE_BIPOLAR, FADER_TYPE_STANDARD, PAN_MAP_CHANNEL, SENDS_MAP_CHANNEL, VOLUME_MAP_CHANNEL
 SEND_COLORS = (('Sends.A', 'Sends.AAvail'), ('Sends.B', 'Sends.BAvail'), ('Sends.C', 'Sends.CAvail'),
@@ -44,17 +42,17 @@ class SpecialMixerComponent(MixerComponent):
         return SpecialChanStripComponent()
 
     def set_volume_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             if control:
                 control.set_channel(VOLUME_MAP_CHANNEL)
-                control.set_light_and_type('Mixer.Volume', FADER_TYPE_STANDARD)
+                control.set_light_and_type("Mixer.Volume", FADER_TYPE_STANDARD)
             strip.set_volume_control(control)
 
     def set_pan_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             if control:
                 control.set_channel(PAN_MAP_CHANNEL)
-                control.set_light_and_type('Mixer.Pan', FADER_TYPE_BIPOLAR)
+                control.set_light_and_type("Mixer.Pan", FADER_TYPE_BIPOLAR)
             strip.set_pan_control(control)
 
     def set_send_controls(self, controls):
@@ -69,31 +67,31 @@ class SpecialMixerComponent(MixerComponent):
                 strip.set_send_controls((None,) * self._send_index + (control,))
 
     def set_arm_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
-                button.set_on_off_values('Mixer.ArmOn', 'Mixer.ArmOff')
+                button.set_on_off_values("Mixer.ArmOn", "Mixer.ArmOff")
             strip.set_arm_button(button)
 
     def set_solo_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
-                button.set_on_off_values('Mixer.SoloOn', 'Mixer.SoloOff')
+                button.set_on_off_values("Mixer.SoloOn", "Mixer.SoloOff")
             strip.set_solo_button(button)
 
     def set_mute_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
-                button.set_on_off_values('Mixer.MuteOff', 'Mixer.MuteOn')
+                button.set_on_off_values("Mixer.MuteOff", "Mixer.MuteOn")
             strip.set_mute_button(button)
 
     def set_track_select_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
                 button.reset_state()
-                button.set_on_off_values('Mixer.Selected', 'Mixer.Unselected')
+                button.set_on_off_values("Mixer.Selected", "Mixer.Unselected")
             strip.set_select_button(button)
 
     @send_select_buttons.checked
@@ -109,22 +107,21 @@ class SpecialMixerComponent(MixerComponent):
                 self._layout_setup(FADER_LAYOUT_SYSEX_BYTE)
         if self.send_index is None:
             self.send_select_buttons.control_count = 0
-        else:
-            if self.send_index < self.send_select_buttons.control_count:
-                for slider in self._send_controls:
-                    slider.set_light(SEND_COLORS[self.send_index][0])
+        elif self.send_index < self.send_select_buttons.control_count:
+            for slider in self._send_controls:
+                slider.set_light(SEND_COLORS[self.send_index][0])
 
-                self.send_select_buttons[self.send_index].is_checked = True
-            else:
-                for button in self.send_select_buttons:
-                    button.is_checked = False
+            self.send_select_buttons[self.send_index].is_checked = True
+        else:
+            for button in self.send_select_buttons:
+                button.is_checked = False
 
 
 class SpecialChanStripComponent(ChannelStripComponent):
 
     def __init__(self, *a, **k):
         (super(SpecialChanStripComponent, self).__init__)(*a, **k)
-        self.empty_color = 'DefaultButton.Disabled'
+        self.empty_color = "DefaultButton.Disabled"
 
     def _arm_value(self, value):
         super(SpecialChanStripComponent, self)._arm_value(value)
@@ -141,6 +138,6 @@ class SpecialChanStripComponent(ChannelStripComponent):
             if value:
                 if self._track:
                     view = self.application().view
-                    if view.is_view_visible('Detail'):
-                        if not view.is_view_visible('Detail/DeviceChain'):
-                            view.show_view('Detail/DeviceChain')
+                    if view.is_view_visible("Detail"):
+                        if not view.is_view_visible("Detail/DeviceChain"):
+                            view.show_view("Detail/DeviceChain")

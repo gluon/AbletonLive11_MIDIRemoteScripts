@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager
 from ableton.v2.base import const, inject, nop
 from ableton.v2.control_surface import IdentifiableControlSurface, Layer
@@ -19,6 +18,7 @@ class NovationBase(IdentifiableControlSurface):
     session_class = SessionComponent
     mixer_class = MixerComponent
     session_recording_class = SessionRecordingComponent
+    session_navigation_class = SessionNavigationComponent
     track_recording_class = TrackRecordingComponent
     channel_strip_class = ChannelStripComponent
     session_height = SESSION_HEIGHT
@@ -56,33 +56,33 @@ class NovationBase(IdentifiableControlSurface):
         self._create_mixer()
 
     def _create_session(self):
-        self._session_ring = SessionRingComponent(name='Session_Ring',
+        self._session_ring = SessionRingComponent(name="Session_Ring",
           is_enabled=False,
           num_tracks=SESSION_WIDTH,
           num_scenes=(self.session_height))
-        self._session = self.session_class(name='Session',
+        self._session = self.session_class(name="Session",
           is_enabled=False,
           session_ring=(self._session_ring),
           layer=(self._create_session_layer()))
         self._session.set_rgb_mode(CLIP_COLOR_TABLE, RGB_COLOR_TABLE)
         self._session.set_enabled(True)
-        self._session_navigation = SessionNavigationComponent(name='Session_Navigation',
+        self._session_navigation = self.session_navigation_class(name="Session_Navigation",
           is_enabled=False,
           session_ring=(self._session_ring),
           layer=(self._create_session_navigation_layer()))
         self._session_navigation.set_enabled(True)
 
     def _create_session_layer(self):
-        return Layer(clip_launch_buttons='clip_launch_matrix')
+        return Layer(clip_launch_buttons="clip_launch_matrix")
 
     def _create_session_navigation_layer(self):
-        return Layer(up_button='up_button',
-          down_button='down_button',
-          left_button='left_button',
-          right_button='right_button')
+        return Layer(up_button="up_button",
+          down_button="down_button",
+          left_button="left_button",
+          right_button="right_button")
 
     def _create_mixer(self):
-        self._mixer = self.mixer_class(name='Mixer',
+        self._mixer = self.mixer_class(name="Mixer",
           auto_name=True,
           tracks_provider=(self._session_ring),
           track_assigner=(SimpleTrackAssigner()),
@@ -91,20 +91,20 @@ class NovationBase(IdentifiableControlSurface):
 
     def _create_session_recording(self):
         self._session_recording = self.session_recording_class((self._target_track),
-          name='Session_Recording',
+          name="Session_Recording",
           is_enabled=False,
-          layer=Layer(record_button='record_button'))
+          layer=Layer(record_button="record_button"))
 
     def _create_track_recording(self):
         self._track_recording = self.track_recording_class((self._target_track),
-          name='Track_Recording',
+          name="Track_Recording",
           is_enabled=False,
-          layer=Layer(record_button='record_button'))
+          layer=Layer(record_button="record_button"))
 
     def _create_recording_modes(self):
         self._create_session_recording()
         self._create_track_recording()
-        self._recording_modes = ModesComponent(name='Recording_Modes')
-        self._recording_modes.add_mode('session', self._session_recording)
-        self._recording_modes.add_mode('track', self._track_recording)
-        self._recording_modes.selected_mode = 'session'
+        self._recording_modes = ModesComponent(name="Recording_Modes")
+        self._recording_modes.add_mode("session", self._session_recording)
+        self._recording_modes.add_mode("track", self._track_recording)
+        self._recording_modes.selected_mode = "session"

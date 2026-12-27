@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object, str
-from future.utils import raise_
 from itertools import chain
 
 class SkinColorMissingError(Exception):
@@ -16,14 +13,14 @@ class Skin(object):
             self._fill_colors(colors)
 
     def _fill_colors(self, colors, pathname=''):
-        if getattr(colors, '__bases__', None):
+        if getattr(colors, "__bases__", None):
             for base in colors.__bases__:
                 self._fill_colors(base)
 
         for k, v in colors.__dict__.items():
-            if k[:1] != '_':
+            if k[:1] != "_":
                 if callable(v):
-                    self._fill_colors(v, pathname + k + '.')
+                    self._fill_colors(v, pathname + k + ".")
                 else:
                     self._colors[pathname + k] = v
 
@@ -31,9 +28,9 @@ class Skin(object):
         try:
             return self._colors[key]
         except KeyError:
-            raise_(SkinColorMissingError, 'Skin color missing: %s' % str(key))
+            raise SkinColorMissingError("Skin color missing: %s" % str(key))
 
-    def iteritems(self):
+    def items(self):
         return iter(self._colors.items())
 
 

@@ -1,14 +1,14 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import listens_group, liveobj_valid
+from ableton.v3.base import listens_group
 from ableton.v3.control_surface.components import SessionComponent as SessionComponentBase
 from ableton.v3.control_surface.controls import ButtonControl, InputControl
+from ableton.v3.live import liveobj_valid
 from .control import DisplayControl
 
 class SessionComponent(SessionComponentBase):
     track_select_control = InputControl()
     scene_name_display = DisplayControl()
-    stop_all_clips_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
+    stop_all_clips_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
 
     def __init__(self, *a, **k):
         (super().__init__)(*a, **k)
@@ -25,7 +25,7 @@ class SessionComponent(SessionComponentBase):
                 button.clear_send_cache()
                 self._update_stop_clips_led(index)
         else:
-            self.stop_all_clips_button.color = 'DefaultButton.Off'
+            self.stop_all_clips_button.color = "DefaultButton.Off"
 
     @stop_all_clips_button.pressed_delayed
     def stop_all_clips_button(self, _):
@@ -39,6 +39,6 @@ class SessionComponent(SessionComponentBase):
     def _update_scene_name_display(self):
         self.scene_name_display.data = [s.scene for s in self._scenes if liveobj_valid(s.scene)]
 
-    @listens_group('name')
+    @listens_group("name")
     def __on_scene_name_changed(self, _):
         self._update_scene_name_display()

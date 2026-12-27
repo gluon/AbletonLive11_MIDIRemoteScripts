@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import flatten, group
 from ableton.v2.control_surface.elements import PhysicalDisplayElement
 DISPLAY_BLOCK_LENGTH = 18
@@ -139,7 +138,7 @@ class SpecialPhysicalDisplay(PhysicalDisplayElement):
     def set_num_segments(self, num_segments):
         super(SpecialPhysicalDisplay, self).set_num_segments(num_segments)
         for segment in self._logical_segments:
-            segment.separator = ' '
+            segment.separator = " "
 
     def _build_inner_message(self, message):
         message = super(SpecialPhysicalDisplay, self)._build_inner_message(message)

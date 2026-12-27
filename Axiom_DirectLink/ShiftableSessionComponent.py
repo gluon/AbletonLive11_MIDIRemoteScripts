@@ -1,8 +1,6 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
-from _Framework.ButtonElement import ButtonElement
-from _Framework.SessionComponent import SessionComponent
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.SessionComponent import SessionComponent as SessionComponent
 
 class ShiftableSessionComponent(SessionComponent):
 
@@ -47,11 +45,9 @@ class ShiftableSessionComponent(SessionComponent):
                 slot.set_launch_button(self._clip_slot_buttons[index])
 
     def _bank_right_value(self, value):
-        if self.is_enabled():
-            if not (value is not 0 or self._bank_right_button.is_momentary()):
-                self.set_offsets(self._track_offset + self._num_tracks, self.scene_offset())
+        if (self.is_enabled() and ((value != 0) or (not self._bank_right_button.is_momentary()))):
+            self.set_offsets((self._track_offset + self._num_tracks), self.scene_offset())
 
     def _bank_left_value(self, value):
-        if self.is_enabled():
-            if not (value is not 0 or self._bank_left_button.is_momentary()):
-                self.set_offsets(max(0, self._track_offset - self._num_tracks), self.scene_offset())
+        if (self.is_enabled() and ((value != 0) or (not self._bank_left_button.is_momentary()))):
+            self.set_offsets(max(0, (self._track_offset - self._num_tracks)), self.scene_offset())

@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
-from _Framework.SessionComponent import SessionComponent
+from itertools import zip_longest
+from _Framework.SessionComponent import SessionComponent as SessionComponent
 
 class SpecialSessionComponent(SessionComponent):
 

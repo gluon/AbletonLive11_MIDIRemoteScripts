@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import listens
 from ..component import Component
 
@@ -64,14 +63,14 @@ class ToggleComponent(Component):
     def _on_property_changed_in_model(self):
         self._update_button()
 
-    @listens('value')
+    @listens("value")
     def __on_button_value(self, value):
-        if self.is_enabled() and not self.read_only:
-            if self.is_momentary:
-                if value:
-                    self.value = self.model_transform(True)
-                else:
-                    self.value = self.model_transform(False)
-        else:
-            if not (value or self._property_button.is_momentary()):
-                self.value = self.model_transform(not self.value)
+        if self.is_enabled():
+            if not self.read_only:
+                if self.is_momentary:
+                    if value:
+                        self.value = self.model_transform(True)
+                    else:
+                        self.value = self.model_transform(False)
+                elif value or not self._property_button.is_momentary():
+                    self.value = self.model_transform(not self.value)

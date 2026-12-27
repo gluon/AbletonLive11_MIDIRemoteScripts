@@ -1,18 +1,17 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.ComboElement import ComboElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ComboElement import ComboElement as ComboElement
 from _Framework.Dependency import depends
-from _Framework.EncoderElement import EncoderElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
 from _Framework.Resource import PrioritizedResource
-from _Framework.SliderElement import SliderElement
+from _Framework.SliderElement import SliderElement as SliderElement
 from .consts import STANDARD_CHANNEL
 
 @depends(skin=None)
-def make_button(identifier, msg_type=MIDI_NOTE_TYPE, is_momentary=True, skin=None, is_modifier=False, name=''):
+def make_button(identifier, msg_type=MIDI_NOTE_TYPE, is_momentary=True, skin=None, is_modifier=False, name=""):
     return ButtonElement(is_momentary,
       msg_type,
       STANDARD_CHANNEL,
@@ -30,5 +29,5 @@ def make_encoder(identifier, name=''):
       name=name)
 
 
-def make_slider(identifier, name='', channel=STANDARD_CHANNEL):
+def make_slider(identifier, name="", channel=STANDARD_CHANNEL):
     return SliderElement(MIDI_CC_TYPE, channel, identifier, name=name)

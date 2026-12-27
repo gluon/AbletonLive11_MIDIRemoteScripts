@@ -1,9 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 import Live
 from ..base import chunks, flatten, is_iterable, recursive_map
 from . import ControlElement, PrioritizedResource
-from .elements import ButtonElement, ButtonMatrixElement, ComboElement, EncoderElement, SysexElement, SysexSendingButtonElement
+from .elements import ButtonElement, ButtonMatrixElement, ComboElement, DisplayLineElement, EncoderElement, SysexElement, SysexSendingButtonElement
 
 class MapMode:
     Absolute = Live.MidiMap.MapMode.absolute
@@ -78,6 +77,19 @@ class ElementsBase:
         attr_name = self._create_attribute_name(name)
         setattr(self, attr_name, create_sysex_element(identifier, name, send_message_generator, **k))
 
+    def add_sysex_display_line(self, identifier, name, send_message_generator=None, default_formatting=None, formatting_fn=None, **k):
+        command_element_name = name + '_Command'
+        sysex_element = create_sysex_element(
+ identifier, command_element_name, send_message_generator, optimized=True, **k)
+        setattr(self, self._create_attribute_name(command_element_name), sysex_element)
+        display_line_kwargs = {'name':name, 
+         'display_fn':sysex_element.send_value}
+        if default_formatting is not None:
+            display_line_kwargs.update(default_formatting=default_formatting)
+        if formatting_fn is not None:
+            display_line_kwargs.update(formatting_fn=formatting_fn)
+        setattr(self, self._create_attribute_name(name), DisplayLineElement(**display_line_kwargs))
+
     def add_element(self, name, element_factory, *a, **k):
         attr_name = self._create_attribute_name(name)
         setattr(self, attr_name, element_factory(*a, name=name, **k))
@@ -85,18 +97,18 @@ class ElementsBase:
     def add_modifier_button(self, identifier, name, *a, **k):
         (self.add_button)(identifier, name, *a, resource_type=PrioritizedResource, **k)
 
-    def add_modified_control(self, control=None, modifier=None, name=None, is_private=True):
+    def add_modified_control(self, control=None, modifier=None, name=None, element_factory=create_combo_element, is_private=True):
         if isinstance(control, ButtonMatrixElement):
-            self._add_modified_matrix(control, modifier, name, is_private)
+            self._add_modified_matrix(control, modifier, name, element_factory, is_private)
         else:
-            element = create_combo_element(control=control,
+            element = element_factory(control=control,
               modifier=modifier,
               name=name,
               is_private=is_private)
             attr_name = self._create_attribute_name(element.name)
             setattr(self, attr_name, element)
 
-    def add_matrix(self, identifiers, base_name, channels=None, element_factory=None, name_factory=None, **k):
+    def add_matrix(self, identifiers, base_name, channels=None, element_factory=None, name_factory=None, is_private=False, **k):
         channels = channels if channels is not None else self._global_channel
         if not is_iterable(channels):
             channels = [[channels] * len(row) for row in identifiers]
@@ -109,10 +121,10 @@ class ElementsBase:
 
         name_factory = name_factory or (two_dimensional_name if len(identifiers) > 1 else one_dimensional_name)
         sub_element_name = base_name[:-1] if base_name.endswith('s') else base_name
-        elements = [[element_factory(identifier, name=name_factory(sub_element_name, column, row), channel=channel, **k) for column, (identifier, channel) in enumerate(zip(inner_identifiers, inner_channels))] for row, (inner_identifiers, inner_channels) in enumerate(zip(identifiers, channels))]
+        elements = [[element_factory(identifier, name=name_factory(sub_element_name, column, row), channel=channel, is_private=is_private, **k) for column, (identifier, channel) in enumerate(zip(inner_identifiers, inner_channels))] for row, (inner_identifiers, inner_channels) in enumerate(zip(identifiers, channels))]
         attr_name = self._create_attribute_name(base_name)
         self._add_raw_elements(attr_name, elements)
-        setattr(self, attr_name, ButtonMatrixElement(name=base_name, rows=elements))
+        setattr(self, attr_name, ButtonMatrixElement(name=base_name, rows=elements, is_private=is_private))
 
     def add_button_matrix(self, identifiers, base_name, channels=None, *a, **k):
         (self.add_matrix)(
@@ -137,8 +149,8 @@ class ElementsBase:
         attr_name = self._create_attribute_name(name)
         setattr(self, attr_name, submatrix)
 
-    def _add_modified_matrix(self, matrix, modifier, name, is_private):
-        modified_elements = recursive_map(partial(create_combo_element, modifier=modifier, is_private=is_private), matrix._orig_buttons)
+    def _add_modified_matrix(self, matrix, modifier, name, element_factory, is_private):
+        modified_elements = recursive_map(partial(element_factory, modifier=modifier, is_private=is_private), matrix._orig_buttons)
         if not name:
             name = create_name_for_modified_control(control=matrix, modifier=modifier)
         attr_name = self._create_attribute_name(name)

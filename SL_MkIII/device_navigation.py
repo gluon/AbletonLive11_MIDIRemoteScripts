@@ -1,4 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
 from itertools import zip_longest
 from ableton.v2.base import listens, listens_group
@@ -29,7 +28,7 @@ class DisplayingDeviceNavigationComponent(DeviceNavigationComponent):
         self._DisplayingDeviceNavigationComponent__on_selection_changed()
         self._DisplayingDeviceNavigationComponent__on_device_bank_changed.subject = self._device_bank_registry
 
-    @listens('items')
+    @listens("items")
     def __on_items_changed(self):
         for index, control in enumerate(self.select_buttons):
             control.enabled = index < len(self.items)
@@ -42,7 +41,7 @@ class DisplayingDeviceNavigationComponent(DeviceNavigationComponent):
         self._scroll_overlay.update_scroll_buttons()
         self._DisplayingDeviceNavigationComponent__on_item_names_changed.replace_subjects(self.items)
 
-    @listens('selected_item')
+    @listens("selected_item")
     def __on_selection_changed(self):
         self._update_button_colors()
         self._update_selection_display()
@@ -50,22 +49,22 @@ class DisplayingDeviceNavigationComponent(DeviceNavigationComponent):
         self._update_selected_device_bank_name_display()
         self._DisplayingDeviceNavigationComponent__on_selected_item_name_changed.subject = self._item_provider.selected_item
 
-    @listens_group('name')
+    @listens_group("name")
     def __on_item_names_changed(self, _):
         self._update_device_names()
 
-    @listens('device_bank')
+    @listens("device_bank")
     def __on_device_bank_changed(self, *_):
         self._update_device_bank_names()
         self._update_selected_device_bank_name_display()
 
-    @listens('name')
+    @listens("name")
     def __on_selected_item_name_changed(self):
         self._update_selected_device_name_display()
 
     def _update_device_color_fields(self):
         for color_field, item in zip_longest(self.device_color_fields, self.items):
-            color_field.color = 'Device.On' if item else 'DefaultButton.Disabled'
+            color_field.color = "Device.On" if item else "DefaultButton.Disabled"
 
     def _update_selection_display(self):
         selected_item = self._item_provider.selected_item
@@ -74,23 +73,23 @@ class DisplayingDeviceNavigationComponent(DeviceNavigationComponent):
 
     def _update_device_names(self):
         for index, item in zip_longest(range(NUM_VISIBLE_ITEMS), self.items):
-            display = getattr(self, 'device_name_display_{}'.format(old_div(index, NUM_DISPLAY_SEGMENTS) + 1))
-            display[index % NUM_DISPLAY_SEGMENTS] = item.item.name if item else ''
+            display = getattr(self, "device_name_display_{}".format(old_div(index, NUM_DISPLAY_SEGMENTS) + 1))
+            display[index % NUM_DISPLAY_SEGMENTS] = item.item.name if item else ""
 
     def _update_device_bank_names(self):
         for index, item in zip_longest(range(NUM_VISIBLE_ITEMS), self.items):
-            display = getattr(self, 'device_bank_name_display_{}'.format(old_div(index, NUM_DISPLAY_SEGMENTS) + 1))
+            display = getattr(self, "device_bank_name_display_{}".format(old_div(index, NUM_DISPLAY_SEGMENTS) + 1))
             display[index % NUM_DISPLAY_SEGMENTS] = self._bank_name_for_item(item.item if item else None)
 
     def _update_selected_device_name_display(self):
         item = self._item_provider.selected_item
-        self.selected_device_name_display[0] = item.name if item else 'No Device'
+        self.selected_device_name_display[0] = item.name if item else "No Device"
 
     def _update_selected_device_bank_name_display(self):
         self.selected_device_bank_name_display[0] = self._bank_name_for_item(self._item_provider.selected_item)
 
     def _bank_name_for_item(self, item):
-        bank_name = ''
+        bank_name = ""
         if item:
             item_bank_names = self._banking_info.device_bank_names(item)
             if item_bank_names:

@@ -1,9 +1,8 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Dependency import depends
 from _Framework.ModesComponent import ImmediateBehaviour, ModeButtonBehaviour, ModesComponent
 
 def to_class_name(mode_name):
-    return ''.join([s.capitalize() for s in mode_name.split('_')])
+    return "".join([s.capitalize() for s in mode_name.split("_")])
 
 
 class SkinableBehaviourMixin(ModeButtonBehaviour):
@@ -15,13 +14,12 @@ class SkinableBehaviourMixin(ModeButtonBehaviour):
         is_selected = mode == selected_mode
         is_in_group = bool(groups & selected_groups)
         mode_color = to_class_name(mode)
-        value_status = 'Off'
+        value_status = "Off"
         if is_selected:
-            value_status = 'On'
-        else:
-            if is_in_group:
-                value_status = 'GroupOn'
-        button.set_light('Mode.%s.%s' % (mode_color, value_status))
+            value_status = "On"
+        elif is_in_group:
+            value_status = "GroupOn"
+        button.set_light("Mode.%s.%s" % (mode_color, value_status))
 
 
 class EnablingReenterBehaviour(SkinableBehaviourMixin, ImmediateBehaviour):

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import listens
 from ableton.v2.control_surface import Component
@@ -6,8 +5,8 @@ from ableton.v2.control_surface.control import ToggleButtonControl
 RecordingQuantization = Live.Song.RecordingQuantization
 
 class QuantizationComponent(Component):
-    quantization_toggle_button = ToggleButtonControl(untoggled_color='Quantization.Off',
-      toggled_color='Quantization.On')
+    quantization_toggle_button = ToggleButtonControl(untoggled_color="Quantization.Off",
+      toggled_color="Quantization.On")
 
     def __init__(self, *a, **k):
         (super(QuantizationComponent, self).__init__)(*a, **k)
@@ -22,7 +21,7 @@ class QuantizationComponent(Component):
     def quantization_toggle_button(self, is_toggled, _):
         self.song.midi_recording_quantization = self._record_quantization if is_toggled else RecordingQuantization.rec_q_no_q
 
-    @listens('midi_recording_quantization')
+    @listens("midi_recording_quantization")
     def __on_record_quantization_changed(self):
         quantization_on = self.song.midi_recording_quantization != RecordingQuantization.rec_q_no_q
         if quantization_on:

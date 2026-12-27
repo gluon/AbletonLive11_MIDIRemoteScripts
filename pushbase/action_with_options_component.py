@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import clamp, in_range, task
 from ableton.v2.control_surface import Component, defaults
 from ableton.v2.control_surface.control import ButtonControl, control_list
@@ -53,8 +51,8 @@ class ActionWithSettingsComponent(Component):
 
 class OptionsComponent(Component):
     __events__ = ('selected_option', )
-    unselected_color = 'Option.Unselected'
-    selected_color = 'Option.Selected'
+    unselected_color = "Option.Unselected"
+    selected_color = "Option.Selected"
     _selected_option = None
     select_buttons = control_list(ButtonControl, control_count=0)
 
@@ -108,7 +106,7 @@ class OptionsComponent(Component):
         return [segment.display_string() for segment in self._label_data_sources]
 
     def _set_labels(self, labels):
-        for segment, label in zip_longest(self._label_data_sources, labels or []):
+        for (segment, label) in zip_longest(self._label_data_sources, labels or []):
             segment.set_display_string(label)
 
     labels = property(_get_labels, _set_labels)
@@ -133,15 +131,15 @@ class OptionsComponent(Component):
             self.notify_selected_option(self.selected_option)
 
     def _update_select_buttons(self):
-        for index, button in enumerate(self.select_buttons):
+        for (index, button) in enumerate(self.select_buttons):
             button.color = self.selected_color if index == self._selected_option else self.unselected_color
 
     def _update_data_sources(self):
-        for index, (source, name) in enumerate(zip_longest(self._data_sources, self.option_names)):
+        for (index, (source, name)) in enumerate(zip_longest(self._data_sources, self.option_names)):
             if name:
-                source.set_display_string((consts.CHAR_SELECT if index == self._selected_option else ' ') + name)
+                source.set_display_string((consts.CHAR_SELECT if index == self._selected_option else " ") + name)
             else:
-                source.set_display_string('')
+                source.set_display_string("")
 
 
 class ActionWithOptionsComponent(ActionWithSettingsComponent):
@@ -170,7 +168,7 @@ class ToggleWithOptionsComponent(ActionWithOptionsComponent):
 
     def __init__(self, *a, **k):
         (super(ToggleWithOptionsComponent, self).__init__)(*a, **k)
-        self.action_button.color = 'DefaultButton.Off'
+        self.action_button.color = "DefaultButton.Off"
 
     def _get_is_active(self):
         return self._is_active
@@ -179,7 +177,7 @@ class ToggleWithOptionsComponent(ActionWithOptionsComponent):
         if value != self._is_active:
             self._is_active = value
             self.notify_is_active(value)
-            self.action_button.color = 'DefaultButton.On' if value else 'DefaultButton.Off'
+            self.action_button.color = "DefaultButton.On" if value else "DefaultButton.Off"
 
     is_active = property(_get_is_active, _set_is_active)
 

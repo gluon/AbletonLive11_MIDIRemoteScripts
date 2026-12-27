@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .proxy_element import ProxyElement
 
 class NullFullVelocity(object):

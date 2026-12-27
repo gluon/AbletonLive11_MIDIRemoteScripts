@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from .util import find_if, nop
 
@@ -48,8 +47,7 @@ class Signal(object):
             else:
                 self._slots.append(slot)
         else:
-            slot = find_if(lambda x: x == slot
-, self._slots)
+            slot = find_if((lambda x: x == slot), self._slots)
         return slot
 
     def disconnect(self, slot):

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, str
 __all__ = ('inject', 'depends', 'dependency')
 from functools import wraps
 from .Util import union
@@ -35,13 +33,13 @@ def get_dependency_for(obj, name, default=None):
     accessor = _global_injection_registry.get(name, default)
     if accessor is not None:
         return accessor()
-    raise DependencyError('Required dependency %s not provided for %s' % (name, str(obj)))
+    raise DependencyError("Required dependency %s not provided for %s" % (name, str(obj)))
 
 
 class dependency(object):
 
     def __init__(self, **k):
-        self._dependency_name, self._dependency_default = list(k.items())[0]
+        (self._dependency_name, self._dependency_default) = list(k.items())[0]
 
     def __get__(self, obj, cls=None):
         if obj is None:

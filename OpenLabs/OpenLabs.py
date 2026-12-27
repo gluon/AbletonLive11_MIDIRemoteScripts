@@ -1,16 +1,14 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ChannelStripComponent import ChannelStripComponent
-from _Framework.ClipSlotComponent import ClipSlotComponent
-from _Framework.ControlSurface import ControlSurface
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
+from _Framework.ClipSlotComponent import ClipSlotComponent as ClipSlotComponent
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
-from _Framework.MixerComponent import MixerComponent
-from _Framework.SceneComponent import SceneComponent
-from _Framework.SessionComponent import SessionComponent
-from _Framework.SliderElement import SliderElement
+from _Framework.MixerComponent import MixerComponent as MixerComponent
+from _Framework.SceneComponent import SceneComponent as SceneComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
 from .SpecialDeviceComponent import SpecialDeviceComponent
 from .SpecialTransportComponent import SpecialTransportComponent
 
@@ -20,8 +18,8 @@ class OpenLabs(ControlSurface):
         ControlSurface.__init__(self, c_instance)
         with self.component_guard():
             self._suppress_session_highlight = True
-            self._suggested_input_port = 'Open Labs Midi Driver'
-            self._suggested_output_port = ''
+            self._suggested_input_port = "Open Labs Midi Driver"
+            self._suggested_output_port = ""
             self.set_pad_translations(((0, 0, 12, 15), (1, 0, 13, 15), (2, 0, 14, 15),
                                        (3, 0, 15, 15), (0, 1, 8, 15), (1, 1, 9, 15),
                                        (2, 1, 10, 15), (3, 1, 11, 15), (0, 2, 4, 15),

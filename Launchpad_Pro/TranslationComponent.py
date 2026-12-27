@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 
 class TranslationComponent(ControlSurfaceComponent):
 
@@ -13,7 +11,7 @@ class TranslationComponent(ControlSurfaceComponent):
 
     def __getattr__(self, name):
         if len(name) > 4:
-            if name[:4] == 'set_':
+            if name[:4] == "set_":
                 return partial(self._set_control_elements, name[4:])
         raise AttributeError(name)
 

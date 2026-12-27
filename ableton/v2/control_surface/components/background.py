@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import itervalues
 from functools import partial
 from ...base import nop
 from ..component import Component
@@ -14,7 +12,7 @@ class BackgroundComponent(Component):
 
     def __getattr__(self, name):
         if len(name) > 4:
-            if name[:4] == 'set_':
+            if name[:4] == "set_":
                 return partial(self._clear_control, name[4:])
         raise AttributeError(name)
 
@@ -27,10 +25,9 @@ class BackgroundComponent(Component):
             self._reset_control(control)
             self._control_map[name] = control
             if self._add_nop_listeners:
-                self._control_slots[name] = self.register_slot(control, nop, 'value')
-        else:
-            if name in self._control_map:
-                del self._control_map[name]
+                self._control_slots[name] = self.register_slot(control, nop, "value")
+        elif name in self._control_map:
+            del self._control_map[name]
 
     def _reset_control(self, control):
         control.reset()
@@ -38,7 +35,7 @@ class BackgroundComponent(Component):
     def update(self):
         super(BackgroundComponent, self).update()
         if self.is_enabled():
-            for control in itervalues(self._control_map):
+            for control in self._control_map.values():
                 self._reset_control(control)
 
 

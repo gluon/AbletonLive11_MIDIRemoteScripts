@@ -1,14 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from _Generic.Devices import get_parameter_by_name
 from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
 from _Framework.EncoderElement import EncoderElement
-EQ_DEVICES = {'Eq8':{'Gains': ['%i Gain A' % (index + 1) for index in range(8)]}, 
+EQ_DEVICES = {'Eq8':{"Gains": ["%i Gain A" % (index + 1) for index in range(8)]}, 
  'FilterEQ3':{'Gains':[
-   'GainLo', 'GainMid', 'GainHi'], 
+   "GainLo", "GainMid", "GainHi"], 
   'Cuts':[
-   'LowOn', 'MidOn', 'HighOn']}}
+   "LowOn", "MidOn", "HighOn"]}}
 
 class TrackEQComponent(ControlSurfaceComponent):
 
@@ -120,27 +118,25 @@ class TrackEQComponent(ControlSurfaceComponent):
     def _cut_value(self, value, sender):
         if self.is_enabled():
             if self._device != None:
-                if not sender.is_momentary() or value is not 0:
+                if not sender.is_momentary() or value != 0:
                     device_dict = EQ_DEVICES[self._device.class_name]
-                    if 'Cuts' in list(device_dict.keys()):
-                        cut_names = device_dict['Cuts']
+                    if "Cuts" in list(device_dict.keys()):
+                        cut_names = device_dict["Cuts"]
                         index = list(self._cut_buttons).index(sender)
                         if index in range(len(cut_names)):
                             parameter = get_parameter_by_name(self._device, cut_names[index])
-                            if parameter != None:
-                                if parameter.is_enabled:
-                                    parameter.value = float(int(parameter.value + 1) % 2)
+                            if parameter != None and parameter.is_enabled:
+                                parameter.value = float(int(parameter.value + 1) % 2)
 
     def _on_devices_changed(self):
         if self._device != None:
             device_dict = EQ_DEVICES[self._device.class_name]
-            if 'Cuts' in list(device_dict.keys()):
-                cut_names = device_dict['Cuts']
+            if "Cuts" in list(device_dict.keys()):
+                cut_names = device_dict["Cuts"]
                 for cut_name in cut_names:
                     parameter = get_parameter_by_name(self._device, cut_name)
-                    if parameter != None:
-                        if parameter.value_has_listener(self._on_cut_changed):
-                            parameter.remove_value_listener(self._on_cut_changed)
+                    if parameter != None and parameter.value_has_listener(self._on_cut_changed):
+                        parameter.remove_value_listener(self._on_cut_changed)
 
         self._device = None
         if self._track != None:
@@ -155,11 +151,10 @@ class TrackEQComponent(ControlSurfaceComponent):
     def _on_cut_changed(self):
         if self.is_enabled():
             if self._cut_buttons != None:
-                cut_names = EQ_DEVICES[self._device.class_name]['Cuts']
+                cut_names = EQ_DEVICES[self._device.class_name]["Cuts"]
                 for index in range(len(self._cut_buttons)):
                     self._cut_buttons[index].turn_off()
                     if len(cut_names) > index:
                         parameter = get_parameter_by_name(self._device, cut_names[index])
-                        if parameter != None:
-                            if parameter.value == 0.0:
-                                self._cut_buttons[index].turn_on()
+                        if parameter != None and parameter.value == 0.0:
+                            self._cut_buttons[index].turn_on()

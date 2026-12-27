@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager
 from functools import partial
 import Live.DrumPad
@@ -79,30 +78,31 @@ class DeviceNavigationComponent(Component):
         else:
             self._set_current_node(self._make_navigation_node(self._selected_track))
 
-    @listens('selected_track')
+    @listens("selected_track")
     def _on_selected_track_changed(self):
         self._selected_track = self.song.view.selected_track
         self._on_selected_device_changed.subject = self._selected_track.view
         self.back_to_top()
 
-    @listens('selected_device')
+    @listens("selected_device")
     def _on_selected_device_changed(self):
         selected_device = self._selected_track.view.selected_device
         if selected_device == None:
             self._set_current_node(self._make_exit_node())
             return
-        is_just_default_child_selection = False
-        if self._current_node:
-            if self._current_node.children:
-                selected = self.selected_object
-                if isinstance(selected, Live.DrumPad.DrumPad):
-                    if is_first_device_on_pad(selected_device, selected):
-                        is_just_default_child_selection = True
-                if isinstance(selected, Live.Chain.Chain):
-                    if selected_device:
-                        if selected_device.canonical_parent == selected:
-                            if selected.devices[0] == selected_device:
-                                is_just_default_child_selection = True
+        else:
+            is_just_default_child_selection = False
+            if self._current_node:
+                if self._current_node.children:
+                    selected = self.selected_object
+                    if isinstance(selected, Live.DrumPad.DrumPad):
+                        if is_first_device_on_pad(selected_device, selected):
+                            is_just_default_child_selection = True
+                    if isinstance(selected, Live.Chain.Chain):
+                        if selected_device:
+                            if selected_device.canonical_parent == selected:
+                                if selected.devices[0] == selected_device:
+                                    is_just_default_child_selection = True
         if not is_just_default_child_selection:
             target = selected_device and selected_device.canonical_parent
             if not self._current_node or self._current_node.object != target:
@@ -110,7 +110,7 @@ class DeviceNavigationComponent(Component):
                 self._set_current_node(node)
         self._on_device_parameters_changed.subject = selected_device
 
-    @listens('parameters')
+    @listens("parameters")
     def _on_device_parameters_changed(self):
         self._update_enter_button()
         self._update_exit_button()
@@ -130,8 +130,7 @@ class DeviceNavigationComponent(Component):
 
         node.preselect()
 
-    @depends(selection=(lambda: NamedTuple(selected_device=None)
-))
+    @depends(selection=(lambda: NamedTuple(selected_device=None)))
     def _update_info(self, selection=None):
         if liveobj_valid(self._selected_track) and len(self._selected_track.devices) == 0 and selection.selected_device == None:
             self._message_box.set_enabled(True)
@@ -152,12 +151,12 @@ class DeviceNavigationComponent(Component):
         yield
         self._on_state_changed_in_controller.subject = old_subject
 
-    @listens('state')
+    @listens("state")
     def _on_state_changed_in_node(self, index, value):
         with self._deactivated_option_listener():
             self._device_list.set_option_state(index, value)
 
-    @listens('children')
+    @listens("children")
     def _on_children_changed_in_node(self):
         if self._updating_children:
             return
@@ -170,7 +169,7 @@ class DeviceNavigationComponent(Component):
             self._update_enter_button()
             self._update_exit_button()
 
-    @listens('selected_child')
+    @listens("selected_child")
     def _on_selected_child_changed_in_node(self, index):
         self._device_list.selected_option = index
         self._update_enter_button()
@@ -181,7 +180,7 @@ class DeviceNavigationComponent(Component):
     def _is_deleting(self):
         return self._delete_handler and self._delete_handler.is_deleting
 
-    @listens('toggle_option')
+    @listens("toggle_option")
     def _on_state_changed_in_controller(self, index, value):
         if self._current_node:
             if self._is_deleting:
@@ -194,14 +193,14 @@ class DeviceNavigationComponent(Component):
                 with self._deactivated_option_listener():
                     self._device_list.set_option_state(index, self._current_node.state[index])
 
-    @listens('change_option')
+    @listens("change_option")
     def _on_selection_changed_in_controller(self, value):
         self._current_node.selected_child = value
         self._update_hotswap_target()
         self._update_enter_button()
         self._update_exit_button()
 
-    @listens('press_option', in_front=True)
+    @listens("press_option", in_front=True)
     def _on_selection_clicked_in_controller(self, index):
         if self._is_deleting:
             if self._current_node:
@@ -216,7 +215,7 @@ class DeviceNavigationComponent(Component):
                 return True
         return index == None
 
-    @listens('value')
+    @listens("value")
     def _on_enter_value(self, value):
         if self.is_enabled():
             self._update_enter_button()
@@ -224,7 +223,7 @@ class DeviceNavigationComponent(Component):
                 self._set_current_node(self._make_enter_node())
                 self._update_hotswap_target()
 
-    @listens('value')
+    @listens("value")
     def _on_exit_value(self, value):
         if self.is_enabled():
             self._update_exit_button()
@@ -257,11 +256,11 @@ class DeviceNavigationComponent(Component):
         if self.is_enabled():
             if button:
                 with disconnectable(self._make_enter_node()) as node:
-                    button.set_light('DefaultButton.On' if node else 'DefaultButton.Disabled')
+                    button.set_light("DefaultButton.On" if node else "DefaultButton.Disabled")
 
     def _update_exit_button(self):
         button = self._on_exit_value.subject
         if self.is_enabled():
             if button:
                 with disconnectable(self._make_exit_node()) as node:
-                    button.set_light('DefaultButton.On' if node else 'DefaultButton.Disabled')
+                    button.set_light("DefaultButton.On" if node else "DefaultButton.Disabled")

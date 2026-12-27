@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .consts import *
 TRANSPORT_CONTROLS = {
   'STOP': -1,
@@ -37,8 +36,8 @@ PAD_TRANSLATION = ((0, 0, 40, 9), (1, 0, 38, 9), (2, 0, 46, 9), (3, 0, 44, 9), (
                    (2, 2, 51, 9), (3, 2, 53, 9), (0, 3, 48, 9), (1, 3, 47, 9), (2, 3, 45, 9),
                    (3, 3, 43, 9))
 CONTROLLER_DESCRIPTION = {
-  'INPUTPORT': 'MPK mini',
-  'OUTPUTPORT': 'MPK mini',
+  'INPUTPORT': "MPK mini",
+  'OUTPUTPORT': "MPK mini",
   'CHANNEL': -1,
   'PAD_TRANSLATION': PAD_TRANSLATION}
 MIXER_OPTIONS = {

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import str
 from . import Task
 from .ControlSurface import ControlSurface
 SYSEX_IDENTITY_REQUEST = (240, 126, 0, 6, 1, 247)
@@ -30,7 +28,7 @@ class IdentifiableControlSurface(ControlSurface):
                     self.on_identified()
                     self._identity_response_pending = False
             else:
-                self.log_message('MIDI device responded with wrong product id (%s != %s).' % (
+                self.log_message("MIDI device responded with wrong product id (%s != %s)." % (
                  str(self._product_id_bytes), str(product_id_bytes)))
         else:
             super(IdentifiableControlSurface, self).handle_sysex(midi_bytes)

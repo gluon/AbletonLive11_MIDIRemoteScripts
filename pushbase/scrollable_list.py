@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, str
 from past.utils import old_div
 from functools import partial
 from ableton.v2.base import BooleanContext, EventObject, clamp, forward_property, in_range, index_if, listens, task
@@ -103,14 +101,13 @@ class ScrollableList(EventObject, Scrollable):
     def select_item_index_with_border(self, index, border_size):
         if self.fixed_offset is not None:
             self.select_item_index_with_offset(index, self.fixed_offset)
-        else:
-            if index >= 0:
-                if index < len(self._items):
-                    if not in_range(index, self._offset + border_size, self._offset + self._num_visible_items - border_size):
-                        offset = index - (self._num_visible_items - 2 * border_size) if self.selected_item_index < index else index - border_size
-                        self._offset = clamp(offset, 0, len(self._items))
-                    self._normalize_offset(index)
-                    self._do_set_selected_item_index(index)
+        elif index >= 0:
+            if index < len(self._items):
+                if not in_range(index, self._offset + border_size, self._offset + self._num_visible_items - border_size):
+                    offset = index - (self._num_visible_items - 2 * border_size) if self.selected_item_index < index else index - border_size
+                    self._offset = clamp(offset, 0, len(self._items))
+                self._normalize_offset(index)
+                self._do_set_selected_item_index(index)
 
     def next_page(self):
         if self.can_scroll_down():
@@ -147,9 +144,8 @@ class ScrollableList(EventObject, Scrollable):
         if index >= 0:
             if index >= self._offset + self._num_visible_items:
                 self._offset = index - (self._num_visible_items - 1)
-            else:
-                if index < self._offset:
-                    self._offset = index
+            elif index < self._offset:
+                self._offset = index
             self._offset = clamp(self._offset, 0, len(self._items) - self._num_visible_items)
 
     @property
@@ -168,8 +164,7 @@ class ScrollableList(EventObject, Scrollable):
 
         self._items = tuple([self.item_type(index=index, content=item, scrollable_list=self) for index, item in enumerate(items)])
         if self._items:
-            new_selection = index_if(lambda item: str(item) == old_selection
-, self._items)
+            new_selection = index_if((lambda item: str(item) == old_selection), self._items)
             self._selected_item_index = new_selection if in_range(new_selection, 0, len(self._items)) else 0
             self._normalize_offset(self._selected_item_index)
         else:
@@ -208,12 +203,12 @@ class ActionList(ScrollableList):
 
 
 class DefaultItemFormatter(object):
-    action_message = 'Loading...'
+    action_message = "Loading..."
 
     def __call__(self, index, item, action_in_progress):
-        display_string = ''
+        display_string = ""
         if item:
-            display_string += consts.CHAR_SELECT if item.is_selected else ' '
+            display_string += consts.CHAR_SELECT if item.is_selected else " "
             display_string += self.action_message if action_in_progress else str(item)
         return display_string
 
@@ -222,10 +217,10 @@ class ListComponent(Component):
     __events__ = ('item_action', 'selected_item')
     SELECTION_DELAY = 0.5
     ENCODER_FACTOR = 10.0
-    empty_list_message = ''
+    empty_list_message = ""
     _current_action_item = None
     _last_action_item = None
-    action_button = ButtonControl(color='Browser.Load')
+    action_button = ButtonControl(color="Browser.Load")
     encoders = control_list(EncoderControl)
 
     def __init__(self, scrollable_list=None, data_sources=tuple(), *a, **k):
@@ -240,9 +235,9 @@ class ListComponent(Component):
         self.item_formatter = DefaultItemFormatter()
         for c in (self._scroller, self._pager):
             for button in (c.scroll_up_button, c.scroll_down_button):
-                button.color = 'List.ScrollerOn'
+                button.color = "List.ScrollerOn"
                 button.pressed_color = None
-                button.disabled_color = 'List.ScrollerOff'
+                button.disabled_color = "List.ScrollerOff"
 
         if scrollable_list == None:
             self.scrollable_list = ActionList(num_visible_items=(len(data_sources)))
@@ -285,24 +280,24 @@ class ListComponent(Component):
             self._scrollable_list.num_visible_items = len(sources)
         self._update_display()
 
-    select_next_button = forward_property('_scroller')('scroll_down_button')
-    select_prev_button = forward_property('_scroller')('scroll_up_button')
-    next_page_button = forward_property('_pager')('scroll_down_button')
-    prev_page_button = forward_property('_pager')('scroll_up_button')
+    select_next_button = forward_property("_scroller")("scroll_down_button")
+    select_prev_button = forward_property("_scroller")("scroll_up_button")
+    next_page_button = forward_property("_pager")("scroll_down_button")
+    prev_page_button = forward_property("_pager")("scroll_up_button")
 
     def on_enabled_changed(self):
         super(ListComponent, self).on_enabled_changed()
         if not self.is_enabled():
             self._execute_action_task.kill()
 
-    @listens('scroll')
+    @listens("scroll")
     def _on_scroll(self):
         if self._trigger_action_on_scrolling:
             trigger_selected = partial(self._trigger_action, self.selected_item)
             self._action_on_scroll_task.kill()
             self._action_on_scroll_task = self._tasks.add(task.sequence(task.wait(defaults.MOMENTARY_DELAY), task.delay(1), task.run(trigger_selected)))
 
-    @listens('selected_item')
+    @listens("selected_item")
     def _on_selected_item_changed(self):
         self._scroller.update()
         self._pager.update()
@@ -376,20 +371,19 @@ class ListComponent(Component):
         return self.selected_item == self.last_action_item() and self._can_be_used_for_action(self.next_item)
 
     def _update_action_feedback(self):
-        color = 'Browser.Loading'
+        color = "Browser.Loading"
         if self._current_action_item == None:
             if self._action_target_is_next_item():
-                color = 'Browser.LoadNext'
+                color = "Browser.LoadNext"
+            elif self._can_be_used_for_action(self.selected_item):
+                color = "Browser.Load"
             else:
-                if self._can_be_used_for_action(self.selected_item):
-                    color = 'Browser.Load'
-                else:
-                    color = 'Browser.LoadNotPossible'
+                color = "Browser.LoadNotPossible"
         self.action_button.color = color
 
     def _update_display(self):
         visible_items = self._scrollable_list.visible_items if self._scrollable_list else []
-        for index, data_source in enumerate(self._data_sources):
+        for (index, data_source) in enumerate(self._data_sources):
             item = visible_items[index] if index < len(visible_items) else None
             action_in_progress = item and item == self._current_action_item
             display_string = self.item_formatter(index, item, action_in_progress)

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import liveobj_valid, nop
 from ableton.v2.control_surface.control import control_list
 from novation.mixer import MixerComponent as MixerComponentBase
@@ -52,7 +51,7 @@ class MixerComponent(MixerComponentBase):
 
     def _get_parameter_name_to_display(self, desired_parameter_name):
         if desired_parameter_name:
-            if 'Send' in desired_parameter_name:
+            if "Send" in desired_parameter_name:
                 send_index = ord(desired_parameter_name[-1]) - ASCII_A
                 if send_index >= self.num_sends:
                     return

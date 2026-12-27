@@ -1,15 +1,13 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ControlSurface import ControlSurface
-from _Framework.DeviceComponent import DeviceComponent
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE, InputControlElement
-from _Framework.SessionComponent import SessionComponent
-from _Framework.SliderElement import SliderElement
-from _Framework.TransportComponent import TransportComponent
-from Launchpad.ConfigurableButtonElement import ConfigurableButtonElement
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
+from _Framework.TransportComponent import TransportComponent as TransportComponent
+from Launchpad.ConfigurableButtonElement import ConfigurableButtonElement as ConfigurableButtonElement
 from .consts import *
 from .SessionNavigationComponent import SessionNavigationComponent
 from .SpecialMixerComponent import SpecialMixerComponent
@@ -221,7 +219,7 @@ class Launchkey(ControlSurface):
         self._session_navigation.set_prev_track_button(self._prev_track_button)
 
     def _dummy_listener(self, value):
-        return
+        pass
 
     def _on_selected_track_changed(self):
         ControlSurface._on_selected_track_changed(self)

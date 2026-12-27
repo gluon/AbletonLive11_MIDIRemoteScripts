@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object
 import os
 from functools import partial
 from itertools import chain
@@ -17,11 +15,11 @@ def filter_type_for_browser(browser):
 
 
 class VirtualBrowserItem(object):
-    source = ''
+    source = ""
     is_device = False
     is_loadable = False
 
-    def __init__(self, name='', children_query=nop, is_folder=False):
+    def __init__(self, name="", children_query=nop, is_folder=False):
         self.name = name
         self.is_folder = is_folder
         self.children_query = children_query
@@ -32,8 +30,7 @@ class VirtualBrowserItem(object):
 
     @property
     def is_selected(self):
-        return find_if(lambda x: x.is_selected
-, self.children)
+        return find_if((lambda x: x.is_selected), self.children)
 
     def __str__(self):
         return self.name
@@ -41,20 +38,20 @@ class VirtualBrowserItem(object):
 
 class BrowserListItem(ActionListItem):
     URI_TO_NAME_FALLBACK = {
-      'query:Synths': 'Instruments',
-      'query:Drums': 'Drums',
-      'query:UserLibrary': 'User Library',
-      'query:Plugins': 'Plug-Ins'}
+      'query:Synths': "Instruments",
+      'query:Drums': "Drums",
+      'query:UserLibrary': "User Library",
+      'query:Plugins': "Plug-Ins"}
 
     def __str__(self):
         return self._item_name
 
     @lazy_attribute
     def _item_name(self):
-        item_name = os.path.splitext(self.content.name)[0] if self.content else ''
+        item_name = os.path.splitext(self.content.name)[0] if self.content else ""
         can_be_displayed = SpecialPhysicalDisplay.can_be_translated(SpecialPhysicalDisplay.ascii_translations, item_name)
         if not can_be_displayed:
-            uri = getattr(self.content, 'uri', '')
+            uri = getattr(self.content, "uri", "")
             return self.URI_TO_NAME_FALLBACK.get(uri, item_name)
         return item_name
 
@@ -120,7 +117,7 @@ class BrowserModel(EventObject):
 
 class EmptyBrowserModel(BrowserModel):
     empty_list_messages = [
-     'Nothing to browse']
+     "Nothing to browse"]
 
     @property
     def content_lists(self):
@@ -138,7 +135,7 @@ class EmptyBrowserModel(BrowserModel):
 
 class FullBrowserModel(BrowserModel):
     empty_list_messages = [
-     '<no tags>', '<no devices>', '<no presets>', '<no presets>']
+     "<no tags>", "<no devices>", "<no presets>", "<no presets>"]
 
     def __init__(self, *a, **k):
         (super(FullBrowserModel, self).__init__)(*a, **k)
@@ -170,7 +167,7 @@ class FullBrowserModel(BrowserModel):
         return isinstance(model, FullBrowserModel) and super(FullBrowserModel, self).can_be_exchanged(model)
 
     def update_content(self):
-        root, _ = self._contents[0]
+        (root, _) = self._contents[0]
         root.assign_items(self.get_root_children())
         self.update_selection()
 
@@ -179,13 +176,14 @@ class FullBrowserModel(BrowserModel):
         if self._browser.hotswap_target != None:
             list_index = 0
             while list_index < self._num_contents:
-                content_list, _ = self._contents[list_index]
+                (content_list, _) = self._contents[list_index]
                 items = content_list.items
-                index = index_if(lambda x: x.content.is_selected, items)
+                index = index_if((lambda x: x.content.is_selected), items)
                 if in_range(index, 0, len(items)):
                     content_list.select_item_index_with_offset(index, 2)
                     last_seleced_list_index = list_index
                 list_index += 1
+
         if last_seleced_list_index != None:
             self.notify_selection_updated(last_seleced_list_index)
 
@@ -196,7 +194,7 @@ class FullBrowserModel(BrowserModel):
         else:
             content = self.make_content_list()
             level = len(self._contents)
-            slot = self.register_slot(content, partial(self._on_item_activated, level), 'item_activated')
+            slot = self.register_slot(content, partial(self._on_item_activated, level), "item_activated")
             self._contents.append((content, slot))
             self._num_contents = len(self._contents)
         return content
@@ -214,19 +212,19 @@ class FullBrowserModel(BrowserModel):
 
     def _finalize_content_lists_change(self):
         while self._num_contents < len(self._contents):
-            _, slot = self._contents.pop()
+            (_, slot) = self._contents.pop()
             self.disconnect_disconnectable(slot)
 
     def _on_item_activated(self, level):
         old_num_contents = self._num_contents
         with self._inside_item_activated_notification():
-            contents, _ = self._contents[level]
+            (contents, _) = self._contents[level]
             selected = contents.selected_item
             is_folder = selected != None and selected.content.is_folder
             children = self.get_children(selected.content, level) if selected != None else []
             if children or is_folder or level < 1:
                 self._fit_content_lists(level + 2)
-                child_contents, _ = self._contents[level + 1]
+                (child_contents, _) = self._contents[level + 1]
                 child_contents.assign_items(children)
             else:
                 self._fit_content_lists(level + 1)
@@ -238,7 +236,7 @@ class FullBrowserModel(BrowserModel):
 
 class QueryingBrowserModel(FullBrowserModel):
     empty_list_messages = [
-     '<no devices>', '<no presets>', '<no presets>', '<no presets>']
+     "<no devices>", "<no presets>", "<no presets>", "<no presets>"]
 
     def __init__(self, queries=[], *a, **k):
         (super(QueryingBrowserModel, self).__init__)(*a, **k)
@@ -246,8 +244,7 @@ class QueryingBrowserModel(FullBrowserModel):
 
     def get_root_children(self):
         browser = self.browser
-        return chain.from_iterable(map(lambda q: q(browser)
-, self.queries))
+        return chain.from_iterable(map((lambda q: q(browser)), self.queries))
 
     def can_be_exchanged(self, model):
         return isinstance(model, QueryingBrowserModel) and super(QueryingBrowserModel, self).can_be_exchanged(model)

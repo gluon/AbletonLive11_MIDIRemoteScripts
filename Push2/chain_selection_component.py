@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import count
 from ableton.v2.base import listens, listens_group, liveobj_valid
 from ableton.v2.control_surface.components import ItemProvider
@@ -39,11 +38,11 @@ class ChainProvider(ItemProvider):
     def select_chain(self, chain):
         self._rack.view.selected_chain = chain
 
-    @listens('chains')
+    @listens("chains")
     def __on_chains_changed(self):
         self.notify_items()
 
-    @listens('selected_chain')
+    @listens("selected_chain")
     def __on_selected_chain_changed(self):
         self.notify_selected_item()
 
@@ -62,18 +61,19 @@ class ChainSelectionComponent(ItemListerComponent):
 
     def _color_for_button(self, button_index, is_selected):
         if is_selected:
-            return self.color_class_name + '.ItemSelected'
-        chain_color = self._chain_parent.chains[button_index].color_index
-        return IndexedColor.from_live_index(chain_color, DISPLAY_BUTTON_SHADE_LEVEL)
+            return (self.color_class_name + '.ItemSelected')
+        else:
+            chain_color = self._chain_parent.chains[button_index].color_index
+            return IndexedColor.from_live_index(chain_color, DISPLAY_BUTTON_SHADE_LEVEL)
 
     def set_parent(self, parent):
         self._chain_parent.set_rack(parent)
 
-    @listens('items')
+    @listens("items")
     def __on_items_changed(self):
         self._ChainSelectionComponent__on_chain_color_index_changed.replace_subjects((self._chain_parent.chains),
           identifiers=(count()))
 
-    @listens_group('color_index')
+    @listens_group("color_index")
     def __on_chain_color_index_changed(self, chain_index):
         self.select_buttons[chain_index].color = self._color_for_button(chain_index, self._items_equal(self.items[chain_index], self._item_provider.selected_item))

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import depends
 from ableton.v2.control_surface import MIDI_CC_TYPE, MIDI_NOTE_TYPE, InputControlElement
@@ -34,5 +33,5 @@ def create_ringed_encoder(identifier, ring_element_identifier, name):
       identifier,
       map_mode=(Live.MidiMap.MapMode.relative_signed_bit),
       ring_element=InputControlElement(MIDI_CC_TYPE,
-      0, ring_element_identifier, name=(name + '_Ring_Element')),
+      0, ring_element_identifier, name=(name + "_Ring_Element")),
       name=name)

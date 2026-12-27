@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .consts import *
 TRANSPORT_CONTROLS = {
   'STOP': GENERIC_STOP,
@@ -39,5 +38,5 @@ BANK_CONTROLS = {
   'BANK6': -1,
   'BANK7': -1,
   'BANK8': -1}
-CONTROLLER_DESCRIPTION = {'INPUTPORT':'MidAir', 
- 'OUTPUTPORT':'MidAir',  'CHANNEL':0}
+CONTROLLER_DESCRIPTION = {'INPUTPORT':"MidAir", 
+ 'OUTPUTPORT':"MidAir",  'CHANNEL':0}

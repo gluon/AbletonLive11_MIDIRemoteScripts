@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Framework.EncoderElement import EncoderElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
 
 class PeekableEncoderElement(EncoderElement):

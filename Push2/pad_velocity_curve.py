@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, range, round
 from past.utils import old_div
 import math
 from ableton.v2.base import SerializableListenableProperties, chunks, clamp, listenable_property, task
@@ -96,7 +94,7 @@ def generate_velocity_curve(sensitivity, gain, dynamics):
     minv = LookupTable.MINV[gain]
     maxv = LookupTable.MAXV[gain]
     alpha = LookupTable.ALPHA[dynamics]
-    p1x, p1y, p2x, p2y = calculate_points(alpha)
+    (p1x, p1y, p2x, p2y) = calculate_points(alpha)
     curve = []
     minw_index = old_div(int(minw), 32)
     maxw_index = old_div(int(maxw), 32)
@@ -105,14 +103,13 @@ def generate_velocity_curve(sensitivity, gain, dynamics):
         w = index * 32.0
         if w <= minw:
             velocity = 1.0 + (minv - 1.0) * old_div(float(index), float(minw_index))
+        elif w >= maxw:
+            velocity = maxv + (127.0 - maxv) * old_div(float(index - maxw_index), float(128 - maxw_index))
         else:
-            if w >= maxw:
-                velocity = maxv + (127.0 - maxv) * old_div(float(index - maxw_index), float(128 - maxw_index))
-            else:
-                wnorm = old_div(w - minw, maxw - minw)
-                b, t = bezier(wnorm, t, p1x, p1y, p2x, p2y)
-                velonorm = gamma_func(b, gamma)
-                velocity = minv + velonorm * (maxv - minv)
+            wnorm = old_div(w - minw, maxw - minw)
+            (b, t) = bezier(wnorm, t, p1x, p1y, p2x, p2y)
+            velonorm = gamma_func(b, gamma)
+            velocity = minv + velonorm * (maxv - minv)
         curve.append(clamp(int(round(velocity)), 1, 127))
 
     return curve
@@ -151,9 +148,9 @@ class PadVelocityCurveSender(Component):
         self._chunk_size = chunk_size
         self._send_task = self._tasks.add(task.sequence(task.wait(self.SEND_RATE), task.run(self._on_send_task_finished))).kill()
         self._settings_changed = False
-        self.register_slot(settings, self._on_setting_changed, 'sensitivity')
-        self.register_slot(settings, self._on_setting_changed, 'gain')
-        self.register_slot(settings, self._on_setting_changed, 'dynamics')
+        self.register_slot(settings, self._on_setting_changed, "sensitivity")
+        self.register_slot(settings, self._on_setting_changed, "gain")
+        self.register_slot(settings, self._on_setting_changed, "dynamics")
         self._update_curve_model()
 
     def send(self):
@@ -164,7 +161,7 @@ class PadVelocityCurveSender(Component):
     def _send_velocity_curve(self):
         velocities = self._generate_curve()
         velocity_chunks = chunks(velocities, self._chunk_size)
-        for index, velocities in enumerate(velocity_chunks):
+        for (index, velocities) in enumerate(velocity_chunks):
             self._curve_sysex_element.send_value(index * self._chunk_size, velocities)
 
     def _send_thresholds(self):

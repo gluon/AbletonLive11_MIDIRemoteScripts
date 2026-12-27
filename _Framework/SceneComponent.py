@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from .ClipSlotComponent import ClipSlotComponent, find_nearest_color
 from .CompoundComponent import CompoundComponent
 from .SubjectSlot import subject_slot
@@ -105,17 +103,16 @@ class SceneComponent(CompoundComponent):
         else:
             self._update_requests += 1
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _launch_value(self, value):
         if self.is_enabled():
             if self._select_button and self._select_button.is_pressed() and value:
                 self._do_select_scene(self._scene)
-            else:
-                if self._scene != None:
-                    if self._delete_button and self._delete_button.is_pressed() and value:
-                        self._do_delete_scene(self._scene)
-                    else:
-                        self._do_launch_scene(value)
+            elif self._scene != None:
+                if self._delete_button and self._delete_button.is_pressed() and value:
+                    self._do_delete_scene(self._scene)
+                else:
+                    self._do_launch_scene(value)
 
     def _do_select_scene(self, scene_for_overrides):
         if self._scene != None:
@@ -136,19 +133,18 @@ class SceneComponent(CompoundComponent):
         if self._launch_button.is_momentary():
             self._scene.set_fire_button_state(value != 0)
             launched = value != 0
-        else:
-            if value != 0:
-                self._scene.fire()
-                launched = True
+        elif value != 0:
+            self._scene.fire()
+            launched = True
         if launched:
             if self.song().select_on_launch:
                 self.song().view.selected_scene = self._scene
 
-    @subject_slot('is_triggered')
+    @subject_slot("is_triggered")
     def _on_is_triggered_changed(self):
         self._update_launch_button()
 
-    @subject_slot('color')
+    @subject_slot("color")
     def _on_scene_color_changed(self):
         self._update_launch_button()
 
@@ -168,18 +164,16 @@ class SceneComponent(CompoundComponent):
                 if self._scene:
                     if self._scene.is_triggered:
                         value_to_send = self._triggered_value
+                    elif self._scene_value is not None:
+                        value_to_send = self._scene_value
                     else:
-                        if self._scene_value is not None:
-                            value_to_send = self._scene_value
-                        else:
-                            value_to_send = self._color_value(self._scene.color)
+                        value_to_send = self._color_value(self._scene.color)
                 if value_to_send is None:
                     self._launch_button.turn_off()
+                elif in_range(value_to_send, 0, 128):
+                    self._launch_button.send_value(value_to_send)
                 else:
-                    if in_range(value_to_send, 0, 128):
-                        self._launch_button.send_value(value_to_send)
-                    else:
-                        self._launch_button.set_light(value_to_send)
+                    self._launch_button.set_light(value_to_send)
 
     def _create_clip_slot(self):
         return self.clip_slot_component_type()

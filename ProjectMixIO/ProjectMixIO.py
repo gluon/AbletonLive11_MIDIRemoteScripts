@@ -1,13 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 import Live
 from MackieControl.ChannelStrip import ChannelStrip, MasterChannelStrip
-from MackieControl.ChannelStripController import ChannelStripController
+from MackieControl.ChannelStripController import ChannelStripController as ChannelStripController
 from MackieControl.consts import *
-from MackieControl.MainDisplay import MainDisplay
-from MackieControl.MainDisplayController import MainDisplayController
-from MackieControl.SoftwareController import SoftwareController
-from MackieControl.Transport import Transport
+from MackieControl.MainDisplay import MainDisplay as MainDisplay
+from MackieControl.MainDisplayController import MainDisplayController as MainDisplayController
+from MackieControl.SoftwareController import SoftwareController as SoftwareController
+from MackieControl.Transport import Transport as Transport
 
 class ProjectMixIO(object):
 
@@ -110,16 +108,14 @@ class ProjectMixIO(object):
                     self._ProjectMixIO__transport.handle_marker_switch_ids(note, value)
                 if note in jog_wheel_switch_ids:
                     self._ProjectMixIO__transport.handle_jog_wheel_switch_ids(note, value)
-        else:
-            if midi_bytes[0] & 240 == CC_STATUS:
-                cc_no = midi_bytes[1]
-                cc_value = midi_bytes[2]
-                if cc_no == JOG_WHEEL_CC_NO:
-                    self._ProjectMixIO__transport.handle_jog_wheel_rotation(cc_value)
-                else:
-                    if cc_no in range(FID_PANNING_BASE, FID_PANNING_BASE + NUM_CHANNEL_STRIPS):
-                        for s in self._ProjectMixIO__channel_strips:
-                            s.handle_vpot_rotation(cc_no - FID_PANNING_BASE, cc_value)
+        elif midi_bytes[0] & 240 == CC_STATUS:
+            cc_no = midi_bytes[1]
+            cc_value = midi_bytes[2]
+            if cc_no == JOG_WHEEL_CC_NO:
+                self._ProjectMixIO__transport.handle_jog_wheel_rotation(cc_value)
+            elif cc_no in range(FID_PANNING_BASE, FID_PANNING_BASE + NUM_CHANNEL_STRIPS):
+                for s in self._ProjectMixIO__channel_strips:
+                    s.handle_vpot_rotation(cc_no - FID_PANNING_BASE, cc_value)
 
     def shift_is_pressed(self):
         return self._ProjectMixIO__shift_is_pressed

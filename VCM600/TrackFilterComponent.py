@@ -1,21 +1,19 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from _Generic.Devices import get_parameter_by_name
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
-from _Framework.EncoderElement import EncoderElement
-FILTER_DEVICES = {'AutoFilter':{'Frequency':'Frequency', 
-  'Resonance':'Resonance'}, 
- 'Operator':{'Frequency':'Filter Freq', 
-  'Resonance':'Filter Res'}, 
- 'OriginalSimpler':{'Frequency':'Filter Freq', 
-  'Resonance':'Filter Res'}, 
- 'MultiSampler':{'Frequency':'Filter Freq', 
-  'Resonance':'Filter Res'}, 
- 'UltraAnalog':{'Frequency':'F1 Freq', 
-  'Resonance':'F1 Resonance'}, 
- 'StringStudio':{'Frequency':'Filter Freq', 
-  'Resonance':'Filter Reso'}}
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
+from _Framework.EncoderElement import EncoderElement as EncoderElement
+FILTER_DEVICES = {'AutoFilter':{'Frequency':"Frequency", 
+  'Resonance':"Resonance"}, 
+ 'Operator':{'Frequency':"Filter Freq", 
+  'Resonance':"Filter Res"}, 
+ 'OriginalSimpler':{'Frequency':"Filter Freq", 
+  'Resonance':"Filter Res"}, 
+ 'MultiSampler':{'Frequency':"Filter Freq", 
+  'Resonance':"Filter Res"}, 
+ 'UltraAnalog':{'Frequency':"F1 Freq", 
+  'Resonance':"F1 Resonance"}, 
+ 'StringStudio':{'Frequency':"Filter Freq", 
+  'Resonance':"Filter Reso"}}
 
 class TrackFilterComponent(ControlSurfaceComponent):
 
@@ -71,12 +69,12 @@ class TrackFilterComponent(ControlSurfaceComponent):
                 device_dict = FILTER_DEVICES[self._device.class_name]
                 if self._freq_control != None:
                     self._freq_control.release_parameter()
-                    parameter = get_parameter_by_name(self._device, device_dict['Frequency'])
+                    parameter = get_parameter_by_name(self._device, device_dict["Frequency"])
                     if parameter != None:
                         self._freq_control.connect_to(parameter)
                 if self._reso_control != None:
                     self._reso_control.release_parameter()
-                    parameter = get_parameter_by_name(self._device, device_dict['Resonance'])
+                    parameter = get_parameter_by_name(self._device, device_dict["Resonance"])
                     if parameter != None:
                         self._reso_control.connect_to(parameter)
 

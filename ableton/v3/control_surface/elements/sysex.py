@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager
 from inspect import signature
 from ...base import index_if, lazy_attribute
@@ -8,7 +7,7 @@ from ..midi import is_valid_sysex
 class SysexElement(InputControlElement):
 
     def __init__(self, send_message_generator=None, enquire_message=None, default_value=None, optimized=False, use_first_byte_as_value=False, *a, **k):
-        (super().__init__)(*a, msg_type=MIDI_SYSEX_TYPE, **k)
+        (super().__init__)(*a, msg_type=MIDI_SYSEX_TYPE, send_should_depend_on_forwarding=False, **k)
         self._send_message_generator = send_message_generator
         self._enquire_message = enquire_message
         self._default_value = default_value
@@ -50,12 +49,11 @@ class SysexElement(InputControlElement):
                 self._do_send_value(self._deferred_message)
 
     def _do_send_value(self, message):
-        if not (self._is_deferring_send or self)._optimized or message != self._last_sent_message:
+        if not self._is_deferring_send and (not self._optimized or message != self._last_sent_message):
             if self.send_midi(message):
                 self._last_sent_message = message
-        else:
-            if self._is_deferring_send:
-                self._deferred_message = message
+        elif self._is_deferring_send:
+            self._deferred_message = message
 
     @property
     def _last_sent_value(self):
@@ -77,7 +75,7 @@ class CachingSendMessageGenerator:
             if None not in self._cached_argument_values:
                 message = (self._generator)(*self._cached_argument_values)
         else:
-            for i, value in enumerate(a):
+            for (i, value) in enumerate(a):
                 self._cached_argument_values[i] = value
 
             message = (self._generator)(*a)
@@ -89,7 +87,6 @@ class CachingSendMessageGenerator:
          None] * len(self._generator_params)
 
     def _update_cached_values_from_kwargs(self, kwargs):
-        for key, value in kwargs.items():
-            kwarg_index = index_if(lambda param_name, kwarg_name=key: param_name == kwarg_name
-, self._generator_params)
+        for (key, value) in kwargs.items():
+            kwarg_index = index_if((lambda param_name, kwarg_name=key: param_name == kwarg_name), self._generator_params)
             self._cached_argument_values[kwarg_index] = value

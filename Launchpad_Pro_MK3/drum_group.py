@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import listens
 from ableton.v2.control_surface.control import ButtonControl
@@ -6,8 +5,8 @@ from novation.drum_group import DrumGroupComponent as DrumGroupComponentBase
 DEFAULT_SCROLL_POSITION = 9
 
 class DrumGroupComponent(DrumGroupComponentBase):
-    delete_button = ButtonControl(color='Action.Delete',
-      pressed_color='Action.DeletePressed')
+    delete_button = ButtonControl(color="Action.Delete",
+      pressed_color="Action.DeletePressed")
 
     def __init__(self, clip_actions, *a, **k):
         (super(DrumGroupComponent, self).__init__)(*a, **k)
@@ -24,9 +23,8 @@ class DrumGroupComponent(DrumGroupComponentBase):
         self._set_control_pads_from_script(bool(value))
         if value:
             self._can_delete_clip = True
-        else:
-            if self._can_delete_clip:
-                self._clip_actions.delete_clip()
+        elif self._can_delete_clip:
+            self._clip_actions.delete_clip()
 
     def delete_pitch(self, drum_pad):
         self._can_delete_clip = False
@@ -45,9 +43,9 @@ class DrumGroupComponent(DrumGroupComponentBase):
 
     def _update_scroll_button(self, button, can_scroll):
         button.enabled = True
-        button.color = 'DrumGroup.Navigation' if can_scroll else 'DefaultButton.Disabled'
-        button.pressed_color = 'DrumGroup.NavigationPressed' if can_scroll else 'DefaultButton.Disabled'
+        button.color = "DrumGroup.Navigation" if can_scroll else "DefaultButton.Disabled"
+        button.pressed_color = "DrumGroup.NavigationPressed" if can_scroll else "DefaultButton.Disabled"
 
-    @listens('can_perform_clip_actions')
+    @listens("can_perform_clip_actions")
     def __on_can_perform_actions_actions_changed(self, can_perform_clip_actions):
         self.delete_button.enabled = can_perform_clip_actions

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from . import Task
 from .Control import ControlManager
@@ -7,7 +6,7 @@ from .SubjectSlot import Subject
 from .Util import lazy_attribute
 
 class ControlSurfaceComponent(ControlManager, Subject):
-    name = ''
+    name = ""
     canonical_parent = None
     is_private = False
     _show_msg_callback = dependency(show_message=None)

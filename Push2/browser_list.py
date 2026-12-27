@@ -1,9 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
 from itertools import islice
 import Live
 from ableton.v2.base import EventObject, clamp, listenable_property, nop
-from model.uniqueid import UniqueIdMixin
+from .model.uniqueid import UniqueIdMixin
 
 class BrowserList(EventObject, UniqueIdMixin):
     LAZY_ACCESS_COUNT = 1000
@@ -80,7 +78,7 @@ class BrowserList(EventObject, UniqueIdMixin):
         if value != self._selected_index:
             num_children = len(self._items)
             if value < -1 or value >= num_children:
-                raise IndexError('Index %i must be in [-1..%i]' % (value, num_children - 1))
+                raise IndexError("Index %i must be in [-1..%i]" % (value, num_children - 1))
             self._selected_index = value
             self.notify_selected_index()
             if self._selected_index >= self.LAZY_ACCESS_THRESHOLD:

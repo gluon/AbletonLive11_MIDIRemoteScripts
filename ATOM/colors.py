@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import liveobj_valid
 from ableton.v3.control_surface import BasicColors
 from ableton.v3.control_surface.elements import ColorPart, ComplexColor, FallbackColor
+from ableton.v3.live import liveobj_valid
 from . import midi
 BLINK_VALUE = 1
 PULSE_VALUE = 2

@@ -1,7 +1,5 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
-from _Framework.ButtonElement import ButtonElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
 from _Framework.SessionZoomingComponent import DeprecatedSessionZoomingComponent
 
 class ShiftableZoomingComponent(DeprecatedSessionZoomingComponent):
@@ -28,11 +26,10 @@ class ShiftableZoomingComponent(DeprecatedSessionZoomingComponent):
     def update(self):
         if not self._ignore_buttons:
             super(ShiftableZoomingComponent, self).update()
-        else:
-            if self.is_enabled():
-                if self._scene_bank_buttons != None:
-                    for button in self._scene_bank_buttons:
-                        button.turn_off()
+        elif self.is_enabled():
+            if self._scene_bank_buttons != None:
+                for button in self._scene_bank_buttons:
+                    button.turn_off()
 
     def _stop_value(self, value, sender):
         if self.is_enabled():

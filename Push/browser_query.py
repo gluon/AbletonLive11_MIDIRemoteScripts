@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map, object
-from future.utils import string_types
 from functools import partial
 import Live
 from ableton.v2.base import const, find_if, first
@@ -13,11 +10,9 @@ class BrowserQuery(object):
 
     def __call__(self, browser):
         if self.subfolder:
-            return [
-             VirtualBrowserItem(name=(self.subfolder),
-               children_query=(partial(self.query, browser)),
-               is_folder=True)]
-        return self.query(browser)
+            return [VirtualBrowserItem(name=self.subfolder, children_query=partial(self.query, browser), is_folder=True)]
+        else:
+            return self.query(browser)
 
     def query(self, browser):
         raise NotImplementedError
@@ -35,8 +30,7 @@ class PathBrowserQuery(BrowserQuery):
 
     def _find_item(self, path, items=None, browser=None):
         name = path[0]
-        elem = find_if(lambda x: x.name == name
-, items)
+        elem = find_if((lambda x: x.name == name), items)
         if elem:
             if len(path) == 1:
                 return [elem]
@@ -52,20 +46,16 @@ class TagBrowserQuery(BrowserQuery):
         self.root_name = root_name
 
     def query(self, browser):
-        return list(filter(lambda item: item.name not in self.exclude
-, sum(list(map(partial((self._extract_path), browser=browser), self.include)), tuple())))
+        return list(filter((lambda item: item.name not in self.exclude), sum(list(map(partial((self._extract_path), browser=browser), self.include)), tuple())))
 
     def _extract_path(self, path, items=None, browser=None):
-        if isinstance(path, string_types):
-            path = [
-             path]
-        if items is None:
-            items = [
-             getattr(browser, self.root_name)]
+        if isinstance(path, str):
+            path = [path]
+        if (items is None):
+            items = [getattr(browser, self.root_name)]
         if path:
             name = path[0]
-            elem = find_if(lambda x: x.name == name
-, items)
+            elem = find_if((lambda x: (x.name == name)), items)
             if elem:
                 items = self._extract_path(path[1:], elem.children)
         return tuple(items)
@@ -82,9 +72,8 @@ class SourceBrowserQuery(TagBrowserQuery):
         for item in root:
             groups.setdefault(item.source, []).append(item)
 
-        return list(map(lambda k_g: VirtualBrowserItem(name=(k_g[0] if k_g[0] is not None else ''),
-          children_query=(const(k_g[1])))
-, sorted((list(groups.items())), key=first)))
+        return list(map((lambda k_g: VirtualBrowserItem(name=(k_g[0] if k_g[0] is not None else ""),
+          children_query=(const(k_g[1])))), sorted((list(groups.items())), key=first)))
 
 
 class PlacesBrowserQuery(BrowserQuery):

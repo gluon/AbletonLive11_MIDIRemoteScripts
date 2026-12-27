@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager
 from ableton.v2.base import PY3
 from . import Defaults, Task
@@ -18,9 +17,9 @@ class WrapperElement(CompoundElement, ProxyBase):
 
         def __getattr__(self, name):
             if PY3:
-                if '_wrapped_control' not in self.outer.__dict__:
+                if "_wrapped_control" not in self.outer.__dict__:
                     raise AttributeError()
-            wrapped = self.outer.__dict__['_wrapped_control']
+            wrapped = self.outer.__dict__["_wrapped_control"]
             return getattr(wrapped.proxied_interface, name)
 
     def __init__(self, wrapped_control=None, *a, **k):
@@ -35,7 +34,7 @@ class WrapperElement(CompoundElement, ProxyBase):
                 return self._wrapped_control
 
     def _is_initialized(self):
-        return '_wrapped_control' in self.__dict__
+        return "_wrapped_control" in self.__dict__
 
     def register_wrapped(self):
         self.register_control_element(self._wrapped_control)
@@ -114,9 +113,8 @@ class ComboElement(WrapperElement):
         if self._combo_is_on():
             if not self.has_control_element(self._wrapped_control):
                 self.register_control_element(self._wrapped_control)
-        else:
-            if self.has_control_element(self._wrapped_control):
-                self.unregister_control_element(self._wrapped_control)
+        elif self.has_control_element(self._wrapped_control):
+            self.unregister_control_element(self._wrapped_control)
 
     def _combo_is_on(self):
         return all(map(self._modifier_is_valid, self._combo_modifiers))
@@ -140,7 +138,7 @@ class EventElement(NotifyingControlElement, SlotManager, ProxyBase, ButtonElemen
 
     @property
     def proxied_interface(self):
-        return getattr(self._subject, 'proxied_interface', self._subject)
+        return getattr(self._subject, "proxied_interface", self._subject)
 
     def _on_event(self, *a, **k):
         self.notify_value(self.event_value)
@@ -149,11 +147,11 @@ class EventElement(NotifyingControlElement, SlotManager, ProxyBase, ButtonElemen
         return False
 
     def reset(self):
-        getattr(self._subject, 'reset', nop)()
+        getattr(self._subject, "reset", nop)()
 
     def send_value(self, *a, **k):
         try:
-            send_value = super(EventElement, self).__getattr__('send_value')
+            send_value = super(EventElement, self).__getattr__("send_value")
         except AttributeError:
             send_value = nop
 
@@ -161,7 +159,7 @@ class EventElement(NotifyingControlElement, SlotManager, ProxyBase, ButtonElemen
 
     def set_light(self, *a, **k):
         try:
-            set_light = super(EventElement, self).__getattr__('set_light')
+            set_light = super(EventElement, self).__getattr__("set_light")
         except AttributeError:
             set_light = nop
 
@@ -208,7 +206,7 @@ class DoublePressElement(WrapperElement):
                 self._double_press_task.kill()
         super(DoublePressElement, self).on_nested_control_element_value(value, control)
 
-    @subject_slot('break_double_press')
+    @subject_slot("break_double_press")
     def _on_break_double_press(self):
         if not self._double_press_task.is_killed:
             self._double_press_task.kill()
@@ -224,11 +222,11 @@ class DoublePressElement(WrapperElement):
 
     @lazy_attribute
     def single_press(self):
-        return EventElement(self, 'single_press')
+        return EventElement(self, "single_press")
 
     @lazy_attribute
     def double_press(self):
-        return EventElement(self, 'double_press')
+        return EventElement(self, "double_press")
 
 
 class MultiElement(CompoundElement, ButtonElementMixin):
@@ -236,9 +234,7 @@ class MultiElement(CompoundElement, ButtonElementMixin):
     class ProxiedInterface(CompoundElement.ProxiedInterface):
 
         def __getattr__(self, name):
-            found = find_if(lambda x: x is not None
-, map(lambda c: getattr(c.proxied_interface, name, None)
-, self.outer.nested_control_elements()))
+            found = find_if((lambda x: x is not None), map((lambda c: getattr(c.proxied_interface, name, None)), self.outer.nested_control_elements()))
             if found is not None:
                 return found
             raise AttributeError
@@ -260,12 +256,10 @@ class MultiElement(CompoundElement, ButtonElementMixin):
             self.notify_value(value)
 
     def is_pressed(self):
-        return find_if(lambda c: getattr(c, 'is_pressed', const(False))()
-, self.owned_control_elements()) != None
+        return find_if((lambda c: getattr(c, "is_pressed", const(False))()), self.owned_control_elements()) != None
 
     def is_momentary(self):
-        return find_if(lambda c: getattr(c, 'is_momentary', const(False))()
-, self.nested_control_elements()) != None
+        return find_if((lambda c: getattr(c, "is_momentary", const(False))()), self.nested_control_elements()) != None
 
     def on_nested_control_element_received(self, control):
         pass

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 import Live
 from ableton.v2.base import compose, const, depends, find_if, liveobj_valid
@@ -52,8 +51,7 @@ recording_clip = compose(clip_of_slot, recording_clip_slot)
 @depends(song=(const(None)))
 def get_or_create_first_empty_clip_slot(track, song=None):
     if liveobj_valid(track):
-        first_empty_slot = find_if(lambda s: not s.has_clip
-, track.clip_slots)
+        first_empty_slot = find_if((lambda s: not s.has_clip), track.clip_slots)
         if first_empty_slot:
             if liveobj_valid(first_empty_slot):
                 return first_empty_slot
@@ -104,8 +102,7 @@ def flatten_tracks(tracks):
 def grouped_tracks(track, song=None):
     if not is_group_track(track):
         return []
-    return flatten_tracks(filter(lambda t: group_track(t) == track
-, song.tracks))
+    return flatten_tracks(filter((lambda t: group_track(t) == track), song.tracks))
 
 
 def toggle_fold(track):
@@ -123,7 +120,8 @@ def is_folded(track):
 def has_clips(track):
     if is_group_track(track):
         return any(map(has_clips, grouped_tracks(track)))
-    return any(map(has_clip, clip_slots(track)))
+    else:
+        return any(map(has_clip, clip_slots(track)))
 
 
 def can_be_armed(track):

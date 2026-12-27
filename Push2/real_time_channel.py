@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import depends, listenable_property, liveobj_changed, liveobj_valid
 from ableton.v2.control_surface import Component
 
@@ -17,8 +16,8 @@ class RealTimeDataComponent(Component):
     def __init__(self, real_time_mapper=None, register_real_time_data=None, channel_type=None, *a, **k):
         (super(RealTimeDataComponent, self).__init__)(*a, **k)
         self._channel_type = channel_type
-        self._real_time_channel_id = ''
-        self._object_id = ''
+        self._real_time_channel_id = ""
+        self._object_id = ""
         self._real_time_mapper = real_time_mapper
         self._data = None
         self._valid = True
@@ -59,9 +58,9 @@ class RealTimeDataComponent(Component):
 
     def detach(self):
         if not self._valid:
-            if self._real_time_channel_id != '':
+            if self._real_time_channel_id != "":
                 self._real_time_mapper.detach_channel(self._real_time_channel_id)
-                self._real_time_channel_id = ''
+                self._real_time_channel_id = ""
 
     def device_visualisation(self):
         return self._real_time_mapper.device_visualisation
@@ -70,7 +69,7 @@ class RealTimeDataComponent(Component):
         if not self._valid:
             data = self._data if self.is_enabled() else None
             if data != None:
-                self._real_time_channel_id, self._object_id = self._real_time_mapper.attach_object(data, self._channel_type)
+                (self._real_time_channel_id, self._object_id) = self._real_time_mapper.attach_object(data, self._channel_type)
             self.notify_channel_id()
             self.notify_object_id()
             self._valid = True

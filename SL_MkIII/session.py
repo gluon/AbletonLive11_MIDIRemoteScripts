@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import find_if
 from ableton.v2.control_surface.components import SessionComponent as SessionComponentBase
 
@@ -13,11 +12,8 @@ class SessionComponent(SessionComponentBase):
         if button:
             value_to_send = self._stop_clip_disabled_value
             tracks = self.song.tracks
-            if find_if(lambda x: x.playing_slot_index >= 0 and x.fired_slot_index != -2
-, tracks):
+            if find_if((lambda x: x.playing_slot_index >= 0 and x.fired_slot_index != -2), tracks):
                 value_to_send = self._stop_clip_value
-            else:
-                if find_if(lambda x: x.fired_slot_index == -2
-, tracks):
-                    value_to_send = self._stop_clip_triggered_value
+            elif find_if((lambda x: x.fired_slot_index == -2), tracks):
+                value_to_send = self._stop_clip_triggered_value
             button.set_light(value_to_send)

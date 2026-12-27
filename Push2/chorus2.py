@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import EventObject
 from ableton.v2.control_surface import LiveObjectDecorator, get_parameter_by_name
 from .device_component import ButtonRange, DeviceComponentWithTrackColorViewData
@@ -9,10 +8,10 @@ class Chorus2DeviceDecorator(LiveObjectDecorator, EventObject):
 
     def __init__(self, *a, **k):
         (super(Chorus2DeviceDecorator, self).__init__)(*a, **k)
-        self.fb_inv_option = DeviceOnOffOption(name='FB Inv',
-          property_host=(get_parameter_by_name(self, 'FB Inv')))
-        self.hpf_enabled_option = DeviceOnOffOption(name='High Pass',
-          property_host=(get_parameter_by_name(self, 'HPF Enabled')))
+        self.fb_inv_option = DeviceOnOffOption(name="FB Inv",
+          property_host=(get_parameter_by_name(self, "FB Inv")))
+        self.hpf_enabled_option = DeviceOnOffOption(name="High Pass",
+          property_host=(get_parameter_by_name(self, "HPF Enabled")))
         self.register_disconnectables(self.options)
 
     @property
@@ -26,7 +25,7 @@ class Chorus2DeviceDecorator(LiveObjectDecorator, EventObject):
 
 
 class Chorus2DeviceComponent(DeviceComponentWithTrackColorViewData):
-    LFO_VISUALISATION_CONFIGURATION_IN_BANKS = {0: ButtonRange(1, 4)}
+    LFO_VISUALISATION_CONFIGURATION_IN_BANKS = {0: (ButtonRange(1, 4))}
 
     def _parameter_touched(self, parameter):
         self._update_visualisation_view_data(self._adjustment_view_data)
@@ -69,7 +68,7 @@ class Chorus2DeviceComponent(DeviceComponentWithTrackColorViewData):
 
     @property
     def _configuration_view_data(self):
-        lfo_left, lfo_right = self._calculate_view_size(self.LFO_VISUALISATION_CONFIGURATION_IN_BANKS)
+        (lfo_left, lfo_right) = self._calculate_view_size(self.LFO_VISUALISATION_CONFIGURATION_IN_BANKS)
         return {'LfoLeft':lfo_left, 
          'LfoRight':lfo_right}
 

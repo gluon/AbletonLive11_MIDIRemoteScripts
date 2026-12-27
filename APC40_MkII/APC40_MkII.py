@@ -1,22 +1,20 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.ClipCreator import ClipCreator
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ClipCreator import ClipCreator as ClipCreator
 from _Framework.ComboElement import ComboElement, DoublePressElement, MultiElement
 from _Framework.ControlSurface import OptimizedControlSurface
-from _Framework.Layer import Layer
+from _Framework.Layer import Layer as Layer
 from _Framework.ModesComponent import AddLayerMode, DelayMode, ImmediateBehaviour, ModesComponent
 from _Framework.Resource import PrioritizedResource
-from _Framework.SessionRecordingComponent import SessionRecordingComponent
-from _Framework.SessionZoomingComponent import SessionZoomingComponent
+from _Framework.SessionRecordingComponent import SessionRecordingComponent as SessionRecordingComponent
+from _Framework.SessionZoomingComponent import SessionZoomingComponent as SessionZoomingComponent
 from _Framework.Util import recursive_map
-from _APC.APC import APC
+from _APC.APC import APC as APC
 from _APC.ControlElementUtils import make_button, make_encoder, make_pedal_button, make_ring_encoder, make_slider
-from _APC.DetailViewCntrlComponent import DetailViewCntrlComponent
-from _APC.DeviceBankButtonElement import DeviceBankButtonElement
-from _APC.DeviceComponent import DeviceComponent
-from _APC.SessionComponent import SessionComponent
+from _APC.DetailViewCntrlComponent import DetailViewCntrlComponent as DetailViewCntrlComponent
+from _APC.DeviceBankButtonElement import DeviceBankButtonElement as DeviceBankButtonElement
+from _APC.DeviceComponent import DeviceComponent as DeviceComponent
+from _APC.SessionComponent import SessionComponent as SessionComponent
 from _APC.SkinDefault import make_crossfade_button_skin, make_default_skin, make_rgb_skin, make_stop_button_skin
 from . import Colors
 from .BankToggleComponent import BankToggleComponent
@@ -180,7 +178,7 @@ class APC40_MkII(APC, OptimizedControlSurface):
         clip_color_table[16777215] = 119
         self._session.set_rgb_mode(clip_color_table, Colors.RGB_COLOR_TABLE)
         self._session_zoom = SessionZoomingComponent((self._session),
-          name='Session_Overview',
+          name="Session_Overview",
           enable_skinning=True,
           is_enabled=False,
           layer=Layer(button_matrix=(self._shifted_matrix),
@@ -206,20 +204,20 @@ class APC40_MkII(APC, OptimizedControlSurface):
           crossfade_buttons=(self._crossfade_buttons)))
         self._mixer.master_strip().layer = Layer(volume_control=(self._master_volume_control),
           select_button=(self._master_select_button))
-        self._encoder_mode = ModesComponent(name='Encoder_Mode', is_enabled=False)
+        self._encoder_mode = ModesComponent(name="Encoder_Mode", is_enabled=False)
         self._encoder_mode.default_behaviour = ImmediateBehaviour()
-        self._encoder_mode.add_mode('pan', [AddLayerMode(self._mixer, Layer(pan_controls=(self._mixer_encoders)))])
-        self._encoder_mode.add_mode('sends', [
+        self._encoder_mode.add_mode("pan", [AddLayerMode(self._mixer, Layer(pan_controls=(self._mixer_encoders)))])
+        self._encoder_mode.add_mode("sends", [
          AddLayerMode(self._mixer, Layer(send_controls=(self._mixer_encoders))),
          DelayMode(AddLayerMode(self._mixer, Layer(send_select_buttons=(self._send_select_buttons))))])
-        self._encoder_mode.add_mode('user', [AddLayerMode(self._mixer, Layer(user_controls=(self._mixer_encoders)))])
+        self._encoder_mode.add_mode("user", [AddLayerMode(self._mixer, Layer(user_controls=(self._mixer_encoders)))])
         self._encoder_mode.layer = Layer(pan_button=(self._pan_button),
           sends_button=(self._sends_button),
           user_button=(self._user_button))
-        self._encoder_mode.selected_mode = 'pan'
+        self._encoder_mode.selected_mode = "pan"
 
     def _create_transport(self):
-        self._transport = TransportComponent(name='Transport',
+        self._transport = TransportComponent(name="Transport",
           is_enabled=False,
           layer=Layer(shift_button=(self._shift_button),
           play_button=(self._play_button),
@@ -231,11 +229,10 @@ class APC40_MkII(APC, OptimizedControlSurface):
           nudge_down_button=(self._nudge_down_button),
           nudge_up_button=(self._nudge_up_button),
           tempo_encoder=(self._tempo_control)),
-          play_toggle_model_transform=(lambda v: v
-))
+          play_toggle_model_transform=(lambda v: v))
 
     def _create_device(self):
-        self._device = DeviceComponent(name='Device',
+        self._device = DeviceComponent(name="Device",
           is_enabled=False,
           layer=Layer(parameter_controls=(self._device_controls),
           bank_buttons=(self._device_bank_buttons),
@@ -246,16 +243,16 @@ class APC40_MkII(APC, OptimizedControlSurface):
           device_selection_follows_track_selection=True)
 
     def _create_view_control(self):
-        self._view_control = DetailViewCntrlComponent(name='View_Control',
+        self._view_control = DetailViewCntrlComponent(name="View_Control",
           is_enabled=False,
           layer=Layer(device_nav_left_button=(self._prev_device_button),
           device_nav_right_button=(self._next_device_button),
           device_clip_toggle_button=(self._clip_device_button),
           detail_toggle_button=(self._detail_view_button)))
-        self._view_control.device_clip_toggle_button.pressed_color = 'DefaultButton.On'
+        self._view_control.device_clip_toggle_button.pressed_color = "DefaultButton.On"
 
     def _create_quantization_selection(self):
-        self._quantization_selection = QuantizationComponent(name='Quantization_Selection',
+        self._quantization_selection = QuantizationComponent(name="Quantization_Selection",
           is_enabled=False,
           layer=Layer(quantization_buttons=(self._quantization_buttons)))
 
@@ -263,7 +260,7 @@ class APC40_MkII(APC, OptimizedControlSurface):
         record_button = MultiElement(self._session_record_button, self._foot_pedal_button.single_press)
         self._session_recording = SessionRecordingComponent((ClipCreator()),
           (self._view_control),
-          name='Session_Recording',
+          name="Session_Recording",
           is_enabled=False,
           layer=Layer(new_button=(self._foot_pedal_button.double_press),
           record_button=record_button,

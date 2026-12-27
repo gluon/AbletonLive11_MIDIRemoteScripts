@@ -1,13 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
 import Live
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
 from _Framework.ControlSurface import OptimizedControlSurface
 from _Framework.Dependency import inject
-from _Framework.IdentifiableControlSurface import IdentifiableControlSurface
+from _Framework.IdentifiableControlSurface import IdentifiableControlSurface as IdentifiableControlSurface
 from _Framework.InputControlElement import MIDI_CC_TYPE
-from _Framework.Layer import Layer
+from _Framework.Layer import Layer as Layer
 from _Framework.ModesComponent import AddLayerMode, ImmediateBehaviour, LayerMode
 from _Framework.Util import const, mixin, recursive_map
 from . import consts
@@ -59,32 +57,32 @@ class Launchpad_MK2(IdentifiableControlSurface, OptimizedControlSurface):
     def _create_controls(self):
         multi_button_channels = consts.USER_MODE_CHANNELS
         self._session_button_single = make_button(108,
-          0, 'Session_Mode_Button', msg_type=MIDI_CC_TYPE, is_modifier=True)
+          0, "Session_Mode_Button", msg_type=MIDI_CC_TYPE, is_modifier=True)
         self._session_button = FilteringMultiElement(([
-         self._session_button_single] + [make_button(108, channel, msg_type=MIDI_CC_TYPE, name=('Session_Mode_Button_ch_%d' % (channel,))) for channel in multi_button_channels]),
+         self._session_button_single] + [make_button(108, channel, msg_type=MIDI_CC_TYPE, name=("Session_Mode_Button_ch_%d" % (channel,))) for channel in multi_button_channels]),
           feedback_channels=[
          0])
-        self._user_1_button = FilteringMultiElement([make_button(109, channel, msg_type=MIDI_CC_TYPE, name=('User_1_Mode_Button_ch_%d' % (channel,))) for channel in (0, ) + multi_button_channels],
+        self._user_1_button = FilteringMultiElement([make_button(109, channel, msg_type=MIDI_CC_TYPE, name=("User_1_Mode_Button_ch_%d" % (channel,))) for channel in (0, ) + multi_button_channels],
           feedback_channels=[
          0, 5, 6, 7])
-        self._user_2_button = FilteringMultiElement([make_button(110, channel, msg_type=MIDI_CC_TYPE, name=('User_2_Mode_Button_ch_%d' % (channel,))) for channel in (0, ) + multi_button_channels],
+        self._user_2_button = FilteringMultiElement([make_button(110, channel, msg_type=MIDI_CC_TYPE, name=("User_2_Mode_Button_ch_%d" % (channel,))) for channel in (0, ) + multi_button_channels],
           feedback_channels=[
          0, 13, 14, 15])
-        self._mixer_button = FilteringMultiElement([make_button(111, channel, msg_type=MIDI_CC_TYPE, name=('Mixer_Mode_Button_ch_%d' % (channel,))) for channel in (0, ) + multi_button_channels],
+        self._mixer_button = FilteringMultiElement([make_button(111, channel, msg_type=MIDI_CC_TYPE, name=("Mixer_Mode_Button_ch_%d" % (channel,))) for channel in (0, ) + multi_button_channels],
           feedback_channels=[
          0])
-        self._up_button = make_button(104, 0, msg_type=MIDI_CC_TYPE, name='Up_Button')
-        self._down_button = make_button(105, 0, msg_type=MIDI_CC_TYPE, name='Down_Button')
-        self._left_button = make_button(106, 0, msg_type=MIDI_CC_TYPE, name='Left_Button')
+        self._up_button = make_button(104, 0, msg_type=MIDI_CC_TYPE, name="Up_Button")
+        self._down_button = make_button(105, 0, msg_type=MIDI_CC_TYPE, name="Down_Button")
+        self._left_button = make_button(106, 0, msg_type=MIDI_CC_TYPE, name="Left_Button")
         self._right_button = make_button(107,
-          0, msg_type=MIDI_CC_TYPE, name='Right_Button')
-        self._session_matrix_raw = [[make_button((col + offset), 0, name=('Session_Matrix_Button_%d_%d' % (col, row))) for col in range(consts.SESSION_WIDTH)] for row, offset in enumerate(range(81, 10, -10))]
+          0, msg_type=MIDI_CC_TYPE, name="Right_Button")
+        self._session_matrix_raw = [[make_button((col + offset), 0, name=("Session_Matrix_Button_%d_%d" % (col, row))) for col in range(consts.SESSION_WIDTH)] for row, offset in enumerate(range(81, 10, -10))]
         self._session_matrix = ButtonMatrixElement(rows=(self._session_matrix_raw),
-          name='Session_Matrix')
-        self._scene_launch_matrix_raw = [make_button(identifier, 0, name=('Scene_Launch_Button_%d' % (index,))) for index, identifier in enumerate(range(89, 18, -10))]
+          name="Session_Matrix")
+        self._scene_launch_matrix_raw = [make_button(identifier, 0, name=("Scene_Launch_Button_%d" % (index,))) for index, identifier in enumerate(range(89, 18, -10))]
         self._scene_launch_matrix = ButtonMatrixElement(rows=[
          self._scene_launch_matrix_raw],
-          name='Scene_Launch_Buttons')
+          name="Scene_Launch_Buttons")
         self._session_zoom_matrix = ButtonMatrixElement(rows=(recursive_map(partial(with_modifier, self._session_button_single), self._session_matrix_raw)))
         self._volume_reset_buttons = self._session_matrix.submatrix[:, :1]
         self._pan_reset_buttons = self._session_matrix.submatrix[:, 1:2]
@@ -107,27 +105,27 @@ class Launchpad_MK2(IdentifiableControlSurface, OptimizedControlSurface):
         self._create_user_controls()
 
     def _create_user_controls(self):
-        self._user_1_matrix = ButtonMatrixElement(rows=[[make_button(identifier, USER_1_CHANNEL, name=('User_1_Button_%d_%d' % (row_index, col_index))) for col_index, identifier in enumerate(row)] for row_index, row in enumerate(USER_1_MATRIX_IDENTIFIERS)],
-          name='User_1_Matrix')
+        self._user_1_matrix = ButtonMatrixElement(rows=[[make_button(identifier, USER_1_CHANNEL, name=("User_1_Button_%d_%d" % (row_index, col_index))) for col_index, identifier in enumerate(row)] for row_index, row in enumerate(USER_1_MATRIX_IDENTIFIERS)],
+          name="User_1_Matrix")
         self._user_1_arrow_buttons = ButtonMatrixElement(rows=[
-         [make_button(identifier, USER_1_CHANNEL, msg_type=MIDI_CC_TYPE, name=('User_1_Arrow_Button_%d' % (index,))) for index, identifier in enumerate(range(104, 108))]],
-          name='User_1_Arrow_Buttons')
-        self._user_1_side_buttons = ButtonMatrixElement(rows=[[make_button(identifier, USER_1_CHANNEL, name=('User_1_Side_Button_%d' % (index,)))] for index, identifier in enumerate(range(100, 108))],
-          name='User_1_Side_Buttons')
-        self._user_2_matrix = ButtonMatrixElement(rows=[[make_button((offset + col_index), USER_2_CHANNEL, name=('User_2_Button_%d_%d' % (col_index, row_index))) for col_index in range(8)] for row_index, offset in enumerate(range(81, 10, -10))],
-          name='User_2_Matrix')
+         [make_button(identifier, USER_1_CHANNEL, msg_type=MIDI_CC_TYPE, name=("User_1_Arrow_Button_%d" % (index,))) for index, identifier in enumerate(range(104, 108))]],
+          name="User_1_Arrow_Buttons")
+        self._user_1_side_buttons = ButtonMatrixElement(rows=[[make_button(identifier, USER_1_CHANNEL, name=("User_1_Side_Button_%d" % (index,)))] for index, identifier in enumerate(range(100, 108))],
+          name="User_1_Side_Buttons")
+        self._user_2_matrix = ButtonMatrixElement(rows=[[make_button((offset + col_index), USER_2_CHANNEL, name=("User_2_Button_%d_%d" % (col_index, row_index))) for col_index in range(8)] for row_index, offset in enumerate(range(81, 10, -10))],
+          name="User_2_Matrix")
         self._user_2_arrow_buttons = ButtonMatrixElement(rows=[
-         [make_button(identifier, USER_2_CHANNEL, msg_type=MIDI_CC_TYPE, name=('User_2_Arrow_Button_%d' % (index,))) for index, identifier in enumerate(range(104, 108))]],
-          name='User_2_Arrow_Buttons')
-        self._user_2_side_buttons = ButtonMatrixElement(rows=[[make_button(identifier, USER_2_CHANNEL, name=('User_2_Side_Button_%d' % (index,)))] for index, identifier in enumerate(range(89, 18, -10))],
-          name='User_2_Side_Buttons')
+         [make_button(identifier, USER_2_CHANNEL, msg_type=MIDI_CC_TYPE, name=("User_2_Arrow_Button_%d" % (index,))) for index, identifier in enumerate(range(104, 108))]],
+          name="User_2_Arrow_Buttons")
+        self._user_2_side_buttons = ButtonMatrixElement(rows=[[make_button(identifier, USER_2_CHANNEL, name=("User_2_Side_Button_%d" % (index,)))] for index, identifier in enumerate(range(89, 18, -10))],
+          name="User_2_Side_Buttons")
 
     def _create_session(self):
         self._session = SessionComponent(is_enabled=False,
           num_tracks=(self._session_matrix.width()),
           num_scenes=(self._session_matrix.height()),
           enable_skinning=True,
-          name='Session',
+          name="Session",
           is_root=True,
           layer=Layer(track_bank_left_button=(self._left_button),
           track_bank_right_button=(self._right_button),
@@ -152,7 +150,7 @@ class Launchpad_MK2(IdentifiableControlSurface, OptimizedControlSurface):
           num_tracks=(consts.SESSION_WIDTH),
           invert_mute_feedback=True,
           enable_skinning=True,
-          name='Mixer',
+          name="Mixer",
           is_root=True)
         self._session.set_mixer(self._mixer)
         self._mixer_home_page_layer = LayerMode(self._mixer, Layer(volume_reset_buttons=(self._volume_reset_buttons),
@@ -173,7 +171,7 @@ class Launchpad_MK2(IdentifiableControlSurface, OptimizedControlSurface):
     def _create_translating_mixer_background(self, translation_channel):
         return TranslatingBackgroundComponent(translation_channel=translation_channel,
           is_enabled=False,
-          name='Background',
+          name="Background",
           layer=Layer(stop_button=(self._stop_button),
           mute_buttons=(self._mute_button),
           solo_button=(self._solo_button),
@@ -182,46 +180,46 @@ class Launchpad_MK2(IdentifiableControlSurface, OptimizedControlSurface):
     def _create_modes(self):
         self._modes = NotifyingModesComponent(is_root=True)
         self._modes.default_behaviour = mixin(SkinableBehaviourMixin, ImmediateBehaviour)()
-        self._modes.add_mode('session_mode',
+        self._modes.add_mode("session_mode",
           [
          self._session, self._session_layer_mode],
           layout_byte=0,
           behaviour=(EnablingReenterBehaviour(self._session_zoom)))
-        self._modes.add_mode('user_1_mode', [], layout_byte=1)
-        self._modes.add_mode('user_2_mode', [], layout_byte=2)
-        self._modes.add_mode('volume_mode',
+        self._modes.add_mode("user_1_mode", [], layout_byte=1)
+        self._modes.add_mode("user_2_mode", [], layout_byte=2)
+        self._modes.add_mode("volume_mode",
           [
          self._session,
          self._create_translating_mixer_background(consts.VOLUME_MODE_CHANNEL),
          self._mixer_volume_layer],
           layout_byte=4,
-          groups=(set('mixer')))
-        self._modes.add_mode('pan_mode',
+          groups=(set("mixer")))
+        self._modes.add_mode("pan_mode",
           [
          self._session,
          self._create_translating_mixer_background(consts.PAN_MODE_CHANNEL),
          self._mixer_pan_layer],
           layout_byte=5,
-          groups=(set('mixer')))
-        self._modes.add_mode('send_a_mode',
+          groups=(set("mixer")))
+        self._modes.add_mode("send_a_mode",
           [
          self._session,
          self._create_translating_mixer_background(consts.SEND_A_MODE_CHANNEL),
          self._mixer_send_a_layer],
           layout_byte=6,
-          groups=(set('mixer')))
-        self._modes.add_mode('send_b_mode',
+          groups=(set("mixer")))
+        self._modes.add_mode("send_b_mode",
           [
          self._session,
          self._create_translating_mixer_background(consts.SEND_B_MODE_CHANNEL),
          self._mixer_send_b_layer],
           layout_byte=7,
-          groups=(set('mixer')))
-        self._modes.add_mode('mixer_mode',
+          groups=(set("mixer")))
+        self._modes.add_mode("mixer_mode",
           [
          self._session, self._stop_clip_layer_mode, self._mixer_home_page_layer],
           layout_byte=3,
-          groups=(set('mixer')))
+          groups=(set("mixer")))
         self._modes.layer = Layer(session_mode_button=(self._session_button),
           user_1_mode_button=(self._user_1_button),
           user_2_mode_button=(self._user_2_button),
@@ -230,7 +228,7 @@ class Launchpad_MK2(IdentifiableControlSurface, OptimizedControlSurface):
           pan_mode_button=(self._pan_button),
           send_a_mode_button=(self._send_a_button),
           send_b_mode_button=(self._send_b_button))
-        self._modes.selected_mode = 'session_mode'
+        self._modes.selected_mode = "session_mode"
 
     def _switch_layout(self, layout_byte):
         if layout_byte != self._last_sent_layout_byte:

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.components import ClipSlotComponent as ClipSlotComponentBase
 from ableton.v2.control_surface.control import ButtonControl, TextDisplayControl
@@ -10,7 +9,7 @@ class ClipSlotComponent(ClipSlotComponentBase):
 
     def __init__(self, *a, **k):
         (super(ClipSlotComponent, self).__init__)(*a, **k)
-        self._empty_slot_with_stop_button_color = 'Session.ClipEmptyWithStopButton'
+        self._empty_slot_with_stop_button_color = "Session.ClipEmptyWithStopButton"
         view = self.song.view
         self._ClipSlotComponent__on_selected_scene_changed.subject = view
         self._ClipSlotComponent__on_selected_track_changed.subject = view
@@ -24,7 +23,7 @@ class ClipSlotComponent(ClipSlotComponentBase):
         super(ClipSlotComponent, self).set_select_button(button)
         self._ClipSlotComponent__on_select_button_value.subject = button
 
-    @listens('value')
+    @listens("value")
     def __on_select_button_value(self, value):
         self._update_clip_color_control()
 
@@ -56,29 +55,28 @@ class ClipSlotComponent(ClipSlotComponentBase):
             return self._empty_slot_with_stop_button_color
         return self._empty_slot_color
 
-    @listens('name')
+    @listens("name")
     def __on_clip_name_changed(self):
         self._update_clip_name_display()
 
-    @listens('selected_scene')
+    @listens("selected_scene")
     def __on_selected_scene_changed(self):
         self._update_clip_color_control()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_clip_color_control()
 
     def _update_clip_name_display(self):
         clip_slot = self._clip_slot
-        self.clip_name_display[0] = clip_slot.clip.name if (liveobj_valid(clip_slot)) and (self.has_clip()) else ''
+        self.clip_name_display[0] = clip_slot.clip.name if (liveobj_valid(clip_slot)) and (self.has_clip()) else ""
 
     def _update_clip_color_control(self):
-        color_to_send = 'DefaultButton.Off'
+        color_to_send = "DefaultButton.Off"
         clip_slot = self._clip_slot
         if liveobj_valid(clip_slot):
             if self.has_clip():
-                color_to_send = 'Session.ClipSelected' if (self.select_button_is_pressed) and (clip_slot == self.song.view.highlighted_clip_slot) else (clip_slot.clip.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET)
-            else:
-                if clip_slot.color != None:
-                    color_to_send = clip_slot.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET
+                color_to_send = "Session.ClipSelected" if (self.select_button_is_pressed) and (clip_slot == self.song.view.highlighted_clip_slot) else (clip_slot.clip.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET)
+            elif clip_slot.color != None:
+                color_to_send = clip_slot.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET
         self.clip_color_control.color = color_to_send

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map
 from past.utils import old_div
 import Live
 from ableton.v2.base import clamp, liveobj_valid, task
@@ -52,8 +50,7 @@ class AutomationComponent(DeviceParameterComponent):
         return self._parameter_infos_to_use()
 
     def _parameter_infos_to_use(self):
-        return list(map(lambda info: info if self.parameter_is_automateable(info.parameter if info else None) else None
-, self._parameter_provider.parameters))
+        return list(map((lambda info: info if self.parameter_is_automateable(info.parameter if info else None) else None), self._parameter_provider.parameters))
 
     @property
     def can_automate_parameters(self):
@@ -74,9 +71,9 @@ class AutomationComponent(DeviceParameterComponent):
 
     def parameter_to_string(self, parameter):
         if not parameter:
-            return ''
+            return ""
         if len(self._selected_time) == 0:
-            return '-'
+            return "-"
         return parameter.str_for_value(self.parameter_to_value(parameter))
 
     def parameter_to_value(self, parameter):
@@ -111,7 +108,7 @@ class AutomationComponent(DeviceParameterComponent):
             if liveobj_valid(envelope):
                 if param.automation_state == AutomationState.overridden:
                     param.re_enable_automation()
-                for time_index, time_range in enumerate(self.selected_time):
+                for (time_index, time_range) in enumerate(self.selected_time):
                     self._insert_step(time_range, time_index, index, envelope, value)
 
             self._update_parameter_values()
@@ -131,7 +128,7 @@ class AutomationComponent(DeviceParameterComponent):
                 parameters = self.parameters
                 for step in self.selected_time:
                     step_parameter_floats = []
-                    for index, param in enumerate(parameters):
+                    for (index, param) in enumerate(parameters):
                         if param is None:
                             value = 0.0
                         else:

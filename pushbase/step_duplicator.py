@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from functools import partial
 from ableton.v2.base import liveobj_valid, nop
 from ableton.v2.control_surface import Component
@@ -12,9 +10,8 @@ def get_transposition_amount(source_step, destination_step):
     transposition = destination_step[0] - source_step[0]
     if ALL_NOTES == source_step[0]:
         transposition = 0
-    else:
-        if destination_step[0] == ALL_NOTES:
-            transposition = source_step[0]
+    elif destination_step[0] == ALL_NOTES:
+        transposition = source_step[0]
     return transposition
 
 
@@ -103,8 +100,9 @@ class StepDuplicatorComponent(Component, Messenger):
             message = MessageBoxText.CANNOT_PASTE_FROM_STEP_TO_PAGE if destination_step[4] else MessageBoxText.CANNOT_PASTE_FROM_PAGE_TO_STEP
         loop_start = destination_step[1]
         loop_end = loop_start + self._source_step[2]
-        if destination_step[4] and (not loop_start >= self._clip.loop_start or not loop_end <= self._clip.loop_end):
-            set_loop(self._clip, loop_start, loop_end)
+        if destination_step[4]:
+            if not (loop_start >= self._clip.loop_start and loop_end <= self._clip.loop_end):
+                set_loop(self._clip, loop_start, loop_end)
         self._notification_reference = self.show_notification(message)
         self._source_step = None
 

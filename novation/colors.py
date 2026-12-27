@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from ableton.v2.control_surface.elements import AnimatedColor, Color
 BLINK_CHANNEL = 1
 PULSE_CHANNEL = 2

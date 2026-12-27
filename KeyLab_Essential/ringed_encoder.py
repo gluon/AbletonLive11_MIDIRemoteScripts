@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, round
 from past.utils import old_div
 import Live
 from ableton.v2.control_surface import MIDI_CC_TYPE, CompoundElement

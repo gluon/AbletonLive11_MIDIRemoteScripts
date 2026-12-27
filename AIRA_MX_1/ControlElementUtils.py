@@ -1,11 +1,10 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Framework.Resource import PrioritizedResource
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ComboElement import ComboElement as ComboElement
 from _Framework.Dependency import depends
-from _Framework.InputControlElement import MIDI_NOTE_TYPE, MIDI_CC_TYPE
-from _Framework.ComboElement import ComboElement
-from _Framework.ButtonElement import ButtonElement
-from _Framework.EncoderElement import EncoderElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
+from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
+from _Framework.Resource import PrioritizedResource
 
 @depends(skin=None)
 def make_button(name, identifier, channel=0, msg_type=MIDI_NOTE_TYPE, is_momentary=True, is_modifier=False, skin=None):
@@ -25,4 +24,4 @@ def make_encoder(name, identifier, channel=0):
 
 def with_modifier(control, modifier):
     return ComboElement(control,
-      modifiers=[modifier], name=(control.name + '_With_Modifier'))
+      modifiers=[modifier], name=(control.name + "_With_Modifier"))

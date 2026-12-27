@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import listens
 from ableton.v2.control_surface import components
 from ableton.v2.control_surface.elements import DisplayDataSource
@@ -89,7 +87,7 @@ class SpecialMixerComponent(components.MixerComponent):
             sends = self._pan_send_index - 1
             self.set_send_controls([(None, ) * sends + (ctl,) for ctl in controls or []])
 
-    @listens('visible_tracks')
+    @listens("visible_tracks")
     def _on_track_list_changed(self):
         self._update_pan_sends()
 
@@ -116,7 +114,7 @@ class SpecialMixerComponent(components.MixerComponent):
             sources = [strip.track_parameter_graphic_sources(parameter) for strip in self._channel_strips]
             display.set_data_sources(sources)
 
-    @listens('value')
+    @listens("value")
     def _on_pan_send_value(self, value):
         if not self._pan_send_toggle_skip and self.is_enabled() and (value or not self._pan_send_toggle.is_momentary()):
             self._pan_send_index += 1
@@ -132,7 +130,7 @@ class SpecialMixerComponent(components.MixerComponent):
         if len(self.song.tracks) == 0 or self._pan_send_index > len(self.song.tracks[0].mixer_device.sends):
             self._pan_send_index = 0
 
-    @listens('selected_track.name')
+    @listens("selected_track.name")
     def _on_selected_track_name_changed(self):
         self._update_selected_track_name()
 

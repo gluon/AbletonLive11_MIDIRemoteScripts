@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import chain
 import Live
-from _Framework.ChannelStripComponent import ChannelStripComponent
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
 from .ConfigurableButtonElement import ConfigurableButtonElement
 
 class DefChannelStripComponent(ChannelStripComponent):
@@ -117,16 +115,14 @@ class DefChannelStripComponent(ChannelStripComponent):
                         if not sends[0].value_has_listener(self._on_send1_changed):
                             sends[0].add_value_listener(self._on_send1_changed)
                         self._on_send1_changed()
-                    else:
-                        if self._default_send1_button != None:
-                            self._default_send1_button.turn_off()
+                    elif self._default_send1_button != None:
+                        self._default_send1_button.turn_off()
                     if len(sends) > 1:
                         if not sends[1].value_has_listener(self._on_send2_changed):
                             sends[1].add_value_listener(self._on_send2_changed)
                         self._on_send2_changed()
-                    else:
-                        if self._default_send2_button != None:
-                            self._default_send2_button.turn_off()
+                    elif self._default_send2_button != None:
+                        self._default_send2_button.turn_off()
                     self._on_volume_changed()
                     self._on_panning_changed()
                 else:
@@ -166,15 +162,15 @@ class DefChannelStripComponent(ChannelStripComponent):
                 panning.value = panning.default_value
 
     def _default_send1_value(self, value):
-        if not self.is_enabled() and self._track != None or len(self._track.mixer_device.sends) > 0:
-            if not (value != 0 or self._default_send1_button.is_momentary()):
+        if (self.is_enabled() and (self._track != None) and (len(self._track.mixer_device.sends) > 0)):
+            if ((value != 0) or (not self._default_send1_button.is_momentary())):
                 send1 = self._track.mixer_device.sends[0]
                 if send1.is_enabled:
                     send1.value = send1.default_value
 
     def _default_send2_value(self, value):
-        if not self.is_enabled() and self._track != None or len(self._track.mixer_device.sends) > 1:
-            if not (value != 0 or self._default_send2_button.is_momentary()):
+        if (self.is_enabled() and (self._track != None) and (len(self._track.mixer_device.sends) > 1)):
+            if ((value != 0) or (not self._default_send2_button.is_momentary())):
                 send2 = self._track.mixer_device.sends[1]
                 if send2.is_enabled:
                     send2.value = send2.default_value

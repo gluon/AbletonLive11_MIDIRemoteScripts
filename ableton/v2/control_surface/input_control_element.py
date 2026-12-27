@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import contextlib, logging
 from ..base import Disconnectable, Event, Signal, const, depends, in_range, liveobj_valid, nop, task
 from . import midi
@@ -117,7 +115,7 @@ class InputControlElement(NotifyingControlElement):
         reset_state = nop
 
     __events__ = (
-     Event(name='value', signal=InputSignal, override=True),)
+     Event(name="value", signal=InputSignal, override=True),)
     _input_signal_listener_count = 0
     num_delayed_messages = 1
     allow_receiving_chunks = False
@@ -175,6 +173,9 @@ class InputControlElement(NotifyingControlElement):
 
     def message_map_mode(self):
         raise NotImplementedError
+
+    def max_value(self):
+        return self._max_value
 
     @property
     def mapping_sensitivity(self):
@@ -269,7 +270,7 @@ class InputControlElement(NotifyingControlElement):
         forwarding_should_be_installed = self._script_forwarding in (
          ScriptForwarding.exclusive,
          ScriptForwarding.non_consuming)
-        return forwarding_should_be_installed and (self._input_signal_listener_count > 0) or (self._report_input)
+        return forwarding_should_be_installed and self._input_signal_listener_count > 0 or self._report_input
 
     def begin_gesture(self):
         if self._parameter_to_map_to:
@@ -304,34 +305,27 @@ class InputControlElement(NotifyingControlElement):
         status_byte = channel
         if self._msg_type == MIDI_NOTE_TYPE:
             status_byte += midi.NOTE_ON_STATUS
+        elif self._msg_type == MIDI_CC_TYPE:
+            status_byte += midi.CC_STATUS
+        elif self._msg_type == MIDI_PB_TYPE:
+            status_byte += midi.PB_STATUS
         else:
-            if self._msg_type == MIDI_CC_TYPE:
-                status_byte += midi.CC_STATUS
-            else:
-                if self._msg_type == MIDI_PB_TYPE:
-                    status_byte += midi.PB_STATUS
-                else:
-                    raise NotImplementedError
+            raise NotImplementedError
         return status_byte
 
     def identifier_bytes(self):
-        if self._msg_type == MIDI_PB_TYPE:
+        if (self._msg_type == MIDI_PB_TYPE):
             return ((self._status_byte(self._msg_channel),),)
-        if self._msg_type == MIDI_SYSEX_TYPE:
-            return (self.message_sysex_identifier(),)
-        if self._msg_type == MIDI_NOTE_TYPE:
-            return (
-             (
-              self._status_byte(self._msg_channel), self.message_identifier()),
-             (
-              self._status_byte(self._msg_channel) - 16, self.message_identifier()))
-        return (
-         (
-          self._status_byte(self._msg_channel), self.message_identifier()),)
+        else:
+            if (self._msg_type == MIDI_SYSEX_TYPE):
+                return (self.message_sysex_identifier(),)
+            if (self._msg_type == MIDI_NOTE_TYPE):
+                return ((self._status_byte(self._msg_channel), self.message_identifier()), ((self._status_byte(self._msg_channel) - 16), self.message_identifier()))
+            return ((self._status_byte(self._msg_channel), self.message_identifier()),)
 
     def _send_delayed_messages(self):
         self.clear_send_cache()
-        for value, channel in self._delayed_messages:
+        for (value, channel) in self._delayed_messages:
             self._do_send_value(value, channel=channel)
 
         self._delayed_messages[:] = []
@@ -374,7 +368,7 @@ class InputControlElement(NotifyingControlElement):
         self.release_parameter()
 
     def receive_value(self, value):
-        value = getattr(value, 'midi_value', value)
+        value = getattr(value, "midi_value", value)
         self._verify_value(value)
         self._last_sent_message = None
         self.notify_value(value)
@@ -396,17 +390,16 @@ class InputControlElement(NotifyingControlElement):
 
     def _report_value(self, value, is_input):
         self._verify_value(value)
-        message = '('
+        message = "("
         if self._msg_type == MIDI_NOTE_TYPE:
-            message += 'Note ' + str(self._msg_identifier) + ', '
+            message += "Note " + str(self._msg_identifier) + ", "
+        elif self._msg_type == MIDI_CC_TYPE:
+            message += "CC " + str(self._msg_identifier) + ", "
         else:
-            if self._msg_type == MIDI_CC_TYPE:
-                message += 'CC ' + str(self._msg_identifier) + ', '
-            else:
-                message += 'PB '
-        message += 'Chan. ' + str(self._msg_channel)
-        message += ') '
-        message += 'received value ' if is_input else 'sent value '
+            message += "PB "
+        message += "Chan. " + str(self._msg_channel)
+        message += ") "
+        message += "received value " if is_input else "sent value "
         message += str(value)
         logger.debug(message)
 

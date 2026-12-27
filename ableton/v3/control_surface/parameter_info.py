@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface import ParameterInfo as ParameterInfoBase
-from ..base import liveobj_valid
+from ..live import liveobj_valid
 
 class ParameterInfo(ParameterInfoBase):
 
@@ -9,3 +8,9 @@ class ParameterInfo(ParameterInfoBase):
         if liveobj_valid(parameter):
             if name is not None:
                 parameter.display_name = name
+
+    @property
+    def original_name(self):
+        if liveobj_valid(self.parameter):
+            return self.parameter.original_name
+        return ""

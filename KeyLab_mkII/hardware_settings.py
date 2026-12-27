@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from KeyLab_Essential import sysex
 from KeyLab_Essential.hardware_settings import HardwareSettingsComponent as HardwareSettingsComponentBase
 

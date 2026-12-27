@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
 from ...base import const, in_range, product, slicer, to_slice
 from ..compound_element import CompoundElement
 
@@ -25,7 +23,7 @@ class ButtonMatrixElement(CompoundElement):
     def add_row(self, buttons):
         self._buttons.append([None] * len(buttons))
         self._orig_buttons.append(buttons)
-        for index, button in enumerate(buttons):
+        for (index, button) in enumerate(buttons):
             self._button_coordinates[button] = (
              index, len(self._buttons) - 1)
             self.register_control_element(button)
@@ -67,7 +65,7 @@ class ButtonMatrixElement(CompoundElement):
                 button.reset()
 
     def __iter__(self):
-        for j, i in product(range(self.height()), range(self.width())):
+        for (j, i) in product(range(self.height()), range(self.width())):
             button = self.get_button(j, i)
             yield button
 
@@ -75,31 +73,32 @@ class ButtonMatrixElement(CompoundElement):
         if isinstance(index, slice):
             indices = index.indices(len(self))
             return list(map(self._do_get_item, range(*indices)))
-        if index < 0:
-            index += len(self)
-        return self._do_get_item(index)
+        else:
+            if (index < 0):
+                index += len(self)
+            return self._do_get_item(index)
 
     def _do_get_item(self, index):
-        row, col = divmod(index, self.width())
+        (row, col) = divmod(index, self.width())
         return self.get_button(row, col)
 
     def __len__(self):
         return self.width() * self.height()
 
     def iterbuttons(self):
-        for j, i in product(range(self.height()), range(self.width())):
+        for (j, i) in product(range(self.height()), range(self.width())):
             button = self.get_button(j, i)
             yield (button, (i, j))
 
     def on_nested_control_element_value(self, value, sender):
-        x, y = self._button_coordinates[sender]
-        is_momentary = getattr(sender, 'is_momentary', const(None))()
+        (x, y) = self._button_coordinates[sender]
+        is_momentary = getattr(sender, "is_momentary", const(None))()
         self.notify_value(value, x, y, is_momentary)
 
     def on_nested_control_element_received(self, control):
-        x, y = self._button_coordinates[control]
+        (x, y) = self._button_coordinates[control]
         self._buttons[y][x] = control
 
     def on_nested_control_element_lost(self, control):
-        x, y = self._button_coordinates[control]
+        (x, y) = self._button_coordinates[control]
         self._buttons[y][x] = None

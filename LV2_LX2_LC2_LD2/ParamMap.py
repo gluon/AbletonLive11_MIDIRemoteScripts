@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 import Live
 
 class Callable(object):
@@ -13,7 +11,7 @@ class Callable(object):
 
 class ParamMap(object):
     __module__ = __name__
-    __doc__ = 'Class to help with device mapping'
+    __doc__ = "Class to help with device mapping"
 
     def __init__(self, parent):
         ParamMap.realinit(self, parent)

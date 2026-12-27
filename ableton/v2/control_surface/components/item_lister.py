@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, zip
 from ...base import EventObject, forward_property, listenable_property, listens, liveobj_valid
 from .. import Component
 from ..control import ButtonControl, control_list
@@ -11,8 +9,8 @@ class SimpleItemSlot(EventObject):
         self._item = item
         self._name = name
         self._nesting_level = nesting_level
-        self._SimpleItemSlot__on_name_changed.subject = self._item if getattr(self._item, 'name_has_listener', None) else None
-        self._SimpleItemSlot__on_color_index_changed.subject = self._item if getattr(self._item, 'color_index_has_listener', None) else None
+        self._SimpleItemSlot__on_name_changed.subject = self._item if getattr(self._item, "name_has_listener", None) else None
+        self._SimpleItemSlot__on_color_index_changed.subject = self._item if getattr(self._item, "color_index_has_listener", None) else None
 
     @listenable_property
     def name(self):
@@ -28,14 +26,14 @@ class SimpleItemSlot(EventObject):
 
     @listenable_property
     def color_index(self):
-        return getattr(self._item, 'color_index', -1)
+        return getattr(self._item, "color_index", -1)
 
-    @listens('name')
+    @listens("name")
     def __on_name_changed(self):
         self.notify_name()
         self._name = self._item.name
 
-    @listens('color_index')
+    @listens("color_index")
     def __on_color_index_changed(self):
         self.notify_color_index()
 
@@ -55,7 +53,7 @@ class ItemSlot(SimpleItemSlot):
     def __hash__(self):
         return hash(self._item)
 
-    _live_ptr = forward_property('_item')('_live_ptr')
+    _live_ptr = forward_property("_item")("_live_ptr")
 
 
 class ItemProvider(EventObject):
@@ -140,7 +138,7 @@ class ItemListerComponentBase(Component):
     def _create_slot(self, index, item, nesting_level):
         return ItemSlot(item=item, nesting_level=nesting_level)
 
-    @listens('items')
+    @listens("items")
     def __on_items_changed(self):
         self.update_items()
         self._on_items_changed()
@@ -151,7 +149,7 @@ class ItemListerComponentBase(Component):
 
 class ScrollComponent(Component):
     __events__ = ('scroll', )
-    button = ButtonControl(color='ItemNavigation.ItemNotSelected', repeat=True)
+    button = ButtonControl(color="ItemNavigation.ItemNotSelected", repeat=True)
 
     @button.pressed
     def button(self, button):
@@ -162,12 +160,12 @@ class ScrollOverlayComponent(Component):
 
     def __init__(self, *a, **k):
         (super(ScrollOverlayComponent, self).__init__)(*a, **k)
-        self._scroll_left_component, self._scroll_right_component = self.add_children(ScrollComponent(is_enabled=False), ScrollComponent(is_enabled=False))
+        (self._scroll_left_component, self._scroll_right_component) = self.add_children(ScrollComponent(is_enabled=False), ScrollComponent(is_enabled=False))
         self._ScrollOverlayComponent__on_scroll_left.subject = self._scroll_left_component
         self._ScrollOverlayComponent__on_scroll_right.subject = self._scroll_right_component
 
-    scroll_left_layer = forward_property('_scroll_left_component')('layer')
-    scroll_right_layer = forward_property('_scroll_right_component')('layer')
+    scroll_left_layer = forward_property("_scroll_left_component")("layer")
+    scroll_right_layer = forward_property("_scroll_right_component")("layer")
 
     def can_scroll_left(self):
         raise NotImplementedError
@@ -186,11 +184,11 @@ class ScrollOverlayComponent(Component):
             self._scroll_left_component.set_enabled(self.can_scroll_left())
             self._scroll_right_component.set_enabled(self.can_scroll_right())
 
-    @listens('scroll')
+    @listens("scroll")
     def __on_scroll_left(self):
         self.scroll_left()
 
-    @listens('scroll')
+    @listens("scroll")
     def __on_scroll_right(self):
         self.scroll_right()
 
@@ -201,9 +199,9 @@ class ScrollOverlayComponent(Component):
 
 
 class ItemListerComponent(ItemListerComponentBase):
-    color_class_name = 'ItemNavigation'
+    color_class_name = "ItemNavigation"
     select_buttons = control_list(ButtonControl,
-      unavailable_color=(color_class_name + '.NoItem'))
+      unavailable_color=(color_class_name + ".NoItem"))
 
     def __init__(self, *a, **k):
         (super(ItemListerComponent, self).__init__)(*a, **k)
@@ -215,16 +213,16 @@ class ItemListerComponent(ItemListerComponentBase):
         self._ItemListerComponent__on_items_changed.subject = self
         self._ItemListerComponent__on_selection_changed.subject = self._item_provider
 
-    scroll_left_layer = forward_property('_scroll_overlay')('scroll_left_layer')
-    scroll_right_layer = forward_property('_scroll_overlay')('scroll_right_layer')
+    scroll_left_layer = forward_property("_scroll_overlay")("scroll_left_layer")
+    scroll_right_layer = forward_property("_scroll_overlay")("scroll_right_layer")
 
-    @listens('items')
+    @listens("items")
     def __on_items_changed(self):
         self.select_buttons.control_count = len(self.items)
         self._update_button_colors()
         self._scroll_overlay.update_scroll_buttons()
 
-    @listens('selected_item')
+    @listens("selected_item")
     def __on_selection_changed(self):
         self._on_selection_changed()
 
@@ -236,13 +234,13 @@ class ItemListerComponent(ItemListerComponentBase):
 
     def _update_button_colors(self):
         selected_item = self._item_provider.selected_item
-        for button, item in zip(self.select_buttons, self.items):
+        for (button, item) in zip(self.select_buttons, self.items):
             button.color = self._color_for_button(button.index, self._items_equal(item, selected_item))
 
     def _color_for_button(self, button_index, is_selected):
         if is_selected:
-            return self.color_class_name + '.ItemSelected'
-        return self.color_class_name + '.ItemNotSelected'
+            return self.color_class_name + ".ItemSelected"
+        return self.color_class_name + ".ItemNotSelected"
 
     @select_buttons.pressed
     def select_buttons(self, button):

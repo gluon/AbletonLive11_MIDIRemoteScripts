@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems
 from collections import namedtuple
 from contextlib import contextmanager
 from functools import partial
@@ -97,8 +95,7 @@ class BoundListWrapper(EventObject, SimpleWrapper):
 
     def _connect(self, parent_object, name):
         if has_event(parent_object, name):
-            slot = AdapterAwareSlot(parent_object, lambda *a: self._update_list()
-, name)
+            slot = AdapterAwareSlot(parent_object, (lambda *a: self._update_list()), name)
             slot.connect()
             self.register_slot(slot)
 
@@ -140,7 +137,7 @@ class BoundObjectWrapper(EventObject, SimpleWrapper):
         if self._value is not None:
             if self._value.is_valid():
                 res = {}
-                for name, wrapper in iteritems(self.values):
+                for (name, wrapper) in self.values.items():
                     res[name] = wrapper.to_json()
 
                 return res
@@ -214,7 +211,7 @@ class NotifyingList(WrapperBase):
         return [i.get() for i in self.data]
 
     def __repr__(self):
-        return '<%s %r>' % (self.__class__.__name__, self.data)
+        return "<%s %r>" % (self.__class__.__name__, self.data)
 
     def __setitem__(self, index, value):
         if not isinstance(index, slice):
@@ -253,11 +250,11 @@ class ModelMixin(WrapperBase):
     def __init__(self, *a, **k):
         (super(ModelMixin, self).__init__)(*a, **k)
         self.data = {}
-        for name, wrapper in iteritems(self.wrappers):
+        for (name, wrapper) in self.wrappers.items():
             value = self.default_data[name]
             self.data[name] = wrapper(value, notifier=(self._notifier.step(name)))
 
-        for name, child in iteritems(self.children):
+        for (name, child) in self.children.items():
             self.data[name] = child(notifier=(self._notifier.step(name)))
 
     def disconnect(self):
@@ -266,7 +263,7 @@ class ModelMixin(WrapperBase):
             child.disconnect()
 
     def to_json(self):
-        return dict(((name, obj.to_json()) for name, obj in iteritems(self.data)))
+        return dict(((name, obj.to_json()) for (name, obj) in self.data.items()))
 
     def get(self):
         return self
@@ -280,7 +277,7 @@ def make_bound_child_wrapper(name=None, wrapper=None):
     return partial(apply_wrapper, name=name, wrapper=wrapper)
 
 
-ClassInfo = namedtuple('ClassInfo', ['class_','d','default_data','wrappers','children'])
+ClassInfo = namedtuple("ClassInfo", ["class_","d","default_data","wrappers","children"])
 
 @contextmanager
 def pushpop(collection, item):
@@ -317,7 +314,7 @@ class BindingModelVisitor(ModelVisitor):
                 super(BindingModelVisitor, self).visit_binding_class(class_)
                 self._decl2class[class_] = partial(BoundObjectWrapper,
                   wrappers=(ci.wrappers),
-                  adapter=(class_.__dict__.get('ADAPTER', ModelAdapter)))
+                  adapter=(class_.__dict__.get("ADAPTER", ModelAdapter)))
                 self._name2class[class_.__name__] = self._decl2class[class_]
         return self._decl2class[class_]
 
@@ -403,10 +400,10 @@ class ViewModelVisitor(ModelVisitor):
     def visit_viewmodel_class(self, class_):
         with self(ClassInfo(class_=class_, d={}, default_data={}, wrappers={}, children={})) as ci:
             super(ViewModelVisitor, self).visit_viewmodel_class(class_)
-            ci.d['default_data'] = ci.default_data
-            ci.d['wrappers'] = ci.wrappers
-            ci.d['children'] = ci.children
-            generated_class = type(str('P2' + class_.__name__), (ModelMixin,), ci.d)
+            ci.d["default_data"] = ci.default_data
+            ci.d["wrappers"] = ci.wrappers
+            ci.d["children"] = ci.children
+            generated_class = type(str("P2" + class_.__name__), (ModelMixin,), ci.d)
             self._decl2class[class_] = generated_class
             return generated_class
 
@@ -469,9 +466,8 @@ class ModelFingerprintVisitor(ModelVisitor):
     @property
     def fingerprint(self):
         if self._fingerprint is None:
-            self._fingerprint = ';'.join(('%s(%s)' % (classname, ','.join(property_prints)) for classname, property_prints in sorted((iteritems(self._class2proplist)),
-              key=(lambda item: item[0]
-))))
+            self._fingerprint = ";".join(("%s(%s)" % (classname, ",".join(property_prints)) for (classname, property_prints) in sorted((self._class2proplist.items()),
+              key=(lambda item: item[0]))))
         return self._fingerprint
 
     def visit_class(self, class_):
@@ -480,35 +476,35 @@ class ModelFingerprintVisitor(ModelVisitor):
             self._class2proplist[class_.__name__] = property_prints
 
     def visit_id_property(self, *_a):
-        self.property_prints.append('id')
+        self.property_prints.append("id")
 
     def visit_value_property(self, name, decl):
         super(ModelFingerprintVisitor, self).visit_value_property(name, decl)
-        self.property_prints.append('%s:%s' % (name, decl.property_type.__name__))
+        self.property_prints.append("%s:%s" % (name, decl.property_type.__name__))
 
     def visit_view_model_property(self, name, decl):
         super(ModelFingerprintVisitor, self).visit_view_model_property(name, decl)
-        self.property_prints.append('%s:%s' % (name, decl.property_type.__name__))
+        self.property_prints.append("%s:%s" % (name, decl.property_type.__name__))
 
     def visit_value_list_property(self, name, decl, property_type):
         super(ModelFingerprintVisitor, self).visit_value_list_property(name, decl, property_type)
-        self.property_prints.append('%s:listof(%s)' % (name, property_type.__name__))
+        self.property_prints.append("%s:listof(%s)" % (name, property_type.__name__))
 
     def visit_list_model_property(self, name, decl, property_type):
         super(ModelFingerprintVisitor, self).visit_list_model_property(name, decl, property_type)
-        self.property_prints.append('%s:listmodel(%s)' % (name, property_type.__name__))
+        self.property_prints.append("%s:listmodel(%s)" % (name, property_type.__name__))
 
     def visit_complex_list_property(self, name, decl, value_type):
         super(ModelFingerprintVisitor, self).visit_complex_list_property(name, decl, value_type)
-        self.property_prints.append('%s:listof(%s)' % (name, value_type.__name__))
+        self.property_prints.append("%s:listof(%s)" % (name, value_type.__name__))
 
     def visit_binding_property(self, name, decl):
         super(ModelFingerprintVisitor, self).visit_binding_property(name, decl)
-        self.property_prints.append('%s:%s' % (name, decl.property_type.__name__))
+        self.property_prints.append("%s:%s" % (name, decl.property_type.__name__))
 
 
 def generate_model_fingerprint(cls):
-    return md5(ModelFingerprintVisitor(cls).fingerprint.encode('utf-8')).hexdigest()
+    return md5(ModelFingerprintVisitor(cls).fingerprint.encode("utf-8")).hexdigest()
 
 
 def generate_mrs_model(cls):

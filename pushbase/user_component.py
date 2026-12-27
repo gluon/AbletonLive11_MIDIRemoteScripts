@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens, task
 from ableton.v2.control_surface import Component
 from . import sysex
@@ -48,8 +47,7 @@ class UserComponentBase(Component):
     def _do_apply_mode(self, mode):
         self.notify_before_mode_sent(mode)
         if self.defer_sysex_sending:
-            self._tasks.add(task.sequence(task.delay(1), task.run(lambda: self._send_mode_change(mode)
-)))
+            self._tasks.add(task.sequence(task.delay(1), task.run(lambda: self._send_mode_change(mode))))
         else:
             self._send_mode_change(mode)
 
@@ -58,7 +56,7 @@ class UserComponentBase(Component):
         self._value_control.send_value((mode,))
         self.notify_after_mode_sent(mode)
 
-    @listens('value')
+    @listens("value")
     def __on_value(self, value):
         mode = value[0]
         self._selected_mode = mode

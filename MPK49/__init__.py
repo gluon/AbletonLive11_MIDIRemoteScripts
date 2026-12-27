@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Generic.GenericScript import GenericScript
+from _Generic.GenericScript import GenericScript as GenericScript
 from .config import *
 
 def create_instance(c_instance):
@@ -10,9 +9,9 @@ def create_instance(c_instance):
 from _Framework.Capabilities import *
 
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: controller_id(vendor_id=2536,
+    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=2536,
                           product_ids=[107],
-                          model_name='Akai MPK49'), 
+                          model_name="Akai MPK49")), 
      
      PORTS_KEY: [
                  inport(props=[NOTES_CC, REMOTE, SCRIPT]),

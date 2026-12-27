@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .consts import *
 TRANSPORT_CONTROLS = {
   'STOP': GENERIC_STOP,
@@ -69,8 +68,8 @@ PAD_TRANSLATION = ((0, 0, 81, 1), (1, 0, 83, 1), (2, 0, 84, 1), (3, 0, 86, 1), (
                    (2, 2, 71, 1), (3, 2, 72, 1), (0, 3, 60, 1), (1, 3, 62, 1), (2, 3, 64, 1),
                    (3, 3, 65, 1))
 CONTROLLER_DESCRIPTION = {
-  'INPUTPORT': 'Akai MPK88',
-  'OUTPUTPORT': 'Akai MPK88',
+  'INPUTPORT': "Akai MPK88",
+  'OUTPUTPORT': "Akai MPK88",
   'CHANNEL': 0,
   'PAD_TRANSLATION': PAD_TRANSLATION}
 MIXER_OPTIONS = {

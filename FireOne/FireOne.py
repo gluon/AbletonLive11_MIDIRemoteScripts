@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 import Live, MidiRemoteScript
 from ableton.v2.base import move_current_song_time
 NOTE_OFF_STATUS = 128
@@ -52,10 +50,10 @@ class FireOne(object):
         pass
 
     def suggest_input_port(self):
-        return str('FireOne Control')
+        return str("FireOne Control")
 
     def suggest_output_port(self):
-        return str('FireOne Control')
+        return str("FireOne Control")
 
     def suggest_map_mode(self, cc_no, channel):
         suggested_map_mode = Live.MidiMap.MapMode.absolute
@@ -93,30 +91,26 @@ class FireOne(object):
             self._FireOne__spooling_counter += 1
             if self._FireOne__spooling_counter % 2 == 0:
                 self.song().jump_by(self.song().signature_denominator)
-        else:
-            if self._FireOne__rwd_pressed:
-                self._FireOne__spooling_counter += 1
-                if self._FireOne__spooling_counter % 2 == 0:
-                    self.song().jump_by(-1 * self.song().signature_denominator)
+        elif self._FireOne__rwd_pressed:
+            self._FireOne__spooling_counter += 1
+            if self._FireOne__spooling_counter % 2 == 0:
+                self.song().jump_by(-1 * self.song().signature_denominator)
 
     def receive_midi(self, midi_bytes):
         cc_or_note = midi_bytes[1]
         if midi_bytes[0] & 240 == CC_STATUS:
             if cc_or_note is JOG_DIAL_CC:
                 self._FireOne__jog_dial_message(cc_or_note, midi_bytes[2])
-        else:
-            if midi_bytes[0] & 240 in (NOTE_ON_STATUS, NOTE_OFF_STATUS):
-                value = midi_bytes[2]
-                if midi_bytes[0] & 240 == NOTE_OFF_STATUS:
-                    value = 0
-                if cc_or_note is SHIFT_NOTE:
-                    self._FireOne__shift_pressed = value != 0
-                else:
-                    if cc_or_note in FIRE_ONE_TRANSPORT:
-                        self._FireOne__transport_message(cc_or_note, value)
-                    else:
-                        if cc_or_note in FIRE_ONE_F_KEYS:
-                            self._FireOne__f_key_message(cc_or_note, value)
+        elif midi_bytes[0] & 240 in (NOTE_ON_STATUS, NOTE_OFF_STATUS):
+            value = midi_bytes[2]
+            if midi_bytes[0] & 240 == NOTE_OFF_STATUS:
+                value = 0
+            if cc_or_note is SHIFT_NOTE:
+                self._FireOne__shift_pressed = value != 0
+            elif cc_or_note in FIRE_ONE_TRANSPORT:
+                self._FireOne__transport_message(cc_or_note, value)
+            elif cc_or_note in FIRE_ONE_F_KEYS:
+                self._FireOne__f_key_message(cc_or_note, value)
 
     def __playing_status_changed(self):
         status = NOTE_OFF_STATUS
@@ -147,48 +141,41 @@ class FireOne(object):
                 self.song().continue_playing()
             else:
                 self.song().is_playing = True
-        else:
-            if note is STOP_NOTE and value != 0:
-                self.song().is_playing = False
-            else:
-                if note is REC_NOTE and value != 0:
-                    self.song().record_mode = not self.song().record_mode
+        elif note is STOP_NOTE and value != 0:
+            self.song().is_playing = False
+        elif note is REC_NOTE and value != 0:
+            self.song().record_mode = not self.song().record_mode
+        elif note is FFWD_NOTE:
+            if value != 0 and not self._FireOne__rwd_pressed:
+                if self._FireOne__shift_pressed:
+                    self.song().jump_by(1)
                 else:
-                    if note is FFWD_NOTE:
-                        if value != 0 and not self._FireOne__rwd_pressed:
-                            if self._FireOne__shift_pressed:
-                                self.song().jump_by(1)
-                            else:
-                                self.song().jump_by(self.song().signature_denominator)
-                                self._FireOne__ffwd_pressed = True
-                                self._FireOne__spooling_counter = 0
-                        else:
-                            if value == 0:
-                                self._FireOne__ffwd_pressed = False
-                    else:
-                        if note is RWD_NOTE:
-                            if value != 0 and not self._FireOne__ffwd_pressed:
-                                if self._FireOne__shift_pressed:
-                                    self.song().jump_by(-1)
-                                else:
-                                    self.song().jump_by(-1 * self.song().signature_denominator)
-                                    self._FireOne__rwd_pressed = True
-                                    self._FireOne__spooling_counter = 0
-                            else:
-                                if value == 0:
-                                    self._FireOne__rwd_pressed = False
+                    self.song().jump_by(self.song().signature_denominator)
+                    self._FireOne__ffwd_pressed = True
+                    self._FireOne__spooling_counter = 0
+            elif value == 0:
+                self._FireOne__ffwd_pressed = False
+        elif note is RWD_NOTE:
+            if value != 0 and not self._FireOne__ffwd_pressed:
+                if self._FireOne__shift_pressed:
+                    self.song().jump_by(-1)
+                else:
+                    self.song().jump_by(-1 * self.song().signature_denominator)
+                    self._FireOne__rwd_pressed = True
+                    self._FireOne__spooling_counter = 0
+            elif value == 0:
+                self._FireOne__rwd_pressed = False
 
     def __jog_dial_message(self, cc_no, cc_value):
         moved_forward = cc_value in range(1, 64)
         if not self._FireOne__shift_pressed:
-            if self.application().view.is_view_visible('Session'):
+            if self.application().view.is_view_visible("Session"):
                 index = list(self.song().scenes).index(self.song().view.selected_scene)
                 if moved_forward:
                     if index < len(self.song().scenes) - 1:
                         index = index + 1
-                else:
-                    if index > 0:
-                        index = index - 1
+                elif index > 0:
+                    index = index - 1
                 self.song().view.selected_scene = self.song().scenes[index]
             else:
                 value = cc_value
@@ -196,23 +183,21 @@ class FireOne(object):
                     value -= 64
                     value *= -1
                 move_current_song_time(self.song(), value)
+        elif self.application().view.is_view_visible("Session"):
+            tracks = self.song().visible_tracks
+            index = list(tracks).index(self.song().view.selected_track)
+            if moved_forward:
+                if index < len(tracks) - 1:
+                    index = index + 1
+            elif index > 0:
+                index = index - 1
+            self.song().view.selected_track = tracks[index]
         else:
-            if self.application().view.is_view_visible('Session'):
-                tracks = self.song().visible_tracks
-                index = list(tracks).index(self.song().view.selected_track)
-                if moved_forward:
-                    if index < len(tracks) - 1:
-                        index = index + 1
-                else:
-                    if index > 0:
-                        index = index - 1
-                self.song().view.selected_track = tracks[index]
-            else:
-                value = cc_value
-                if not moved_forward:
-                    value -= 64
-                    value *= -0.1
-                self.song().tempo = self.song().tempo + 0.1 * value
+            value = cc_value
+            if not moved_forward:
+                value -= 64
+                value *= -0.1
+            self.song().tempo = self.song().tempo + 0.1 * value
 
     def __f_key_message(self, f_key, value):
         index = list(FIRE_ONE_F_KEYS).index(f_key)

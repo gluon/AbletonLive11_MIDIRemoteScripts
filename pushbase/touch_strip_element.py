@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 import Live
 from ableton.v2.base import NamedTuple, clamp, in_range, nop
 from ableton.v2.control_surface import MIDI_PB_TYPE, InputControlElement
@@ -96,7 +94,7 @@ class TouchStripElement(InputControlElement):
         self._mode_element = mode_element
         self._light_element = light_element
         self._touch_button = touch_button
-        self._touch_slot = self.register_slot(touch_button, None, 'value')
+        self._touch_slot = self.register_slot(touch_button, None, "value")
         self._force_next_behaviour = False
         self._behaviour = None
         self.behaviour = None
@@ -111,7 +109,7 @@ class TouchStripElement(InputControlElement):
 
     def set_mode(self, mode):
         if not in_range(mode, 0, TouchStripModes.COUNT):
-            raise IndexError('Invalid Touch Strip Mode %d' % mode)
+            raise IndexError("Invalid Touch Strip Mode %d" % mode)
         self.behaviour = SimpleBehaviour(mode=mode)
 
     mode = property(_get_mode, set_mode)

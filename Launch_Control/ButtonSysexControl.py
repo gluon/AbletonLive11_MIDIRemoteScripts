@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.SysexValueControl import SysexValueControl
+from _Framework.SysexValueControl import SysexValueControl as SysexValueControl
 
 class ButtonSysexControl(SysexValueControl):
 

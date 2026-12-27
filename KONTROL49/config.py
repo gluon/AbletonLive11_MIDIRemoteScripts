@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .consts import *
 TRANSPORT_CONTROLS = {
   'STOP': GENERIC_STOP,
@@ -68,8 +67,8 @@ PAD_TRANSLATION = ((0, 0, 61, 9), (1, 0, 69, 9), (2, 0, 65, 9), (3, 0, 63, 9), (
                    (2, 2, 68, 9), (3, 2, 56, 9), (0, 3, 48, 9), (1, 3, 52, 9), (2, 3, 54, 9),
                    (3, 3, 58, 9))
 CONTROLLER_DESCRIPTIONS = {
-  'INPUTPORT': 'KONTROL49 (PORT B)',
-  'OUTPUTPORT': 'KONTROL49 (CTRL)',
+  'INPUTPORT': "KONTROL49 (PORT B)",
+  'OUTPUTPORT': "KONTROL49 (CTRL)",
   'CHANNEL': 7,
   'PAD_TRANSLATION': PAD_TRANSLATION}
 MIXER_OPTIONS = {

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 import Live
 from ableton.v2.base import NamedTuple, find_if, lazy_attribute, memoize
@@ -11,13 +9,13 @@ NOTE_NAMES = ('C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B�
 
 def pitch_index_to_string(index):
     if index is not None:
-        if 0<= index < 128:
+        if 0 <= index < 128:
             return NOTE_NAMES[index % 12] + str(old_div(index, 12) - 2)
     return consts.CHAR_ELLIPSIS
 
 
 class Scale(NamedTuple):
-    name = ''
+    name = ""
     notes = []
 
     def to_root_note(self, root_note):
@@ -46,14 +44,13 @@ class Scale(NamedTuple):
 SCALES = tuple([Scale(name=(x[0]), notes=(x[1])) for x in Live.Song.get_all_scales_ordered()])
 
 def scale_by_name(name):
-    return find_if(lambda m: m.name == name
-, SCALES)
+    return find_if((lambda m: m.name == name), SCALES)
 
 
 class NoteInfo(NamedTuple):
     index = None
     channel = 0
-    color = 'NoteInvalid'
+    color = "NoteInvalid"
 
 
 class MelodicPattern(NamedTuple):
@@ -70,8 +67,9 @@ class MelodicPattern(NamedTuple):
     def extended_scale(self):
         if self.chromatic_mode:
             first_note = self.scale[0]
-            return list(range(first_note, first_note + 12))
-        return self.scale
+            return list(range(first_note, (first_note + 12)))
+        else:
+            return self.scale
 
     @property
     def is_aligned(self):
@@ -90,7 +88,7 @@ class MelodicPattern(NamedTuple):
         return self._get_note_info(self._octave_and_note_linear(i), root_note)
 
     def _boundary_reached(self, x, y):
-        return (self.width is not None) and (x >= self.width) or (self.height is not None and y >= self.height)
+        return self.width is not None and x >= self.width or self.height is not None and y >= self.height
 
     def _octave_and_note_by_index(self, index):
         scale = self.extended_scale
@@ -105,20 +103,20 @@ class MelodicPattern(NamedTuple):
         return self._octave_and_note_by_index(index)
 
     def _color_for_note(self, note):
-        if note == self.scale[0]:
+        if (note == self.scale[0]):
             return 'NoteBase'
-        if note in self.scale:
-            return 'NoteScale'
-        return 'NoteNotScale'
+        else:
+            if (note in self.scale):
+                return 'NoteScale'
+            return 'NoteNotScale'
 
     def _get_note_info(self, octave_note, root_note, channel=0):
-        octave, note = octave_note
-        note_index = 12 * octave + note + root_note
-        if 0<= note_index <= 127:
-            return NoteInfo(index=note_index,
-              channel=channel,
-              color=(self._color_for_note(note)))
-        return NoteInfo()
+        (octave, note) = octave_note
+        note_index = (((12 * octave) + note) + root_note)
+        if (0 <= note_index <= 127):
+            return NoteInfo(index=note_index, channel=channel, color=self._color_for_note(note))
+        else:
+            return NoteInfo()
 
     def _octave_and_note_linear(self, i):
         origin = self.origin[0] or self.origin[1]

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 FilterType = Live.Browser.FilterType
 DeviceType = Live.Device.DeviceType
@@ -27,7 +26,6 @@ def get_selection_for_new_device(selection, insert_left=False):
     if isinstance(selected, Live.DrumPad.DrumPad) and selected.chains and selected.chains[0].devices:
         index = 0 if insert_left else -1
         selected = selected.chains[0].devices[index]
-    else:
-        if not isinstance(selected, Live.Device.Device):
-            selected = selection.selected_device
+    elif not isinstance(selected, Live.Device.Device):
+        selected = selection.selected_device
     return selected

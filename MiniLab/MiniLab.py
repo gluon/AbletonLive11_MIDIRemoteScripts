@@ -1,15 +1,13 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.DeviceComponent import DeviceComponent
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
-from _Framework.Layer import Layer
-from _Arturia.ArturiaControlSurface import ArturiaControlSurface
-from _Arturia.MixerComponent import MixerComponent
-from _Arturia.SessionComponent import SessionComponent
+from _Framework.Layer import Layer as Layer
+from _Arturia.ArturiaControlSurface import ArturiaControlSurface as ArturiaControlSurface
+from _Arturia.MixerComponent import MixerComponent as MixerComponent
+from _Arturia.SessionComponent import SessionComponent as SessionComponent
 HARDWARE_ENCODER_IDS = (48, 1, 2, 9, 11, 12, 13, 14, 51, 3, 4, 10, 5, 6, 7, 8)
 HARDWARE_BUTTON_IDS = list(range(112, 128))
 PAD_IDENTIFIER_OFFSET = 36
@@ -30,38 +28,38 @@ class MiniLab(ArturiaControlSurface):
             self._create_mixer()
 
     def _create_controls(self):
-        self._device_controls = ButtonMatrixElement(rows=[[EncoderElement(MIDI_CC_TYPE, (self.encoder_msg_channel), identifier, (Live.MidiMap.MapMode.relative_smooth_two_compliment), name=('Encoder_%d_%d' % (column_index, row_index))) for column_index, identifier in enumerate(row)] for row_index, row in enumerate((
+        self._device_controls = ButtonMatrixElement(rows=[[EncoderElement(MIDI_CC_TYPE, (self.encoder_msg_channel), identifier, (Live.MidiMap.MapMode.relative_smooth_two_compliment), name=("Encoder_%d_%d" % (column_index, row_index))) for column_index, identifier in enumerate(row)] for row_index, row in enumerate((
          self.encoder_msg_ids[:4], self.encoder_msg_ids[8:12]))])
         self._horizontal_scroll_encoder = EncoderElement(MIDI_CC_TYPE,
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[7]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Horizontal_Scroll_Encoder')
+          name="Horizontal_Scroll_Encoder")
         self._vertical_scroll_encoder = EncoderElement(MIDI_CC_TYPE,
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[15]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Vertical_Scroll_Encoder')
+          name="Vertical_Scroll_Encoder")
         self._volume_encoder = EncoderElement(MIDI_CC_TYPE,
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[13]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Volume_Encoder')
+          name="Volume_Encoder")
         self._pan_encoder = EncoderElement(MIDI_CC_TYPE,
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[12]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Pan_Encoder')
+          name="Pan_Encoder")
         self._send_a_encoder = EncoderElement(MIDI_CC_TYPE,
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[4]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Send_A_Encoder')
+          name="Send_A_Encoder")
         self._send_b_encoder = EncoderElement(MIDI_CC_TYPE,
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[5]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Send_B_Encoder')
+          name="Send_B_Encoder")
         self._send_encoders = ButtonMatrixElement(rows=[
          [
           self._send_a_encoder, self._send_b_encoder]])
@@ -69,19 +67,19 @@ class MiniLab(ArturiaControlSurface):
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[6]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Return_A_Encoder')
+          name="Return_A_Encoder")
         self._return_b_encoder = EncoderElement(MIDI_CC_TYPE,
           (self.encoder_msg_channel),
           (self.encoder_msg_ids[14]),
           (Live.MidiMap.MapMode.relative_smooth_two_compliment),
-          name='Return_B_Encoder')
+          name="Return_B_Encoder")
         self._return_encoders = ButtonMatrixElement(rows=[
          [
           self._return_a_encoder, self._return_b_encoder]])
-        self._pads = ButtonMatrixElement(rows=[[ButtonElement(True, MIDI_NOTE_TYPE, (self.pad_channel), (col + 36 + 8 * row), name=('Pad_%d_%d' % (col, row))) for col in range(8)] for row in range(2)])
+        self._pads = ButtonMatrixElement(rows=[[ButtonElement(True, MIDI_NOTE_TYPE, (self.pad_channel), (col + 36 + 8 * row), name=("Pad_%d_%d" % (col, row))) for col in range(8)] for row in range(2)])
 
     def _create_device(self):
-        self._device = DeviceComponent(name='Device',
+        self._device = DeviceComponent(name="Device",
           is_enabled=False,
           layer=Layer(parameter_controls=(self._device_controls)),
           device_selection_follows_track_selection=True)
@@ -91,14 +89,14 @@ class MiniLab(ArturiaControlSurface):
     def _create_session(self):
         self._session = self.session_component_type(num_tracks=(self._pads.width()),
           num_scenes=(self._pads.height()),
-          name='Session',
+          name="Session",
           is_enabled=False,
           layer=Layer(clip_launch_buttons=(self._pads),
           scene_select_control=(self._vertical_scroll_encoder)))
         self._session.set_enabled(True)
 
     def _create_mixer(self):
-        self._mixer = MixerComponent(name='Mixer',
+        self._mixer = MixerComponent(name="Mixer",
           is_enabled=False,
           num_returns=2,
           layer=Layer(track_select_encoder=(self._horizontal_scroll_encoder),

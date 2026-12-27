@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from .MackieControlComponent import *
 
 class MainDisplayController(MackieControlComponent):
@@ -12,7 +10,7 @@ class MainDisplayController(MackieControlComponent):
          display]
         self._MainDisplayController__own_display = display
         self._MainDisplayController__parameters = [[] for x in range(NUM_CHANNEL_STRIPS)]
-        self._MainDisplayController__channel_strip_strings = ['' for x in range(NUM_CHANNEL_STRIPS)]
+        self._MainDisplayController__channel_strip_strings = ["" for x in range(NUM_CHANNEL_STRIPS)]
         self._MainDisplayController__channel_strip_mode = True
         self._MainDisplayController__show_parameter_names = False
         self._MainDisplayController__bank_channel_offset = 0
@@ -42,7 +40,7 @@ class MainDisplayController(MackieControlComponent):
             stack_offset += NUM_CHANNEL_STRIPS
 
         self._MainDisplayController__parameters = [[] for x in range(len(self._MainDisplayController__displays) * NUM_CHANNEL_STRIPS)]
-        self._MainDisplayController__channel_strip_strings = ['' for x in range(len(self._MainDisplayController__displays) * NUM_CHANNEL_STRIPS)]
+        self._MainDisplayController__channel_strip_strings = ["" for x in range(len(self._MainDisplayController__displays) * NUM_CHANNEL_STRIPS)]
         self.refresh_state()
 
     def enable_meters(self, enabled):
@@ -130,21 +128,20 @@ class MainDisplayController(MackieControlComponent):
 
     def __generate_6_char_string(self, display_string):
         if not display_string:
-            return '      '
+            return "      "
         if len(display_string.strip()) > 6:
-            if display_string.endswith('dB'):
-                if display_string.find('.') != -1:
+            if display_string.endswith("dB"):
+                if display_string.find(".") != -1:
                     display_string = display_string[:-2]
         if len(display_string) > 6:
             for um in (' ', 'i', 'o', 'u', 'e', 'a'):
-                while len(display_string) > 6:
-                    if display_string.rfind(um, 1) != -1:
-                        um_pos = display_string.rfind(um, 1)
-                        display_string = display_string[:um_pos] + display_string[um_pos + 1:]
+                while len(display_string) > 6 and display_string.rfind(um, 1) != -1:
+                    um_pos = display_string.rfind(um, 1)
+                    display_string = display_string[:um_pos] + display_string[um_pos + 1:]
 
         else:
             display_string = display_string.center(6)
-        ret = ''
+        ret = ""
         for i in range(6):
             ret += display_string[i]
 

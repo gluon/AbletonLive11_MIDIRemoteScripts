@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.component import Component
@@ -17,7 +16,7 @@ class DetailClipComponent(Component):
         self._DetailClipComponent__on_detail_clip_changed.subject = self.song.view
         self._DetailClipComponent__on_detail_clip_changed()
 
-    @listens('detail_clip')
+    @listens("detail_clip")
     def __on_detail_clip_changed(self):
         clip = self.song.view.detail_clip
         if liveobj_valid(clip) and clip.is_midi_clip:
@@ -27,7 +26,7 @@ class DetailClipComponent(Component):
             self.quantize_notes_button.enabled = False
             self.delete_notes_button.enabled = False
 
-    @listens('midi_recording_quantization')
+    @listens("midi_recording_quantization")
     def __on_record_quantization_changed(self):
         if self.song.midi_recording_quantization:
             self._record_quantization = self.song.midi_recording_quantization

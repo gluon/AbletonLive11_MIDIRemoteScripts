@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _MPDMkIIBase.MPDMkIIBase import MPDMkIIBase
+from _MPDMkIIBase.MPDMkIIBase import MPDMkIIBase as MPDMkIIBase
 PAD_CHANNEL = 9
 PAD_IDS = [
  [

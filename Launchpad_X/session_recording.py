@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from functools import partial
 from ableton.v2.base import task
 from ableton.v2.control_surface.control import ButtonControl
@@ -10,8 +8,8 @@ class SessionRecordingMixin(object):
 
     def __init__(self, *a, **k):
         (super(SessionRecordingMixin, self).__init__)(*a, **k)
-        blink_on = partial(self._set_record_button_color, 'Recording.CaptureTriggered')
-        blink_off = partial(self._set_record_button_color, 'DefaultButton.Off')
+        blink_on = partial(self._set_record_button_color, "Recording.CaptureTriggered")
+        blink_off = partial(self._set_record_button_color, "DefaultButton.Off")
         self._blink_task = self._tasks.add(task.sequence(task.run(blink_on), task.wait(BLINK_PERIOD), task.run(blink_off), task.wait(BLINK_PERIOD), task.run(blink_on), task.wait(BLINK_PERIOD), task.run(blink_off)))
         self._blink_task.kill()
 

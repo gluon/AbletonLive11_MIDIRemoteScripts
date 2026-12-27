@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .button import ButtonElement, ButtonElementMixin, DummyUndoStepHandler
 from .button_matrix import ButtonMatrixElement
 from .button_slider import ButtonSliderElement

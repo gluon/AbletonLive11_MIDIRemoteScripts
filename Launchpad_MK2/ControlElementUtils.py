@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ComboElement import ComboElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ComboElement import ComboElement as ComboElement
 from _Framework.ComboElement import MultiElement as MultiElementBase
 from _Framework.Dependency import depends
 from _Framework.InputControlElement import MIDI_NOTE_TYPE

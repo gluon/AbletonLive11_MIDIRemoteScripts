@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Axiom.consts import PAD_TRANSLATION
 from .consts import *
 TRANSPORT_CONTROLS = {
@@ -41,8 +40,8 @@ BANK_CONTROLS = {
   'BANK7': -1,
   'BANK8': -1}
 CONTROLLER_DESCRIPTION = {
-  'INPUTPORT': 'USB Axiom',
-  'OUTPUTPORT': 'USB Axiom',
+  'INPUTPORT': "USB Axiom",
+  'OUTPUTPORT': "USB Axiom",
   'CHANNEL': 0,
   'PAD_TRANSLATION': PAD_TRANSLATION}
 MIXER_OPTIONS = {

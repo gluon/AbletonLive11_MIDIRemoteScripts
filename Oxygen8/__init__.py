@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-from _Generic.GenericScript import GenericScript
+from _Generic.GenericScript import GenericScript as GenericScript
 from .config import *
 
 def create_instance(c_instance):
@@ -10,8 +9,8 @@ def create_instance(c_instance):
 from _Framework.Capabilities import *
 
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: controller_id(vendor_id=1891,
+    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=1891,
                           product_ids=[4117],
-                          model_name='Keystation'), 
+                          model_name="Keystation")), 
      
      PORTS_KEY: [inport(props=[NOTES_CC, SCRIPT]), outport(props=[SCRIPT])]}

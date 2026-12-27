@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from ableton.v2.control_surface import DelayDeviceDecorator as DelayDeviceDecoratorBase
 from ableton.v2.control_surface import get_parameter_by_name
 from .device_component import ButtonRange, DeviceComponentWithTrackColorViewData
@@ -10,18 +8,18 @@ class DelayDeviceDecorator(DelayDeviceDecoratorBase):
 
     def __init__(self, *a, **k):
         (super(DelayDeviceDecorator, self).__init__)(*a, **k)
-        self.sync_l_option = DeviceOnOffOption(name='L Delay Sync',
-          property_host=(get_parameter_by_name(self, 'L Sync')))
-        self.sync_r_option = DeviceOnOffOption(name='R Delay Sync',
-          property_host=(get_parameter_by_name(self, 'R Sync')))
-        self.filter_on_option = DeviceOnOffOption(name='Filter',
-          property_host=(get_parameter_by_name(self, 'Filter On')))
-        self.freeze_on_option = DeviceOnOffOption(name='Freeze',
-          property_host=(get_parameter_by_name(self, 'Freeze')))
-        self.smoothing_mode = DeviceSwitchOption(name='Delay Mode',
-          parameter=(get_parameter_by_name(self, 'Delay Mode')),
+        self.sync_l_option = DeviceOnOffOption(name="L Delay Sync",
+          property_host=(get_parameter_by_name(self, "L Sync")))
+        self.sync_r_option = DeviceOnOffOption(name="R Delay Sync",
+          property_host=(get_parameter_by_name(self, "R Sync")))
+        self.filter_on_option = DeviceOnOffOption(name="Filter",
+          property_host=(get_parameter_by_name(self, "Filter On")))
+        self.freeze_on_option = DeviceOnOffOption(name="Freeze",
+          property_host=(get_parameter_by_name(self, "Freeze")))
+        self.smoothing_mode = DeviceSwitchOption(name="Delay Mode",
+          parameter=(get_parameter_by_name(self, "Delay Mode")),
           labels=[
-         'Repitch', 'Fade', 'Jump'])
+         "Repitch", "Fade", "Jump"])
         self.register_disconnectables(self._additional_parameters)
         self.register_disconnectables(self.options)
 
@@ -50,10 +48,10 @@ class DelayDeviceComponent(DeviceComponentWithTrackColorViewData):
         adjusting_filter = False
         touched_parameters = [self.parameters[button.index] for button in self.parameter_touch_buttons if button.is_pressed]
         for parameter in touched_parameters:
-            if parameter.name.startswith('Filter'):
+            if parameter.name.startswith("Filter"):
                 adjusting_filter = True
 
-        return {'AdjustingFilter': adjusting_filter}
+        return {"AdjustingFilter": adjusting_filter}
 
     @property
     def _visualisation_visible(self):

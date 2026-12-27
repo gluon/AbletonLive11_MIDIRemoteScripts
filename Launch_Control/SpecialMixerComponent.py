@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
-from _Framework.MixerComponent import MixerComponent
+from itertools import zip_longest
+from _Framework.MixerComponent import MixerComponent as MixerComponent
 from _Framework.ModesComponent import LatchingBehaviour, LayerMode, ModesComponent
 from _Framework.SubjectSlot import subject_slot
 from _Framework.Util import clamp
@@ -13,7 +11,7 @@ class SendSelectButtonBehaviour(LatchingBehaviour):
         self._mixer = mixer
 
     def press_immediate(self, component, mode):
-        if component.selected_mode == 'sends':
+        if component.selected_mode == "sends":
             self._mixer.selected_send_index += 2
         else:
             super(SendSelectButtonBehaviour, self).press_immediate(component, mode)
@@ -28,12 +26,12 @@ class SpecialMixerComponent(MixerComponent):
         self._send_controls = None
         self._selected_send_index = 0
         self._modes = self.register_component(ModesComponent())
-        self._modes.add_mode('pan_volume', [LayerMode(self, pan_volume_layer)])
-        self._modes.add_mode('sends',
+        self._modes.add_mode("pan_volume", [LayerMode(self, pan_volume_layer)])
+        self._modes.add_mode("sends",
           [
          LayerMode(self, sends_layer)],
           behaviour=(SendSelectButtonBehaviour(self)))
-        self._modes.selected_mode = 'pan_volume'
+        self._modes.selected_mode = "pan_volume"
         self._modes.layer = mode_layer
         self._on_visible_tracks.subject = self.song()
         self._on_selected_mixer_mode.subject = self._modes
@@ -50,12 +48,12 @@ class SpecialMixerComponent(MixerComponent):
     selected_send_index = property(_get_selected_send_index, _set_selected_send_index)
 
     def set_pan_controls(self, controls):
-        for control, channel_strip in zip_longest(controls or [], self._channel_strips):
+        for (control, channel_strip) in zip_longest(controls or [], self._channel_strips):
             if channel_strip:
                 channel_strip.set_pan_control(control)
 
     def set_volume_controls(self, controls):
-        for control, channel_strip in zip_longest(controls or [], self._channel_strips):
+        for (control, channel_strip) in zip_longest(controls or [], self._channel_strips):
             if channel_strip:
                 channel_strip.set_volume_control(control)
 
@@ -77,18 +75,18 @@ class SpecialMixerComponent(MixerComponent):
             self._selected_send_index -= 1
 
     def _update_send_controls(self):
-        for index, channel_strip in enumerate(self._channel_strips):
+        for (index, channel_strip) in enumerate(self._channel_strips):
             send_controls = [self._send_controls.get_button(index, i) for i in (1,
                                                                                 0)] if self._send_controls else [
              None]
             skipped_sends = [None for _ in range(self._selected_send_index)]
             channel_strip.set_send_controls(skipped_sends + send_controls)
 
-    @subject_slot('visible_tracks')
+    @subject_slot("visible_tracks")
     def _on_visible_tracks(self):
         self._clamp_send_index()
         self._update_send_controls()
 
-    @subject_slot('selected_mode')
+    @subject_slot("selected_mode")
     def _on_selected_mixer_mode(self, mode):
         self.notify_selected_mixer_mode(mode)

@@ -1,8 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from _Framework.ButtonElement import ButtonElement
-from _Framework.DisplayDataSource import DisplayDataSource
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.DisplayDataSource import DisplayDataSource as DisplayDataSource
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .NotifyingMixerComponent import NotifyingMixerComponent
 
 class EncoderMixerModeSelector(ModeSelectorComponent):
@@ -100,23 +98,19 @@ class EncoderMixerModeSelector(ModeSelectorComponent):
                         self._mixer.channel_strip(index).set_volume_control(None)
                     if mode == 0:
                         self._mixer.channel_strip(index).set_volume_control(self._controls[index])
+                    elif mode == 1:
+                        self._mixer.channel_strip(index).set_pan_control(self._controls[index])
+                    elif mode == 2:
+                        self._mixer.channel_strip(index).set_send_controls((
+                         self._controls[index], None, None))
+                    elif mode == 3:
+                        self._mixer.channel_strip(index).set_send_controls((
+                         None, self._controls[index], None))
+                    elif mode == 4:
+                        self._mixer.channel_strip(index).set_send_controls((
+                         None, None, self._controls[index]))
                     else:
-                        if mode == 1:
-                            self._mixer.channel_strip(index).set_pan_control(self._controls[index])
-                        else:
-                            if mode == 2:
-                                self._mixer.channel_strip(index).set_send_controls((
-                                 self._controls[index], None, None))
-                            else:
-                                if mode == 3:
-                                    self._mixer.channel_strip(index).set_send_controls((
-                                     None, self._controls[index], None))
-                                else:
-                                    if mode == 4:
-                                        self._mixer.channel_strip(index).set_send_controls((
-                                         None, None, self._controls[index]))
-                                    else:
-                                        print('Invalid mode index')
+                        print("Invalid mode index")
 
     def _mixer_assignments_changed(self):
         self.update()

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from ableton.v2.base import listens, listens_group, liveobj_valid
 from ableton.v2.control_surface import Component
 
@@ -17,7 +15,7 @@ class TargetTrackComponent(Component):
     def target_track(self):
         return self._target_track
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         if not self._armed_track_list:
             self._set_target_track()
@@ -42,33 +40,28 @@ class ArmedTargetTrackComponent(TargetTrackComponent):
 
     @property
     def tracks(self):
-        return list(filter(lambda t: liveobj_valid(t) and t.can_be_armed and t.has_midi_input
-, self.song.tracks))
+        return list(filter((lambda t: liveobj_valid(t) and t.can_be_armed and t.has_midi_input), self.song.tracks))
 
-    @listens('visible_tracks')
+    @listens("visible_tracks")
     def __on_tracks_changed(self):
         tracks = self.tracks
         self._ArmedTargetTrackComponent__on_arm_changed.replace_subjects(tracks)
         self._ArmedTargetTrackComponent__on_frozen_state_changed.replace_subjects(tracks)
         self._refresh_armed_track_list()
 
-    @listens_group('arm')
+    @listens_group("arm")
     def __on_arm_changed(self, _):
         self._refresh_armed_track_list()
 
-    @listens_group('is_frozen')
+    @listens_group("is_frozen")
     def __on_frozen_state_changed(self, _):
         self._refresh_armed_track_list()
 
     def _refresh_armed_track_list(self):
         tracks = self.tracks
         for track in self._armed_track_list:
-            if liveobj_valid(track):
-                if track.arm:
-                    if not track.is_frozen:
-                        if track not in tracks:
-                            pass
-                    self._armed_track_list.remove(track)
+            if not liveobj_valid(track) or not track.arm or track.is_frozen or track not in tracks:
+                self._armed_track_list.remove(track)
 
         for track in tracks:
             if track.arm:

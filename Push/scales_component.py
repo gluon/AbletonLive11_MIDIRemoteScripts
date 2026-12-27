@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, str, zip
 from functools import partial
 from ableton.v2.base import EventObject, forward_property, listens, listens_group, recursive_map
 from ableton.v2.control_surface import Component
@@ -31,7 +29,7 @@ class DisplayingModesComponent(ModesComponent):
     def _update_data_sources(self, selected):
         if self.is_enabled():
             for name, (source, string) in self._mode_data_sources.items():
-                source.set_display_string('*' + string if name == selected else string)
+                source.set_display_string("*" + string if name == selected else string)
 
 
 class InstrumentPresetsComponent(DisplayingModesComponent):
@@ -40,12 +38,12 @@ class InstrumentPresetsComponent(DisplayingModesComponent):
         (super(InstrumentPresetsComponent, self).__init__)(*a, **k)
         self._note_layout = note_layout
         self._line_names = recursive_map(DisplayDataSource, (('Scale layout:',), ('4th ^', '4th >', '3rd ^', '3rd >', 'Sequent ^', 'Sequent >', '', '')))
-        self.add_mode('scale_p4_vertical', partial(self._set_scale_mode, True, 3), self._line_names[1][0])
-        self.add_mode('scale_p4_horizontal', partial(self._set_scale_mode, False, 3), self._line_names[1][1])
-        self.add_mode('scale_m3_vertical', partial(self._set_scale_mode, True, 2), self._line_names[1][2])
-        self.add_mode('scale_m3_horizontal', partial(self._set_scale_mode, False, 2), self._line_names[1][3])
-        self.add_mode('scale_m6_vertical', partial(self._set_scale_mode, True, None), self._line_names[1][4])
-        self.add_mode('scale_m6_horizontal', partial(self._set_scale_mode, False, None), self._line_names[1][5])
+        self.add_mode("scale_p4_vertical", partial(self._set_scale_mode, True, 3), self._line_names[1][0])
+        self.add_mode("scale_p4_horizontal", partial(self._set_scale_mode, False, 3), self._line_names[1][1])
+        self.add_mode("scale_m3_vertical", partial(self._set_scale_mode, True, 2), self._line_names[1][2])
+        self.add_mode("scale_m3_horizontal", partial(self._set_scale_mode, False, 2), self._line_names[1][3])
+        self.add_mode("scale_m6_vertical", partial(self._set_scale_mode, True, None), self._line_names[1][4])
+        self.add_mode("scale_m6_horizontal", partial(self._set_scale_mode, False, None), self._line_names[1][5])
 
     def _update_data_sources(self, selected):
         if self.is_enabled():
@@ -92,8 +90,8 @@ class InstrumentPresetsComponent(DisplayingModesComponent):
 
 
 class InstrumentScalesComponent(Component):
-    presets_toggle_button = ButtonControl(color='DefaultButton.Off',
-      pressed_color='DefaultButton.On')
+    presets_toggle_button = ButtonControl(color="DefaultButton.Off",
+      pressed_color="DefaultButton.On")
 
     def __init__(self, note_layout=None, *a, **k):
         (super(InstrumentScalesComponent, self).__init__)(*a, **k)
@@ -114,7 +112,7 @@ class InstrumentScalesComponent(Component):
                                                                                                          '')))
         self._presets = InstrumentPresetsComponent((self._note_layout),
           is_enabled=False, parent=self)
-        self._presets.selected_mode = 'scale_p4_vertical'
+        self._presets.selected_mode = "scale_p4_vertical"
         self._scale_list = ListComponent(parent=self, data_sources=(self._scale_sources))
         self._scale_list.scrollable_list.fixed_offset = 1
         self._scale_list.scrollable_list.assign_items(SCALES)
@@ -122,7 +120,7 @@ class InstrumentScalesComponent(Component):
         self._on_selected_scale.subject = self._scale_list.scrollable_list
         self._update_data_sources()
 
-    presets_layer = forward_property('_presets')('layer')
+    presets_layer = forward_property("_presets")("layer")
 
     @property
     def available_scales(self):
@@ -144,7 +142,7 @@ class InstrumentScalesComponent(Component):
         if display:
             display.set_data_sources([self._scale_sources[index]])
             for segment in display.segments:
-                segment.separator = ''
+                segment.separator = ""
 
     def set_info_line(self, display):
         if display:
@@ -223,7 +221,7 @@ class InstrumentScalesComponent(Component):
         self._on_diatonic_chromatic_value.subject = diatonic_chromatic_button
         self._update_diatonic_chromatic_button()
 
-    @listens_group('value')
+    @listens_group("value")
     def _on_key_center_button_value(self, value, sender):
         if self.is_enabled() and (value or not sender.is_momentary()):
             index = list(self._key_center_buttons).index(sender)
@@ -231,21 +229,21 @@ class InstrumentScalesComponent(Component):
             self._update_key_center_buttons()
             self._update_data_sources()
 
-    @listens('value')
+    @listens("value")
     def _on_absolute_relative_value(self, value):
         if self.is_enabled() and (value != 0 or not self._absolute_relative_button.is_momentary()):
             self._note_layout.is_fixed = not self._note_layout.is_fixed
             self._update_absolute_relative_button()
             self._update_data_sources()
 
-    @listens('value')
+    @listens("value")
     def _on_diatonic_chromatic_value(self, value):
         if self.is_enabled() and (value != 0 or not self._diatonic_chromatic_button.is_momentary()):
             self._note_layout.is_in_key = not self._note_layout.is_in_key
             self._update_diatonic_chromatic_button()
             self._update_data_sources()
 
-    @listens('selected_item')
+    @listens("selected_item")
     def _on_selected_scale(self):
         self._note_layout.scale = self._scale_list.scrollable_list.selected_item.content
         self._update_data_sources()
@@ -261,30 +259,30 @@ class InstrumentScalesComponent(Component):
 
     def _update_key_center_buttons(self):
         if self.is_enabled():
-            for index, button in enumerate(self._key_center_buttons):
+            for (index, button) in enumerate(self._key_center_buttons):
                 if button:
-                    color = 'Scales.Selected' if self._note_layout.root_note == ROOT_NOTES[index] else 'Scales.Unselected'
+                    color = "Scales.Selected" if self._note_layout.root_note == ROOT_NOTES[index] else "Scales.Unselected"
                     button.set_light(color)
 
     def _update_absolute_relative_button(self):
         if self.is_enabled():
             if self._absolute_relative_button != None:
-                color = 'Scales.FixedOn' if self._note_layout.is_fixed else 'Scales.FixedOff'
+                color = "Scales.FixedOn" if self._note_layout.is_fixed else "Scales.FixedOff"
                 self._absolute_relative_button.set_light(color)
 
     def _update_diatonic_chromatic_button(self):
         if self.is_enabled():
             if self._diatonic_chromatic_button != None:
-                color = 'Scales.Diatonic' if self._note_layout.is_in_key else 'Scales.Chromatic'
+                color = "Scales.Diatonic" if self._note_layout.is_in_key else "Scales.Chromatic"
                 self._diatonic_chromatic_button.set_light(color)
 
     def _update_data_sources(self):
         key_index = list(ROOT_NOTES).index(self._note_layout.root_note)
         key_sources = self._line_sources[0][:6] + self._line_sources[1][:6]
         key_names = [scale.name for scale in self.available_scales]
-        for idx, (source, orig) in enumerate(zip(key_sources, key_names)):
-            source.set_display_string('   ' + consts.CHAR_SELECT + orig if idx == key_index else '    ' + orig)
+        for (idx, (source, orig)) in enumerate(zip(key_sources, key_names)):
+            source.set_display_string("   " + consts.CHAR_SELECT + orig if idx == key_index else "    " + orig)
 
-        self._line_sources[0][6].set_display_string('Fixed: Y' if self._note_layout.is_fixed else 'Fixed: N')
-        self._line_sources[1][6].set_display_string('In Key' if self._note_layout.is_in_key else 'Chromatc')
+        self._line_sources[0][6].set_display_string("Fixed: Y" if self._note_layout.is_fixed else "Fixed: N")
+        self._line_sources[1][6].set_display_string("In Key" if self._note_layout.is_in_key else "Chromatc")
         self._info_sources[1].set_display_string(str(self._scale_list.scrollable_list.selected_item))

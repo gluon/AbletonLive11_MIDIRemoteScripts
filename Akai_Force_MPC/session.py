@@ -1,8 +1,5 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
 from past.utils import old_div
-from itertools import count, product
+from itertools import count, product, zip_longest
 import Live
 from ableton.v2.base import clamp, find_if, in_range, index_if, listens_group, liveobj_valid
 from ableton.v2.control_surface.components import SessionComponent as SessionComponentBase
@@ -11,7 +8,7 @@ from .elements import NUM_TRACK_CONTROLS
 from .scene import SceneComponent
 
 def _set_method(component, control_name):
-    set_method = getattr(component, 'set_{}'.format(control_name), None)
+    set_method = getattr(component, "set_{}".format(control_name), None)
     if not set_method:
         set_method = getattr(component, control_name, None).set_control_element
     return set_method
@@ -22,8 +19,7 @@ def find_first_playing_grouped_track(group_track, all_tracks):
     def is_playing_and_grouped(track):
         return is_child_of_group_track(group_track, track) and not track.is_foldable and track.playing_slot_index >= 0
 
-    return find_if(is_playing_and_grouped, all_tracks[index_if(lambda t: t == group_track
-, all_tracks):])
+    return find_if(is_playing_and_grouped, all_tracks[index_if((lambda t: t == group_track), all_tracks):])
 
 
 def is_child_of_group_track(group_track, track):
@@ -48,31 +44,30 @@ class SessionComponent(SessionComponentBase):
         try:
             song = self.song
             scenes = song.scenes
-            song.create_scene(clamp(index_if(lambda s: s == song.view.selected_scene
-, scenes) + 1, 0, len(scenes)))
+            song.create_scene(clamp(index_if((lambda s: s == song.view.selected_scene), scenes) + 1, 0, len(scenes)))
         except Live.Base.LimitationError:
             pass
 
     def set_clip_color_controls(self, controls):
-        self._set_clip_controls('clip_color_control', controls)
+        self._set_clip_controls("clip_color_control", controls)
 
     def set_clip_name_displays(self, displays):
-        self._set_clip_controls('clip_name_display', displays)
+        self._set_clip_controls("clip_name_display", displays)
 
     def set_scene_name_displays(self, displays):
-        self._set_scene_controls('scene_name_display', displays)
+        self._set_scene_controls("scene_name_display", displays)
 
     def set_scene_color_controls(self, controls):
-        self._set_scene_controls('scene_color_control', controls)
+        self._set_scene_controls("scene_color_control", controls)
 
     def set_scene_selection_controls(self, controls):
-        self._set_scene_controls('scene_selection_control', controls)
+        self._set_scene_controls("scene_selection_control", controls)
 
     def set_force_scene_launch_buttons(self, buttons):
-        self._set_scene_controls('force_launch_button', buttons)
+        self._set_scene_controls("force_launch_button", buttons)
 
     def set_select_button(self, button):
-        for scene_index, slot_index in product(range(self._session_ring.num_scenes), range(self._session_ring.num_tracks)):
+        for (scene_index, slot_index) in product(range(self._session_ring.num_scenes), range(self._session_ring.num_tracks)):
             self.scene(scene_index).clip_slot(slot_index).set_select_button(button)
 
     def _reassign_tracks(self):
@@ -125,7 +120,7 @@ class SessionComponent(SessionComponentBase):
           identifiers=(count()))
         self._SessionComponent__on_playing_position_changed(index)
 
-    @listens_group('playing_position')
+    @listens_group("playing_position")
     def __on_playing_position_changed(self, index):
         clip = self._playing_position_subjects[index]
         normalized_value = 0.0
@@ -135,30 +130,29 @@ class SessionComponent(SessionComponentBase):
             start_marker = clip.start_marker
             if not clip.looping:
                 normalized_value = old_div(playing_position - clip.start_marker, clip.length)
+            elif start_marker < loop_start and playing_position < loop_start:
+                normalized_value = old_div(playing_position - clip.start_marker, loop_start - start_marker)
             else:
-                if start_marker < loop_start and playing_position < loop_start:
-                    normalized_value = old_div(playing_position - clip.start_marker, loop_start - start_marker)
-                else:
-                    length = clip.length
-                    position_in_loop = playing_position - loop_start - max(0, clip.start_marker - loop_start)
-                    if position_in_loop < 0:
-                        position_in_loop += length
-                    normalized_value = old_div(position_in_loop, length)
+                length = clip.length
+                position_in_loop = playing_position - loop_start - max(0, clip.start_marker - loop_start)
+                if position_in_loop < 0:
+                    position_in_loop += length
+                normalized_value = old_div(position_in_loop, length)
         self.playing_position_controls[index].value = clamp(int(normalized_value * 127), 0, 127)
 
     def _update_stop_clips_led(self, index):
         super(SessionComponent, self)._update_stop_clips_led(index)
         if index < self.stop_clip_color_controls.control_count:
-            color = 'DefaultButton.Off'
+            color = "DefaultButton.Off"
             tracks_to_use = self._session_ring.tracks_to_use()
             track_index = index + self._session_ring.track_offset
             if track_index < len(tracks_to_use):
                 if tracks_to_use[track_index].clip_slots:
-                    color = 'Session.StopClip'
+                    color = "Session.StopClip"
             self.stop_clip_color_controls[index].color = color
 
     def _set_clip_controls(self, name, controls):
-        for x, y in product(range(self._session_ring.num_tracks), range(self._session_ring.num_scenes)):
+        for (x, y) in product(range(self._session_ring.num_tracks), range(self._session_ring.num_scenes)):
             scene = self.scene(y)
             slot = scene.clip_slot(x)
             _set_method(slot, name)(controls.get_button(x, y) if controls else None)
@@ -167,7 +161,7 @@ class SessionComponent(SessionComponentBase):
         for x in range(self._session_ring.num_scenes):
             scene = self.scene(x)
 
-        for scene, control in zip_longest(self._scenes, controls or []):
+        for (scene, control) in zip_longest(self._scenes, controls or []):
             _set_method(scene, name)(control)
 
     def _can_have_playing_slots(self, track):

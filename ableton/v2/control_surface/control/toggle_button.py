@@ -1,13 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .button import ButtonControlBase
 from .control import Connectable, control_color, control_event
 
 class ToggleButtonControl(ButtonControlBase):
-    toggled = control_event('toggled')
+    toggled = control_event("toggled")
 
     class State(ButtonControlBase.State, Connectable):
-        untoggled_color = control_color('DefaultButton.Off')
-        toggled_color = control_color('DefaultButton.On')
+        untoggled_color = control_color("DefaultButton.Off")
+        toggled_color = control_color("DefaultButton.On")
         requires_listenable_connected_property = True
 
         def __init__(self, untoggled_color=None, toggled_color=None, *a, **k):
@@ -41,5 +40,5 @@ class ToggleButtonControl(ButtonControlBase):
         def _on_pressed(self):
             super(ToggleButtonControl.State, self)._on_pressed()
             self._is_toggled = not self._is_toggled
-            self._call_listener('toggled', self._is_toggled)
+            self._call_listener("toggled", self._is_toggled)
             self.connected_property_value = self.is_toggled

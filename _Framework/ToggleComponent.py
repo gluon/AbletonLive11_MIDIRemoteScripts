@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .ControlSurfaceComponent import ControlSurfaceComponent
 from .SubjectSlot import subject_slot
 
@@ -65,13 +64,14 @@ class ToggleComponent(ControlSurfaceComponent):
     def _on_property_changed_in_model(self):
         self._update_button()
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_button_value(self, value):
-        if self.is_enabled() and (not self.read_only):
-            if self.is_momentary:
-                if value:
-                    self.value = self.model_transform(True)
-                else:
-                    self.value = self.model_transform(False)
-            elif value:
-                self.value = self.model_transform(not self.value)
+        if self.is_enabled():
+            if not self.read_only:
+                if self.is_momentary:
+                    if value:
+                        self.value = self.model_transform(True)
+                    else:
+                        self.value = self.model_transform(False)
+                elif value:
+                    self.value = self.model_transform(not self.value)

@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 
 class TransportViewModeSelector(ModeSelectorComponent):
 
@@ -10,7 +9,7 @@ class TransportViewModeSelector(ModeSelectorComponent):
         self._ffwd_button = ffwd_button
         self._rwd_button = rwd_button
         self._loop_button = loop_button
-        self.application().view.add_is_view_visible_listener('Session', self._on_view_changed)
+        self.application().view.add_is_view_visible_listener("Session", self._on_view_changed)
         self._on_view_changed()
 
     def disconnect(self):
@@ -20,7 +19,7 @@ class TransportViewModeSelector(ModeSelectorComponent):
         self._ffwd_button = None
         self._rwd_button = None
         self._loop_button = None
-        self.application().view.remove_is_view_visible_listener('Session', self._on_view_changed)
+        self.application().view.remove_is_view_visible_listener("Session", self._on_view_changed)
 
     def update(self):
         super(TransportViewModeSelector, self).update()
@@ -37,7 +36,7 @@ class TransportViewModeSelector(ModeSelectorComponent):
                 self._session.selected_scene().set_launch_button(self._loop_button)
 
     def _on_view_changed(self):
-        if self.application().view.is_view_visible('Session'):
+        if self.application().view.is_view_visible("Session"):
             self._mode_index = 1
         else:
             self._mode_index = 0

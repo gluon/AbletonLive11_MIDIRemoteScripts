@@ -1,29 +1,30 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.control_surface.capabilities import CONTROLLER_ID_KEY, HIDDEN, NOTES_CC, PORTS_KEY, SCRIPT, SYNC, controller_id, inport, outport
-from universal import UniversalControlSurfaceSpecification, create_skin, create_ucs_instance
+from ableton.v3.control_surface import ControlSurfaceSpecification, create_control_surface, create_skin
+from ableton.v3.control_surface.capabilities import AUTO_LOAD_KEY, CONTROLLER_ID_KEY, HIDDEN, NOTES_CC, PORTS_KEY, SCRIPT, SYNC, controller_id, inport, outport
 from .colors import Rgb, Skin
 from .elements import Elements
 from .mappings import create_mappings
 
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: controller_id(vendor_id=2536,
+    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=2536,
                           product_ids=[78],
-                          model_name=['APC Key 25 mk2']), 
+                          model_name=["APC Key 25 mk2"])), 
      
      PORTS_KEY: [
                  inport(props=[NOTES_CC]),
-                 inport(props=[NOTES_CC, SCRIPT, HIDDEN]),
+                 inport(props=[NOTES_CC, SCRIPT]),
                  outport(props=[NOTES_CC]),
-                 outport(props=[NOTES_CC, SCRIPT, SYNC, HIDDEN])]}
+                 outport(props=[NOTES_CC, SCRIPT, SYNC, HIDDEN])], 
+     
+     AUTO_LOAD_KEY: True}
 
 
 def create_instance(c_instance):
-    return create_ucs_instance(name='APC_Key_25_mk2',
+    return create_control_surface(name="APC_Key_25_mk2",
       specification=Specification,
       c_instance=c_instance)
 
 
-class Specification(UniversalControlSurfaceSpecification):
+class Specification(ControlSurfaceSpecification):
     elements_type = Elements
     control_surface_skin = create_skin(skin=Skin, colors=Rgb)
     num_tracks = 8

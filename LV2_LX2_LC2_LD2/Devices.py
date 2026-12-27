@@ -1,10 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 RCK_BANK1 = ('Macro 1', 'Macro 2', 'Macro 3', 'Macro 4', 'Macro 5', 'Macro 6', 'Macro 7',
              'Macro 8')
 RCK_BANKS = RCK_BANK1
 RCK_BOBS = RCK_BANK1
-RCK_BNK_NAMES = 'Macros'
+RCK_BNK_NAMES = "Macros"
 IMP_BANK1 = ('1 Start', '1 Transpose', '1 Stretch Factor', '1 Saturator Drive', '1 Filter Freq',
              '1 Filter Res', '1 Pan', '1 Volume')
 IMP_BANK2 = ('2 Start', '2 Transpose', '2 Stretch Factor', '2 Saturator Drive', '2 Filter Freq',
@@ -443,35 +442,35 @@ DEVICE_DICT = {
   'Vinyl': VDS_BANKS,
   'Gate': GTE_BANKS}
 FIVETOSIX_DICT = {
-  'Auto Filter': 'AutoFilter',
-  'Auto Pan': 'AutoPan',
-  'Beat Repeat': 'BeatRepeat',
-  'Chorus': 'Chorus',
-  'Compressor I': 'Compressor',
-  'Compressor II': 'Compressor2',
-  'EQ Four': 'Eq8',
-  'EQ Three': 'FilterEQ3',
-  'Erosion': 'Erosion',
-  'Filter Delay': 'FilterDelay',
-  'Flanger': 'Flanger',
-  'Gate': 'Gate',
-  'Grain Delay': 'GrainDelay',
-  'Phaser': 'Phaser',
-  'Redux': 'Redux',
-  'Resonators': 'Resonator',
-  'Reverb': 'Reverb',
-  'Saturator': 'Saturator',
-  'Utility': 'StereoGain',
-  'Vinyl Distortion': 'Vinyl',
-  'Arpeggiator': 'MidiArpeggiator',
-  'Chord': 'MidiChord',
-  'Pitch': 'MidiPitcher',
-  'Random': 'MidiRandom',
-  'Scale': 'MidiScale',
-  'Velocity': 'MidiVelocity',
-  'Simpler': 'OriginalSimpler',
-  'Impulse': 'InstrumentImpulse',
-  'Operator': 'Operator'}
+  'Auto Filter': "AutoFilter",
+  'Auto Pan': "AutoPan",
+  'Beat Repeat': "BeatRepeat",
+  'Chorus': "Chorus",
+  'Compressor I': "Compressor",
+  'Compressor II': "Compressor2",
+  'EQ Four': "Eq8",
+  'EQ Three': "FilterEQ3",
+  'Erosion': "Erosion",
+  'Filter Delay': "FilterDelay",
+  'Flanger': "Flanger",
+  'Gate': "Gate",
+  'Grain Delay': "GrainDelay",
+  'Phaser': "Phaser",
+  'Redux': "Redux",
+  'Resonators': "Resonator",
+  'Reverb': "Reverb",
+  'Saturator': "Saturator",
+  'Utility': "StereoGain",
+  'Vinyl Distortion': "Vinyl",
+  'Arpeggiator': "MidiArpeggiator",
+  'Chord': "MidiChord",
+  'Pitch': "MidiPitcher",
+  'Random': "MidiRandom",
+  'Scale': "MidiScale",
+  'Velocity': "MidiVelocity",
+  'Simpler': "OriginalSimpler",
+  'Impulse': "InstrumentImpulse",
+  'Operator': "Operator"}
 INVERT_QUANT_PARAM = {'FilterDelay.1 Beat Delay':1, 
  'FilterDelay.2 Beat Delay':1, 
  'FilterDelay.3 Beat Delay':1}

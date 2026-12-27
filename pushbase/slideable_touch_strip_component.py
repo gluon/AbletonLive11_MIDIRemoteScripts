@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from math import ceil
 from ableton.v2.base import clamp, listens
@@ -90,27 +88,27 @@ class SlideableTouchStripComponent(Component):
             array = [TouchStripStates.STATE_HALF if led_contents(i) else TouchStripStates.STATE_OFF for i in range(num_leds)]
             self._touch_strip_array = array
 
-    @listens('value')
+    @listens("value")
     def _on_touch_strip_value(self, value):
         if self.is_enabled():
             position = self._touch_strip_to_scroll_position(value)
             self._slideable.position = position
 
-    @listens('value')
+    @listens("value")
     def _on_page_touch_strip_value(self, value):
         if self.is_enabled():
             position = self._touch_strip_to_page_position(value)
             self._slideable.position = position
 
-    @listens('page_length')
+    @listens("page_length")
     def _on_page_length_changed(self):
         self._update_touch_strips()
 
-    @listens('position')
+    @listens("position")
     def _on_position_changed(self):
         self._update_touch_strips()
 
-    @listens('contents')
+    @listens("contents")
     def _on_contents_changed(self):
         self._touch_strip_array = []
         self._update_touch_strips()

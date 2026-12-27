@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import const, depends, forward_property, inject, listens, liveobj_valid
 from ableton.v2.control_surface import Component

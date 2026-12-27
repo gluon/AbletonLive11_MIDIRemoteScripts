@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from _Framework.ButtonElement import Color
-from _Framework.Skin import Skin
+from _Framework.Skin import Skin as Skin
 
 class Defaults(object):
 

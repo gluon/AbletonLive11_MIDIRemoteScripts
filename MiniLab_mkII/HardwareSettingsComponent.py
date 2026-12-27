@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.SubjectSlot import subject_slot
 from _Arturia.ArturiaControlSurface import OFF_VALUE, ON_VALUE
 LIVE_MEMORY_SLOT_INDEX = 7
@@ -19,7 +18,7 @@ class HardwareSettingsComponent(ControlSurfaceComponent):
     def set_hardware_live_mode_switch(self, switch):
         self._hardware_live_mode_switch = switch
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _on_memory_slot_changed(self, slot_data):
         slot_index = slot_data[0]
         in_live_mode = slot_index == LIVE_MEMORY_SLOT_INDEX

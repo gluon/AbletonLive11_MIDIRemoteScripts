@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 import Live
 from ableton.v2.base import EventObject, clamp, forward_property, listenable_property, listens, liveobj_valid, nop
@@ -21,39 +19,40 @@ GRID_QUANTIZATION_LIST = [
  Live.Clip.GridQuantization.g_2_bars,
  Live.Clip.GridQuantization.g_4_bars,
  Live.Clip.GridQuantization.g_8_bars]
-WARP_MODE_NAMES = {Live.Clip.WarpMode.beats: 'Beats', 
- Live.Clip.WarpMode.tones: 'Tones', 
- Live.Clip.WarpMode.texture: 'Texture', 
- Live.Clip.WarpMode.repitch: 'Repitch', 
- Live.Clip.WarpMode.complex: 'Complex', 
- Live.Clip.WarpMode.complex_pro: 'Pro', 
- Live.Clip.WarpMode.rex: 'Rex'}
+WARP_MODE_NAMES = {(Live.Clip.WarpMode.beats): "Beats", 
+ (Live.Clip.WarpMode.tones): "Tones", 
+ (Live.Clip.WarpMode.texture): "Texture", 
+ (Live.Clip.WarpMode.repitch): "Repitch", 
+ (Live.Clip.WarpMode.complex): "Complex", 
+ (Live.Clip.WarpMode.complex_pro): "Pro", 
+ (Live.Clip.WarpMode.rex): "Rex"}
 
 def convert_beat_time_to_bars_beats_sixteenths(numerator_denominator, beat_time):
     numerator, denominator = numerator_denominator
     if beat_time is None:
-        return '-'
-    beats_per_bar = one_bar_in_note_values((numerator, denominator), 4.0)
-    musical_beats_per_beat = old_div(denominator, 4.0)
-    if beat_time >= 0:
-        bars = 1 + int(old_div(beat_time, beats_per_bar))
+        return "-"
     else:
-        bars = int(old_div(beat_time, beats_per_bar)) if beat_time % beats_per_bar == 0 else int(old_div(beat_time, beats_per_bar)) - 1
+        beats_per_bar = one_bar_in_note_values((numerator, denominator), 4.0)
+        musical_beats_per_beat = old_div(denominator, 4.0)
+        if beat_time >= 0:
+            bars = 1 + int(old_div(beat_time, beats_per_bar))
+        else:
+            bars = int(old_div(beat_time, beats_per_bar)) if beat_time % beats_per_bar == 0 else int(old_div(beat_time, beats_per_bar)) - 1
     beats = 1 + int(beat_time % beats_per_bar * musical_beats_per_beat)
     sixteenths = 1 + int(beat_time % old_div(1.0, musical_beats_per_beat) * 4.0)
-    return '%i.%i.%i' % (bars, beats, sixteenths)
+    return "%i.%i.%i" % (bars, beats, sixteenths)
 
 
 def convert_beat_length_to_bars_beats_sixteenths(numerator_denominator, beat_length):
     numerator, denominator = numerator_denominator
     if beat_length is None:
-        return '-'
+        return "-"
     beats_per_bar = one_bar_in_note_values((numerator, denominator), 4.0)
     musical_beats_per_beat = old_div(denominator, 4.0)
     bars = int(old_div(beat_length, beats_per_bar))
     beats = int(beat_length % beats_per_bar * musical_beats_per_beat)
     sixteenths = int(beat_length % old_div(1.0, musical_beats_per_beat) * 4.0)
-    return '%i.%i.%i' % (bars, beats, sixteenths)
+    return "%i.%i.%i" % (bars, beats, sixteenths)
 
 
 def is_new_recording(clip):
@@ -88,31 +87,31 @@ class LoopSettingsModel(EventObject):
         self._on_position_changed.subject = clip
         self.notify_clip()
 
-    loop_start = forward_property('clip')('loop_start')
-    start_marker = forward_property('clip')('start_marker')
-    loop_end = forward_property('clip')('loop_end')
-    looping = forward_property('clip')('looping')
-    position = forward_property('clip')('position')
+    loop_start = forward_property("clip")("loop_start")
+    start_marker = forward_property("clip")("start_marker")
+    loop_end = forward_property("clip")("loop_end")
+    looping = forward_property("clip")("looping")
+    position = forward_property("clip")("position")
 
-    @listens('looping')
+    @listens("looping")
     def _on_looping_changed(self):
         self.notify_looping()
 
-    @listens('start_marker')
+    @listens("start_marker")
     def _on_start_marker_changed(self):
         self.notify_start_marker()
 
-    @listens('loop_start')
+    @listens("loop_start")
     def _on_loop_start_changed(self):
         self._update_loop_length()
         self.notify_loop_start()
 
-    @listens('loop_end')
+    @listens("loop_end")
     def _on_loop_end_changed(self):
         self._update_loop_length()
         self.notify_loop_end()
 
-    @listens('position')
+    @listens("position")
     def _on_position_changed(self):
         self.notify_position()
 
@@ -133,7 +132,7 @@ class LoopSettingsModel(EventObject):
 
     @property
     def can_loop(self):
-        return (self.clip.is_midi_clip) or ((self.clip.is_audio_clip) and (self.clip.warping))
+        return self.clip.is_midi_clip or self.clip.is_audio_clip and self.clip.warping
 
     def move_start_marker(self, value, fine_grained):
         marker = self.clip.start_marker if self.looping else self.clip.loop_start
@@ -322,11 +321,11 @@ class LoopSettingsComponent(LoopSettingsControllerComponent):
         self._LoopSettingsComponent__on_signature_numerator_changed.subject = self._loop_model.clip
         self._LoopSettingsComponent__on_signature_numerator_changed()
 
-    @listens('signature_denominator')
+    @listens("signature_denominator")
     def __on_signature_denominator_changed(self):
         self._LoopSettingsComponent__update_position_sources()
 
-    @listens('signature_numerator')
+    @listens("signature_numerator")
     def __on_signature_numerator_changed(self):
         self._LoopSettingsComponent__update_position_sources()
 
@@ -336,57 +335,57 @@ class LoopSettingsComponent(LoopSettingsControllerComponent):
         self._update_loop_end_source()
         self._update_position_source()
 
-    @listens('looping')
+    @listens("looping")
     def __on_looping_changed(self):
         if self.is_enabled():
             self._update_is_looping_source()
             self._update_loop_end_source()
             self._update_start_marker_source()
 
-    @listens('start_marker')
+    @listens("start_marker")
     def __on_start_marker_changed(self):
         self._update_start_marker_source()
 
-    @listens('loop_start')
+    @listens("loop_start")
     def __on_loop_start_changed(self):
         self._update_loop_start_source()
         self._update_position_source()
         self._update_loop_end_source()
 
-    @listens('loop_end')
+    @listens("loop_end")
     def __on_loop_end_changed(self):
         self._update_position_source()
         self._update_loop_end_source()
 
     def _update_start_marker_source(self):
         looping = self._loop_model.looping if liveobj_valid(self.clip) else False
-        self._value_sources[2].set_display_string(self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.start_marker) if looping else '')
+        self._value_sources[2].set_display_string(self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.start_marker) if looping else "")
 
     def _update_is_looping_source(self):
         looping = self._loop_model.looping if liveobj_valid(self.clip) else False
-        self._name_sources[0].set_display_string('Position' if looping else 'Start')
-        self._name_sources[1].set_display_string('Length' if looping else 'End')
-        self._name_sources[2].set_display_string('Offset' if looping else '')
+        self._name_sources[0].set_display_string("Position" if looping else "Start")
+        self._name_sources[1].set_display_string("Length" if looping else "End")
+        self._name_sources[2].set_display_string("Offset" if looping else "")
 
     def _update_loop_start_source(self):
-        self._value_sources[0].set_display_string(self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.loop_start) if self.clip else '-')
+        self._value_sources[0].set_display_string(self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.loop_start) if self.clip else "-")
 
     def _update_loop_end_source(self):
         if liveobj_valid(self.clip) and not is_new_recording(self.clip):
             looping = self._loop_model.looping
             self._value_sources[1].set_display_string(self.convert_beat_length_to_bars_beats_sixteenths(self.clip, self._loop_model.loop_length) if looping else self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.loop_end))
-            self._value_sources[3].set_display_string('On' if looping else 'Off')
+            self._value_sources[3].set_display_string("On" if looping else "Off")
         else:
-            self._value_sources[1].set_display_string('-')
-            self._value_sources[3].set_display_string('-')
+            self._value_sources[1].set_display_string("-")
+            self._value_sources[3].set_display_string("-")
 
     def _update_position_source(self):
-        self._value_sources[0].set_display_string(self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.position) if liveobj_valid(self.clip) else '-')
+        self._value_sources[0].set_display_string(self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.position) if liveobj_valid(self.clip) else "-")
 
     def update(self):
         super(LoopSettingsComponent, self).update()
         if self.is_enabled():
-            for index, label in enumerate(['Position', 'Length', 'Offset', 'Loop']):
+            for index, label in enumerate(["Position", "Length", "Offset", "Loop"]):
                 self._name_sources[index].set_display_string(label)
 
             self._LoopSettingsComponent__on_loop_start_changed()
@@ -414,10 +413,10 @@ class AudioClipSettingsModel(EventObject):
         self._AudioClipSettingsModel__on_warping_changed.subject = self._clip
 
     clip = property(_get_clip, _set_clip)
-    pitch_fine = forward_property('clip')('pitch_fine')
-    pitch_coarse = forward_property('clip')('pitch_coarse')
-    gain = forward_property('clip')('gain')
-    warping = forward_property('clip')('warping')
+    pitch_fine = forward_property("clip")("pitch_fine")
+    pitch_coarse = forward_property("clip")("pitch_coarse")
+    gain = forward_property("clip")("gain")
+    warping = forward_property("clip")("warping")
 
     def _get_warp_mode(self):
         return self.clip.warp_mode
@@ -445,23 +444,23 @@ class AudioClipSettingsModel(EventObject):
             return 0.1
         return 1.0
 
-    @listens('pitch_fine')
+    @listens("pitch_fine")
     def __on_pitch_fine_changed(self):
         self.notify_pitch_fine()
 
-    @listens('pitch_coarse')
+    @listens("pitch_coarse")
     def __on_pitch_coarse_changed(self):
         self.notify_pitch_coarse()
 
-    @listens('gain')
+    @listens("gain")
     def __on_gain_changed(self):
         self.notify_gain()
 
-    @listens('warp_mode')
+    @listens("warp_mode")
     def __on_warp_mode_changed(self):
         self.notify_warp_mode()
 
-    @listens('warping')
+    @listens("warping")
     def __on_warping_changed(self):
         self.notify_warping()
 
@@ -546,53 +545,53 @@ class AudioClipSettingsComponent(AudioClipSettingsControllerComponent):
         if display:
             display.set_data_sources(self._value_sources)
 
-    @listens('warp_mode')
+    @listens("warp_mode")
     def __on_warp_mode_changed(self):
         if self.is_enabled():
             self._update_warp_mode_source()
 
-    @listens('warping')
+    @listens("warping")
     def __on_warping_changed(self):
         if self.is_enabled():
             self._update_warp_mode_source()
 
-    @listens('gain')
+    @listens("gain")
     def __on_gain_changed(self):
         if self.is_enabled():
             self._update_gain_source()
 
-    @listens('pitch_fine')
+    @listens("pitch_fine")
     def __on_pitch_fine_changed(self):
         if self.is_enabled():
             self._update_pitch_fine_source()
 
-    @listens('pitch_coarse')
+    @listens("pitch_coarse")
     def __on_pitch_coarse_changed(self):
         if self.is_enabled():
             self._update_pitch_coarse_source()
 
     def _update_warp_mode_source(self):
-        display_value = '-'
+        display_value = "-"
         if liveobj_valid(self.clip):
-            display_value = WARP_MODE_NAMES[self.clip.warp_mode] if (liveobj_valid(self.clip)) and (self.clip.warping) else 'Off'
+            display_value = WARP_MODE_NAMES[self.clip.warp_mode] if (liveobj_valid(self.clip) and self.clip.warping) else "Off"
         self._value_sources[0].set_display_string(display_value)
 
     def _update_gain_source(self):
-        value = self.clip.gain_display_string if liveobj_valid(self.clip) else '-'
+        value = self.clip.gain_display_string if liveobj_valid(self.clip) else "-"
         self._value_sources[3].set_display_string(value)
 
     def _update_pitch_fine_source(self):
-        value = str(int(self.clip.pitch_fine)) + ' ct' if liveobj_valid(self.clip) else '-'
+        value = str(int(self.clip.pitch_fine)) + " ct" if liveobj_valid(self.clip) else "-"
         self._value_sources[2].set_display_string(value)
 
     def _update_pitch_coarse_source(self):
-        value = str(int(self.clip.pitch_coarse)) + ' st' if liveobj_valid(self.clip) else '-'
+        value = str(int(self.clip.pitch_coarse)) + " st" if liveobj_valid(self.clip) else "-"
         self._value_sources[1].set_display_string(value)
 
     def update(self):
         super(AudioClipSettingsComponent, self).update()
         if self.is_enabled():
-            for index, label in enumerate(['WarpMode', 'Transpose', 'Detune', 'Gain']):
+            for index, label in enumerate(["WarpMode", "Transpose", "Detune", "Gain"]):
                 self._name_sources[index].set_display_string(label)
 
             self._update_warp_mode_source()
@@ -608,7 +607,7 @@ class ClipNameComponent(Component):
         (super(ClipNameComponent, self).__init__)(*a, **k)
         self._clip = None
         self._name_data_sources = [DisplayDataSource() for _ in range(self.num_label_segments)]
-        self._name_data_sources[0].set_display_string('Clip Selection:')
+        self._name_data_sources[0].set_display_string("Clip Selection:")
 
     def _get_clip(self):
         return self._clip
@@ -627,7 +626,7 @@ class ClipNameComponent(Component):
             for idx in range(self.num_label_segments):
                 display.segment(idx).set_data_source(self._name_data_sources[idx])
 
-    @listens('name')
+    @listens("name")
     def _on_name_changed(self):
         if self.is_enabled():
             self._update_clip_name()
@@ -637,7 +636,8 @@ class ClipNameComponent(Component):
             if clip.name:
                 return clip.name
             return '[unnamed]'
-        return '[none]'
+        else:
+            return '[none]'
 
     def _update_clip_name(self):
         self._name_data_sources[1].set_display_string(self._name_for_clip(self._clip))
@@ -661,24 +661,24 @@ class ClipControlComponent(ModesComponent):
         self._clip_name = ClipNameComponent(parent=self,
           is_enabled=False,
           layer=clip_name_layer)
-        self.add_mode('no_clip', (self._clip_name,))
-        self.add_mode('midi', (self._loop_settings, self._clip_name))
-        self.add_mode('audio', (self._loop_settings, self._audio_clip_settings, self._clip_name))
-        self.selected_mode = 'no_clip'
+        self.add_mode("no_clip", (self._clip_name,))
+        self.add_mode("midi", (self._loop_settings, self._clip_name))
+        self.add_mode("audio", (self._loop_settings, self._audio_clip_settings, self._clip_name))
+        self.selected_mode = "no_clip"
         self._update_clip()
         self._on_detail_clip_changed.subject = self.song.view
         self._on_selected_scene_changed.subject = self.song.view
         self._on_selected_track_changed.subject = self.song.view
 
-    @listens('selected_scene')
+    @listens("selected_scene")
     def _on_selected_scene_changed(self):
         self._update_clip()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def _on_selected_track_changed(self):
         self._update_clip()
 
-    @listens('detail_clip')
+    @listens("detail_clip")
     def _on_detail_clip_changed(self):
         self._update_clip()
 
@@ -689,16 +689,16 @@ class ClipControlComponent(ModesComponent):
 
     def _update_mode(self):
         track = self.song.view.selected_track
-        new_mode = 'no_clip'
+        new_mode = "no_clip"
         if track.clip_slots:
             if track.has_midi_input or track.has_audio_input:
-                new_mode = 'midi' if track.has_midi_input else 'audio'
+                new_mode = "midi" if track.has_midi_input else "audio"
         self.selected_mode = new_mode
 
     def _update_clip(self):
         self._update_mode()
         clip = self.song.view.detail_clip if self.is_enabled() else None
-        audio_clip = clip if (liveobj_valid(clip)) and (clip.is_audio_clip) else None
+        audio_clip = clip if (liveobj_valid(clip) and clip.is_audio_clip) else None
         self._clip_name.clip = clip
         self._loop_settings.clip = clip
         self._audio_clip_settings.clip = audio_clip

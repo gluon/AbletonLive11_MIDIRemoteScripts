@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, zip
 from ableton.v2.base import EventObject, listenable_property, listens, liveobj_valid
 from ableton.v2.control_surface import DecoratorFactory, InternalParameter, LiveObjectDecorator
 from .decoration import find_decorated_object
@@ -48,47 +46,47 @@ class ClipPositions(EventObject):
                 beat_time_or_seconds = self._clip.seconds_to_sample_time(beat_time_or_seconds)
         return beat_time_or_seconds
 
-    @listens('start_marker')
+    @listens("start_marker")
     def __on_start_marker_changed(self):
         if not self._process_looping_update():
             self.start_marker = self._convert_to_desired_unit(self._clip.start_marker)
 
-    @listens('end_marker')
+    @listens("end_marker")
     def __on_end_marker_changed(self):
         if not self._process_looping_update():
             self.end_marker = self._convert_to_desired_unit(self._clip.end_marker)
 
-    @listens('loop_start')
+    @listens("loop_start")
     def __on_loop_start_changed(self):
         if not self._process_looping_update():
             self.loop_start = self._convert_to_desired_unit(self._clip.loop_start)
         self._update_loop_length()
 
-    @listens('loop_end')
+    @listens("loop_end")
     def __on_loop_end_changed(self):
         if not self._process_looping_update():
             self.loop_end = self._convert_to_desired_unit(self._clip.loop_end)
         self._update_loop_length()
 
-    @listens('is_recording')
+    @listens("is_recording")
     def __on_is_recording_changed(self):
         self._update_start_end()
         self.notify_is_recording()
 
-    @listens('warp_markers')
+    @listens("warp_markers")
     def __on_warp_markers_changed(self):
         self.update_all()
         self.notify_warp_markers()
 
-    @listens('looping')
+    @listens("looping")
     def __on_looping_changed(self):
         self.update_all()
 
-    @listens('warping')
+    @listens("warping")
     def __on_warping_changed(self):
         self.update_all()
 
-    @listens('notes')
+    @listens("notes")
     def __on_notes_changed(self):
         self._update_start_end_note_times()
         self._update_start_end()
@@ -158,7 +156,7 @@ class ClipDecoration(EventObject, LiveObjectDecorator):
         (super(ClipDecoration, self).__init__)(*a, **k)
         self._positions = self.register_disconnectable(ClipPositions(self))
         parameter_type = AudioClipZoomParameter if self._live_object.is_audio_clip else MidiClipZoomParameter
-        self._zoom_parameter = parameter_type(name='Zoom',
+        self._zoom_parameter = parameter_type(name="Zoom",
           parent=(self._live_object),
           clip=self)
         self._zoom_parameter.focus_object(self._zoom_parameter.start_marker_focus)

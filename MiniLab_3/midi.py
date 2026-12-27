@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface.midi import SYSEX_END, SYSEX_START
 PAD_TRANSLATION_CHANNEL = 14
 SYSEX_HEADER = (

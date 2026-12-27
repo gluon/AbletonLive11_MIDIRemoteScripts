@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from .MackieControlComponent import *
 
 class TimeDisplay(MackieControlComponent):
@@ -34,7 +32,7 @@ class TimeDisplay(MackieControlComponent):
             self.show_beats()
 
     def clear_display(self):
-        time_string = [' ' for i in range(10)]
+        time_string = [" " for i in range(10)]
         self._TimeDisplay__send_time_string(time_string, show_points=False)
         self.send_midi((NOTE_ON_STATUS, SELECT_BEATS_NOTE, BUTTON_STATE_OFF))
         self.send_midi((NOTE_ON_STATUS, SELECT_SMPTE_NOTE, BUTTON_STATE_OFF))

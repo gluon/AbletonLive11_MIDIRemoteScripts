@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .InputControlElement import InputControlElement
 from .ModeSelectorComponent import ModeSelectorComponent
 

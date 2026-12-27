@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import logging
 from ..base import task
 from . import midi
@@ -31,7 +30,7 @@ class IdentifiableControlSurface(ControlSurface):
                     self.on_identified(midi_bytes)
                     self._identity_response_pending = False
             else:
-                logger.error('MIDI device responded with wrong product id (%s != %s).', str(self._product_id_bytes), str(product_id_bytes))
+                logger.error("MIDI device responded with wrong product id (%s != %s).", str(self._product_id_bytes), str(product_id_bytes))
         else:
             super(IdentifiableControlSurface, self).process_midi_bytes(midi_bytes, midi_processor)
 

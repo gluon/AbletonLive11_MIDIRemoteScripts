@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import listens, liveobj_valid, mixin, nop
 from ableton.v2.control_surface import Layer
@@ -47,7 +46,7 @@ class Launchpad_X(InstrumentControlMixin, NovationBase):
 
     def _create_components(self):
         super(Launchpad_X, self)._create_components()
-        self._background = BackgroundComponent(name='Background', add_nop_listeners=True)
+        self._background = BackgroundComponent(name="Background", add_nop_listeners=True)
         self._session_layout_mode = partial(self._elements.layout_switch.send_value, sysex.SESSION_LAYOUT_BYTE)
         self._create_recording_modes()
         self._create_mixer_modes()
@@ -58,7 +57,7 @@ class Launchpad_X(InstrumentControlMixin, NovationBase):
         self._Launchpad_X__on_layout_switch_value.subject = self._elements.layout_switch
 
     def _create_mixer_modes(self):
-        self._mixer_modes = ModesComponent(name='Mixer_Modes',
+        self._mixer_modes = ModesComponent(name="Mixer_Modes",
           is_enabled=False,
           enable_skinning=True,
           layer=Layer(volume_button=(self._elements.scene_launch_buttons_raw[0]),
@@ -70,16 +69,16 @@ class Launchpad_X(InstrumentControlMixin, NovationBase):
           solo_button=(self._elements.scene_launch_buttons_raw[6]),
           arm_button=(self._elements.scene_launch_buttons_raw[7])))
         bottom_row = self._elements.clip_launch_matrix.submatrix[:, 7:8]
-        select_none_mode = partial(setattr, self._mixer_modes, 'selected_mode', 'none')
-        self._mixer_modes.add_mode('none', self._session_layout_mode)
+        select_none_mode = partial(setattr, self._mixer_modes, "selected_mode", "none")
+        self._mixer_modes.add_mode("none", self._session_layout_mode)
         button_fader_layout_mode = partial(self._elements.layout_switch.send_value, sysex.FADERS_LAYOUT_BYTE)
 
         def add_fader_mode(name, color, is_pan=False):
-            control_dict = {'{}_controls'.format(name): 'button_faders'}
+            control_dict = {("{}_controls".format(name)): "button_faders"}
             if is_pan:
-                control_dict['track_color_controls'] = 'button_fader_color_elements'
+                control_dict["track_color_controls"] = "button_fader_color_elements"
             else:
-                control_dict['static_color_controls'] = 'button_fader_color_elements'
+                control_dict["static_color_controls"] = "button_fader_color_elements"
             self._mixer_modes.add_mode(name,
               (
              partial(self._elements.button_fader_setup_element.send_value, sysex.FADER_HORIZONTAL_ORIENTATION if is_pan else sysex.FADER_VERTICAL_ORIENTATION, sysex.FADER_BIPOLAR if is_pan else sysex.FADER_UNIPOLAR),
@@ -89,113 +88,113 @@ class Launchpad_X(InstrumentControlMixin, NovationBase):
              button_fader_layout_mode),
               behaviour=ReenterBehaviour(on_reenter=select_none_mode))
 
-        add_fader_mode('volume', Rgb.GREEN.midi_value)
-        add_fader_mode('pan', 0, True)
-        add_fader_mode('send_a', Rgb.VIOLET.midi_value)
-        add_fader_mode('send_b', Rgb.DARK_BLUE.midi_value)
-        self._mixer_modes.add_mode('stop',
+        add_fader_mode("volume", Rgb.GREEN.midi_value)
+        add_fader_mode("pan", 0, True)
+        add_fader_mode("send_a", Rgb.VIOLET.midi_value)
+        add_fader_mode("send_b", Rgb.DARK_BLUE.midi_value)
+        self._mixer_modes.add_mode("stop",
           (
          self._session_layout_mode,
          AddLayerMode(self._session, Layer(stop_track_clip_buttons=bottom_row))),
           behaviour=ReenterBehaviour(on_reenter=select_none_mode))
-        self._mixer_modes.add_mode('mute',
+        self._mixer_modes.add_mode("mute",
           (
          self._session_layout_mode,
          AddLayerMode(self._mixer, Layer(mute_buttons=bottom_row))),
           behaviour=ReenterBehaviour(on_reenter=select_none_mode))
-        self._mixer_modes.add_mode('solo',
+        self._mixer_modes.add_mode("solo",
           (
          self._session_layout_mode,
          AddLayerMode(self._mixer, Layer(solo_buttons=bottom_row))),
           behaviour=ReenterBehaviour(on_reenter=select_none_mode))
-        self._mixer_modes.add_mode('arm',
+        self._mixer_modes.add_mode("arm",
           (
          self._session_layout_mode,
          AddLayerMode(self._mixer, Layer(arm_buttons=bottom_row))),
           behaviour=ReenterBehaviour(on_reenter=select_none_mode))
-        self._mixer_modes.selected_mode = 'none'
+        self._mixer_modes.selected_mode = "none"
 
     def _clear_send_cache_of_button_fader_color_elements(self):
         for element in self._elements.button_fader_color_elements_raw:
             element.clear_send_cache()
 
     def _create_session_modes(self):
-        self._session_overview = SessionOverviewComponent(name='Session_Overview',
+        self._session_overview = SessionOverviewComponent(name="Session_Overview",
           is_enabled=False,
           session_ring=(self._session_ring),
           enable_skinning=True,
-          layer=Layer(button_matrix='clip_launch_matrix'))
-        self._session_modes = SessionModesComponent(name='Session_Modes',
+          layer=Layer(button_matrix="clip_launch_matrix"))
+        self._session_modes = SessionModesComponent(name="Session_Modes",
           is_enabled=False,
-          layer=Layer(cycle_mode_button='session_mode_button',
-          mode_button_color_control='session_button_color_element'))
-        self._session_modes.add_mode('launch', AddLayerMode(self._session, Layer(scene_launch_buttons='scene_launch_buttons')))
-        self._session_modes.add_mode('mixer', DelayMode(self._mixer_modes, SESSION_MODES_SWITCH_DELAY))
+          layer=Layer(cycle_mode_button="session_mode_button",
+          mode_button_color_control="session_button_color_element"))
+        self._session_modes.add_mode("launch", AddLayerMode(self._session, Layer(scene_launch_buttons="scene_launch_buttons")))
+        self._session_modes.add_mode("mixer", DelayMode(self._mixer_modes, SESSION_MODES_SWITCH_DELAY))
         (
-         self._session_modes.add_mode('overview', (
+         self._session_modes.add_mode("overview", (
           self._session_layout_mode,
           self._session_overview,
-          AddLayerMode(self._session_navigation, Layer(page_up_button='up_button',
-            page_down_button='down_button',
-            page_left_button='left_button',
-            page_right_button='right_button')),
-          AddLayerMode(self._background, Layer(scene_launch_buttons='scene_launch_buttons')))),)
-        self._session_modes.selected_mode = 'launch'
+          AddLayerMode(self._session_navigation, Layer(page_up_button="up_button",
+            page_down_button="down_button",
+            page_left_button="left_button",
+            page_right_button="right_button")),
+          AddLayerMode(self._background, Layer(scene_launch_buttons="scene_launch_buttons")))),)
+        self._session_modes.selected_mode = "launch"
 
     def _create_note_modes(self):
-        self._drum_group = DrumGroupComponent(name='Drum_Group',
+        self._drum_group = DrumGroupComponent(name="Drum_Group",
           is_enabled=False,
           translation_channel=DRUM_FEEDBACK_CHANNEL,
-          layer=Layer(matrix='drum_pads',
-          scroll_up_button='left_button',
-          scroll_down_button='right_button',
-          scroll_page_up_button='up_button',
-          scroll_page_down_button='down_button'))
+          layer=Layer(matrix="drum_pads",
+          scroll_up_button="left_button",
+          scroll_down_button="right_button",
+          scroll_page_up_button="up_button",
+          scroll_page_down_button="down_button"))
         self._scale_pad_translator = ConfigurablePlayableComponent(SCALE_FEEDBACK_CHANNEL,
-          name='Scale_Pads',
+          name="Scale_Pads",
           is_enabled=False,
-          layer=Layer(matrix='scale_pads'))
-        self._note_modes = ModesComponent(name='Note_Modes', is_enabled=False)
-        self._note_modes.add_mode('scale', (
+          layer=Layer(matrix="scale_pads"))
+        self._note_modes = ModesComponent(name="Note_Modes", is_enabled=False)
+        self._note_modes.add_mode("scale", (
          self._scale_pad_translator,
          AddLayerMode((self._background),
-           layer=Layer(up_button='up_button',
-           down_button='down_button',
-           left_button='left_button',
-           right_button='right_button'))))
-        self._note_modes.add_mode('drum', self._drum_group)
-        self._note_modes.selected_mode = 'scale'
+           layer=Layer(up_button="up_button",
+           down_button="down_button",
+           left_button="left_button",
+           right_button="right_button"))))
+        self._note_modes.add_mode("drum", self._drum_group)
+        self._note_modes.selected_mode = "scale"
         self._Launchpad_X__on_note_mode_changed.subject = self._note_modes
 
     def _create_main_modes(self):
-        self._main_modes = ModesComponent(name='Main_Modes',
+        self._main_modes = ModesComponent(name="Main_Modes",
           is_enabled=False,
-          layer=Layer(session_button='session_mode_button',
-          note_button='note_mode_button',
-          custom_button='custom_mode_button'))
-        self._main_modes.add_mode('session',
+          layer=Layer(session_button="session_mode_button",
+          note_button="note_mode_button",
+          custom_button="custom_mode_button"))
+        self._main_modes.add_mode("session",
           (self._session_modes), behaviour=(ImmediateBehaviour()))
-        self._main_modes.add_mode('note',
+        self._main_modes.add_mode("note",
           (self._note_modes), behaviour=(ImmediateBehaviour()))
-        self._main_modes.add_mode('custom', None, behaviour=(ImmediateBehaviour()))
-        self._main_modes.selected_mode = 'session'
+        self._main_modes.add_mode("custom", None, behaviour=(ImmediateBehaviour()))
+        self._main_modes.selected_mode = "session"
         self._main_modes.set_enabled(True)
         self._Launchpad_X__on_main_mode_changed.subject = self._main_modes
 
-    @listens('selected_mode')
+    @listens("selected_mode")
     def __on_main_mode_changed(self, mode):
-        self._recording_modes.selected_mode = 'track' if mode == 'note' else 'session'
-        if mode == 'session':
+        self._recording_modes.selected_mode = "track" if mode == "note" else "session"
+        if mode == "session":
             self._session_modes.revert_to_main_mode()
         self._update_controlled_track()
         self._elements.layout_switch.enquire_value()
 
-    @listens('selected_mode')
+    @listens("selected_mode")
     def __on_note_mode_changed(self, mode):
         if self._note_modes.is_enabled():
             self._update_controlled_track()
 
-    @listens('value')
+    @listens("value")
     def __on_layout_switch_value(self, value):
         self._last_layout_byte = value
 
@@ -204,10 +203,10 @@ class Launchpad_X(InstrumentControlMixin, NovationBase):
         drum_groud_valid = liveobj_valid(drum_group)
         self._drum_group.set_drum_group_device(drum_group)
         self._elements.note_layout_switch.send_value(sysex.DRUM_LAYOUT_BYTE if drum_groud_valid else sysex.SCALE_LAYOUT_BYTE)
-        self._note_modes.selected_mode = 'drum' if drum_groud_valid else 'scale'
+        self._note_modes.selected_mode = "drum" if drum_groud_valid else "scale"
 
     def _is_instrument_mode(self):
-        return self._main_modes.selected_mode == 'note'
+        return self._main_modes.selected_mode == "note"
 
     def _feedback_velocity_changed(self, feedback_velocity):
         self._elements.scale_feedback_switch.send_value(feedback_velocity)

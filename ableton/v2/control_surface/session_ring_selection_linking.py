@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from base.dependency import depends
-from base.event import EventObject, listens
-from base.util import index_if
+from ..base.dependency import depends
+from ..base.event import EventObject, listens
+from ..base.util import index_if
 
 class SessionRingSelectionLinking(EventObject):
 
@@ -12,7 +11,7 @@ class SessionRingSelectionLinking(EventObject):
         self._song = song
         self._on_selection_scrolled.subject = selection_changed_notifier
 
-    @listens('selection_scrolled')
+    @listens("selection_scrolled")
     def _on_selection_scrolled(self):
         self._link_session_ring_with_minimal_travel()
 
@@ -32,5 +31,4 @@ class SessionRingSelectionLinking(EventObject):
         return self._song.view.selected_track
 
     def _current_track_index(self):
-        return index_if(lambda t: t == self._current_track()
-, self._session_ring.tracks_to_use())
+        return index_if((lambda t: t == self._current_track()), self._session_ring.tracks_to_use())

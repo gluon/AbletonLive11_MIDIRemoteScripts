@@ -1,7 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, str
-from future.moves.itertools import zip_longest
 from past.utils import old_div
+from itertools import zip_longest
 import Live
 from ableton.v2.base import is_parameter_bipolar, listens_group
 from ableton.v2.control_surface.components import DisplayingDeviceParameterComponent as DeviceParameterComponentBase
@@ -17,8 +15,7 @@ def graphic_bar_for_parameter(parameter):
     return consts.GRAPH_VOL
 
 
-def convert_parameter_value_to_graphic(param, param_to_value=lambda p: p.value
-):
+def convert_parameter_value_to_graphic(param, param_to_value=(lambda p: p.value)):
     if param != None:
         param_range = param.max - param.min
         param_bar = graphic_bar_for_parameter(param)
@@ -26,7 +23,7 @@ def convert_parameter_value_to_graphic(param, param_to_value=lambda p: p.value
         value = int(old_div(float(param_to_value(param) - param.min), param_range) * graph_range)
         graphic_display_string = param_bar[value]
     else:
-        graphic_display_string = ' '
+        graphic_display_string = " "
     return graphic_display_string
 
 
@@ -45,14 +42,14 @@ class DeviceParameterComponent(DeviceParameterComponentBase):
     def clear_display(self):
         super(DeviceParameterComponent, self).clear_display()
         for source in self._parameter_graphic_data_sources:
-            source.set_display_string('')
+            source.set_display_string("")
 
     def _update_parameters(self):
         super(DeviceParameterComponent, self)._update_parameters()
         if self.is_enabled():
             self._on_parameter_automation_state_changed.replace_subjects(self.parameters)
 
-    @listens_group('automation_state')
+    @listens_group("automation_state")
     def _on_parameter_automation_state_changed(self, parameter):
         self._update_parameter_names()
         self._update_parameter_values()
@@ -67,15 +64,15 @@ class DeviceParameterComponent(DeviceParameterComponentBase):
 
     def info_to_name(self, info):
         parameter = info and info.parameter
-        name = info and (info.name) or ''
+        name = info and info.name or ""
         if parameter:
             if parameter.automation_state != AutomationState.none:
                 name = consts.CHAR_FULL_BLOCK + name
         return name
 
     def parameter_to_string(self, parameter):
-        s = '' if parameter == None else str(parameter)
+        s = "" if parameter == None else str(parameter)
         if parameter:
             if parameter.automation_state == AutomationState.overridden:
-                s = '[%s]' % s
+                s = "[%s]" % s
         return s

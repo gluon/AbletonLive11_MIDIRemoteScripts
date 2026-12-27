@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from _Framework.SessionComponent import SessionComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
 
 class SpecialSessionComponent(SessionComponent):
 
@@ -10,14 +9,13 @@ class SpecialSessionComponent(SessionComponent):
                     button = self._stop_track_clip_buttons[index]
                     tracks_to_use = self.tracks_to_use()
                     track_index = index + self.track_offset()
-                    if 0<= track_index < len(tracks_to_use):
+                    if 0 <= track_index < len(tracks_to_use):
                         track = tracks_to_use[track_index]
                         if track.fired_slot_index == -2:
                             button.send_value(self._stop_clip_triggered_value)
+                        elif track.playing_slot_index >= 0:
+                            button.send_value(self._stop_clip_value)
                         else:
-                            if track.playing_slot_index >= 0:
-                                button.send_value(self._stop_clip_value)
-                            else:
-                                button.turn_off()
+                            button.turn_off()
                     else:
                         button.send_value(4)

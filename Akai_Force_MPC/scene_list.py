@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import listens
 from ableton.v2.control_surface import Component
 from .scene import MPCSceneComponent
@@ -23,12 +21,12 @@ class SceneListComponent(Component):
         for scene, control in zip_longest(self._scenes, controls or []):
             scene.scene_color_control.set_control_element(control)
 
-    @listens('offset')
+    @listens("offset")
     def __on_offsets_changed(self, *a):
         if self.is_enabled():
             self._reassign_scenes()
 
-    @listens('scenes')
+    @listens("scenes")
     def __on_scene_list_changed(self):
         self._reassign_scenes()
 

@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import logging
 from ...base import clamp, const, lazy_attribute, old_hasattr, sign, task
 from .control import Connectable, InputControl, SendValueMixin, control_event
@@ -8,8 +7,8 @@ __all__ = ('EncoderControl', 'StepEncoderControl', 'ListValueEncoderControl', 'L
 
 class EncoderControl(InputControl):
     TOUCH_TIME = 0.5
-    touched = control_event('touched')
-    released = control_event('released')
+    touched = control_event("touched")
+    released = control_event("released")
 
     class State(InputControl.State, Connectable):
 
@@ -32,12 +31,12 @@ class EncoderControl(InputControl):
             super(EncoderControl.State, self).set_control_element(control_element)
             self._touch_value_slot.subject = self._get_touch_element(control_element) if control_element is not None else None
             if control_element:
-                if old_hasattr(control_element, 'is_pressed'):
+                if old_hasattr(control_element, "is_pressed"):
                     if control_element.is_pressed():
                         self._touch_encoder()
 
         def _get_touch_element(self, control_element):
-            return getattr(control_element, 'touch_element', None)
+            return getattr(control_element, "touch_element", None)
 
         def _lost_touch_element(self, control_element):
             return control_element is not None and self._get_touch_element(control_element) is None
@@ -46,20 +45,20 @@ class EncoderControl(InputControl):
             is_touched = self._is_touched
             self._is_touched = True
             if not is_touched:
-                self._call_listener('touched')
+                self._call_listener("touched")
 
         def _release_encoder(self):
             is_touched = self._is_touched
             self._is_touched = False
             if is_touched:
-                self._call_listener('released')
+                self._call_listener("released")
 
         def _event_listener_required(self):
             return True
 
         def _notify_encoder_value(self, value, *a, **k):
             normalized_value = self._control_element.normalize_value(value)
-            self._call_listener('value', normalized_value)
+            self._call_listener("value", normalized_value)
             self.connected_property_value = normalized_value
 
         def _on_value(self, value, *a, **k):
@@ -71,9 +70,8 @@ class EncoderControl(InputControl):
                     else:
                         self._timer_based = True
                         self._timer_based_release_task.restart()
-                else:
-                    if self._timer_based:
-                        self._timer_based_release_task.restart()
+                elif self._timer_based:
+                    self._timer_based_release_task.restart()
                 if self._control_element:
                     (self._notify_encoder_value)(value, *a, **k)
 
@@ -121,6 +119,10 @@ class ValueStepper(object):
     def num_steps(self):
         return self._num_steps
 
+    @num_steps.setter
+    def num_steps(self, num_steps):
+        self._num_steps = float(num_steps)
+
     def advance(self, value):
         result = 0
         if sign(value) != sign(self._step):
@@ -148,7 +150,7 @@ class StepEncoderControl(EncoderControl):
         def _notify_encoder_value(self, value, *a, **k):
             steps = self._stepper.advance(self._control_element.normalize_value(value))
             if steps != 0:
-                self._call_listener('value', steps)
+                self._call_listener("value", steps)
                 self._on_stepped(steps)
 
         def _on_stepped(self, steps):
@@ -161,7 +163,11 @@ class StepEncoderControl(EncoderControl):
 
         @property
         def num_steps(self):
-            return self._stepper._num_steps
+            return self._stepper.num_steps
+
+        @num_steps.setter
+        def num_steps(self, num_steps):
+            self._stepper.num_steps = num_steps
 
 
 class ListValueEncoderControl(StepEncoderControl):
@@ -190,7 +196,7 @@ class ListValueEncoderControl(StepEncoderControl):
                 try:
                     current_index = list_values.index(self.connected_property_value)
                 except ValueError:
-                    logger.warning('Encoder was turned, but current value is not in list!')
+                    logger.warning("Encoder was turned, but current value is not in list!")
                     current_index = 0
 
                 new_index = clamp(current_index + steps, 0, len(list_values) - 1)

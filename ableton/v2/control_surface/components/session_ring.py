@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import const, depends, listens, nop
 from ..component import Component
 
@@ -64,7 +63,7 @@ class SessionRingComponent(Component):
 
     def move(self, tracks, scenes):
         if self._snap_offsets:
-            tracks, scenes = self._snapped_offsets(tracks, scenes)
+            (tracks, scenes) = self._snapped_offsets(tracks, scenes)
         self._session_ring.move(tracks, scenes)
         self._update_highlight()
         self.notify_offset(self._session_ring.track_offset, self._session_ring.scene_offset)
@@ -106,11 +105,11 @@ class SessionRingComponent(Component):
     def on_enabled_changed(self):
         self._update_highlight()
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_track_list_changed(self):
         self._update_track_list()
 
-    @listens('visible_tracks')
+    @listens("visible_tracks")
     def __on_visible_tracks_changed(self):
         self._update_track_list()
 
@@ -123,7 +122,7 @@ class SessionRingComponent(Component):
         if new_offset != self.track_offset:
             self.track_offset = new_offset
 
-    @listens('scenes')
+    @listens("scenes")
     def __on_scene_list_changed(self):
         new_offset = min(self.scene_offset, len(self.song.scenes) - 1)
         if new_offset != self.scene_offset:

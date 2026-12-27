@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import index_if, listens, liveobj_valid
 from ableton.v2.control_surface.components import DeviceNavigationComponent, FlattenedDeviceChain
 from ableton.v2.control_surface.control import ButtonControl, SendValueControl, TextDisplayControl
@@ -42,7 +41,7 @@ class ScrollableDeviceChain(FlattenedDeviceChain):
         self._update_listeners()
         self.notify_items()
 
-    @listens('selected_item')
+    @listens("selected_item")
     def __on_selected_item_changed(self):
         self._update_selected_item_index()
 
@@ -50,16 +49,15 @@ class ScrollableDeviceChain(FlattenedDeviceChain):
         new_index = None
         if not self.has_invalid_selection:
             items = self.items
-            index = index_if(lambda i: get_item(i) == self.selected_item
-, items)
+            index = index_if((lambda i: get_item(i) == self.selected_item), items)
             if index < len(items):
                 new_index = index
         self._selected_index = new_index
 
 
 class ScrollingDeviceNavigationComponent(DeviceNavigationComponent):
-    prev_device_button = ButtonControl(color='Action.Off', pressed_color='Action.On')
-    next_device_button = ButtonControl(color='Action.Off', pressed_color='Action.On')
+    prev_device_button = ButtonControl(color="Action.Off", pressed_color="Action.On")
+    next_device_button = ButtonControl(color="Action.Off", pressed_color="Action.On")
     num_devices_control = SendValueControl()
     device_index_control = SendValueControl()
     device_name_display = TextDisplayControl()
@@ -86,12 +84,12 @@ class ScrollingDeviceNavigationComponent(DeviceNavigationComponent):
 
     def _update_device(self):
         device = self._device_component.device()
-        live_device = getattr(device, 'proxied_object', device)
+        live_device = getattr(device, "proxied_object", device)
         self._update_item_provider(live_device if liveobj_valid(live_device) else None)
         self._ScrollingDeviceNavigationComponent__on_appointed_device_name_changed.subject = device
         self._ScrollingDeviceNavigationComponent__on_appointed_device_name_changed()
 
-    @listens('name')
+    @listens("name")
     def __on_appointed_device_name_changed(self):
         self._update_device_name_display()
 
@@ -102,4 +100,4 @@ class ScrollingDeviceNavigationComponent(DeviceNavigationComponent):
 
     def _update_device_name_display(self):
         device = self._device_component.device()
-        self.device_name_display[0] = device.name if liveobj_valid(device) else 'No Device'
+        self.device_name_display[0] = device.name if liveobj_valid(device) else "No Device"

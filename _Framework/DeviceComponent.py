@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str, zip
 import Live
 from _Generic.Devices import best_of_parameter_bank, device_parameters_to_map, number_of_parameter_banks, parameter_bank_names, parameter_banks
 from ableton.v2.base import liveobj_valid
@@ -25,7 +23,8 @@ def select_and_appoint_device(song, device_to_select, ignore_unmapped_macros=Tru
     if ignore_unmapped_macros:
         appointed_device = device_to_appoint(device_to_select)
     song.appointed_device = appointed_device
-    song.view.select_device(device_to_select, False)
+    if device_to_select != song.view.selected_track.view.selected_device:
+        song.view.select_device(device_to_select, False)
 
 
 class DeviceComponent(ControlSurfaceComponent, Subject):
@@ -44,25 +43,25 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
         self._lock_callback = None
         self._device_name_data_source = None
         self._bank_index = 0
-        self._bank_name = '<No Bank>'
+        self._bank_name = "<No Bank>"
         self._locked_to_device = False
 
         def make_property_slot(name, alias=None):
             alias = alias or name
-            return self.register_slot(None, getattr(self, '_on_%s_changed' % alias), name)
+            return self.register_slot(None, getattr(self, "_on_%s_changed" % alias), name)
 
-        self._on_off_property_slot = make_property_slot('value', alias='device_on_off')
-        self._name_property_slot = make_property_slot('name', alias='device_name')
-        self._parameters_property_slot = make_property_slot('parameters')
-        self._device_bank_property_slot = make_property_slot('device_bank')
+        self._on_off_property_slot = make_property_slot("value", alias="device_on_off")
+        self._name_property_slot = make_property_slot("name", alias="device_name")
+        self._parameters_property_slot = make_property_slot("parameters")
+        self._device_bank_property_slot = make_property_slot("device_bank")
 
         def make_button_slot(name):
-            return self.register_slot(None, getattr(self, '_%s_value' % name), 'value')
+            return self.register_slot(None, getattr(self, "_%s_value" % name), "value")
 
-        self._bank_up_button_slot = make_button_slot('bank_up')
-        self._bank_down_button_slot = make_button_slot('bank_down')
-        self._lock_button_slot = make_button_slot('lock')
-        self._on_off_button_slot = make_button_slot('on_off')
+        self._bank_up_button_slot = make_button_slot("bank_up")
+        self._bank_down_button_slot = make_button_slot("bank_down")
+        self._lock_button_slot = make_button_slot("lock")
+        self._on_off_button_slot = make_button_slot("on_off")
         song = self.song()
         view = song.view
         self.device_selection_follows_track_selection = device_selection_follows_track_selection
@@ -90,7 +89,7 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
     def device(self):
         return self._device
 
-    @subject_slot('appointed_device')
+    @subject_slot("appointed_device")
     def __on_appointed_device_changed(self):
         self.set_device(device_to_appoint(self.song().appointed_device))
 
@@ -110,21 +109,21 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
             self.update()
             self.notify_device()
 
-    @subject_slot('has_macro_mappings')
+    @subject_slot("has_macro_mappings")
     def __on_has_macro_mappings_changed(self):
         self.song().appointed_device = device_to_appoint(self._DeviceComponent__on_has_macro_mappings_changed.subject)
 
-    @subject_slot('selected_track')
+    @subject_slot("selected_track")
     def __on_selected_track_changed(self):
         self._DeviceComponent__on_selected_device_changed.subject = self.song().view.selected_track.view
         if self.device_selection_follows_track_selection:
             self.update_device_selection()
 
-    @subject_slot('chains')
+    @subject_slot("chains")
     def __on_chains_changed(self):
         self._update_appointed_device()
 
-    @subject_slot('selected_device')
+    @subject_slot("selected_device")
     def __on_selected_device_changed(self):
         self._update_appointed_device()
 
@@ -223,10 +222,9 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
                 old_bank_name = self._bank_name
                 self._assign_parameters()
                 if self._bank_name != old_bank_name:
-                    self._show_msg_callback(self._device.name + ' Bank: ' + self._bank_name)
-        else:
-            if self._parameter_controls != None:
-                self._release_parameters(self._parameter_controls)
+                    self._show_msg_callback(self._device.name + " Bank: " + self._bank_name)
+        elif self._parameter_controls != None:
+            self._release_parameters(self._parameter_controls)
         if self.is_enabled():
             self._update_on_off_button()
             self._update_lock_button()
@@ -239,20 +237,21 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
                 if liveobj_valid(self._device):
                     num_banks = self._number_of_parameter_banks()
                     if self._bank_down_button == None:
-                        self._bank_name = ''
+                        self._bank_name = ""
                         self._bank_index = (self._bank_index + 1) % num_banks if self._bank_index != None else 0
                         self.update()
-                    elif self._bank_index == None or num_banks > self._bank_index + 1:
-                        self._bank_name = ''
-                        self._bank_index = self._bank_index + 1 if self._bank_index != None else 0
-                        self.update()
+                    else:
+                        if self._bank_index == None or num_banks > self._bank_index + 1:
+                            self._bank_name = ""
+                            self._bank_index = self._bank_index + 1 if self._bank_index != None else 0
+                            self.update()
 
     def _bank_down_value(self, value):
         if self.is_enabled():
             if not self._bank_down_button.is_momentary() or value != 0:
                 if liveobj_valid(self._device):
                     if self._bank_index == None or self._bank_index > 0:
-                        self._bank_name = ''
+                        self._bank_name = ""
                         self._bank_index = self._bank_index - 1 if self._bank_index != None else max(0, self._number_of_parameter_banks() - 1)
                         self.update()
 
@@ -267,7 +266,7 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
                 if parameter.is_enabled:
                     parameter.value = float(int(parameter.value == 0.0))
 
-    @subject_slot_group('value')
+    @subject_slot_group("value")
     def _on_bank_value(self, value, button):
         self._bank_value(value, button)
 
@@ -278,11 +277,11 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
                     bank = list(self._bank_buttons).index(button)
                     if bank != self._bank_index:
                         if self._number_of_parameter_banks() > bank:
-                            self._bank_name = ''
+                            self._bank_name = ""
                             self._bank_index = bank
                             self.update()
                     else:
-                        self._show_msg_callback(self._device.name + ' Bank: ' + self._bank_name)
+                        self._show_msg_callback(self._device.name + " Bank: " + self._bank_name)
 
     def _is_banking_enabled(self):
         direct_banking = self._bank_buttons != None
@@ -291,8 +290,8 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
         return direct_banking or roundtrip_banking or increment_banking
 
     def _assign_parameters(self):
-        self._bank_name, bank = self._current_bank_details()
-        for control, parameter in zip(self._parameter_controls, bank):
+        (self._bank_name, bank) = self._current_bank_details()
+        for (control, parameter) in zip(self._parameter_controls, bank):
             if control != None:
                 if liveobj_valid(parameter):
                     control.connect_to(parameter)
@@ -306,7 +305,7 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
 
     def _on_device_name_changed(self):
         if self._device_name_data_source != None:
-            self._device_name_data_source.set_display_string(self._device.name if (self.is_enabled()) and (liveobj_valid(self._device)) else 'No Device')
+            self._device_name_data_source.set_display_string(self._device.name if (self.is_enabled()) and (liveobj_valid(self._device)) else "No Device")
 
     def _on_parameters_changed(self):
         self.update()
@@ -315,7 +314,7 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
         result = None
         if liveobj_valid(self._device):
             for parameter in self._device.parameters:
-                if str(parameter.name).startswith('Device On'):
+                if str(parameter.name).startswith("Device On"):
                     result = parameter
                     break
 
@@ -337,7 +336,7 @@ class DeviceComponent(ControlSurfaceComponent, Subject):
 
     def _update_device_bank_buttons(self):
         if self.is_enabled():
-            for index, button in enumerate(self._bank_buttons or []):
+            for (index, button) in enumerate(self._bank_buttons or []):
                 if button:
                     button.set_light(index == self._bank_index and self._device)
 

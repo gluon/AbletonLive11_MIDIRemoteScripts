@@ -1,13 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ...base import duplicate_clip_loop, listens, liveobj_valid
 from ...control_surface import Component
-from control_surface.control import ButtonControl
+from ...control_surface.control import ButtonControl
 
 class ClipActionsComponent(Component):
-    delete_button = ButtonControl(color='Action.Available')
-    duplicate_button = ButtonControl(color='Action.Available')
-    double_loop_button = ButtonControl(color='Action.Available')
+    delete_button = ButtonControl(color="Action.Available")
+    duplicate_button = ButtonControl(color="Action.Available")
+    double_loop_button = ButtonControl(color="Action.Available")
 
     def __init__(self, *a, **k):
         (super(ClipActionsComponent, self).__init__)(*a, **k)
@@ -44,20 +43,20 @@ class ClipActionsComponent(Component):
     def double_loop_button(self, _):
         duplicate_clip_loop(self.clip_slot.clip)
 
-    @listens('selected_scene')
+    @listens("selected_scene")
     def __on_selected_scene_changed(self):
         self._update_clip_slot()
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._ClipActionsComponent__on_input_routing_type_changed.subject = self.song.view.selected_track
         self._update_clip_slot()
 
-    @listens('input_routing_type')
+    @listens("input_routing_type")
     def __on_input_routing_type_changed(self):
         self._update_action_buttons()
 
-    @listens('has_clip')
+    @listens("has_clip")
     def __on_has_clip_changed(self):
         self._update_action_buttons()
 

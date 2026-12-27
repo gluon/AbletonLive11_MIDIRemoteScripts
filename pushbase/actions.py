@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 from itertools import count
 import Live
@@ -17,15 +15,15 @@ _Q = Live.Song.Quantization
 
 def convert_length_to_mins_secs(length_in_secs):
     if length_in_secs is None:
-        return '-'
+        return "-"
     mins = int(old_div(length_in_secs, 60.0))
     secs = int(length_in_secs % 60.0)
-    return str(mins) + ':' + str('%02d' % secs)
+    return str(mins) + ":" + str("%02d" % secs)
 
 
 def convert_beats_to_mins_secs(length_in_beats, tempo=120.0):
     if length_in_beats is None:
-        return '-'
+        return "-"
     length_in_secs = old_div(length_in_beats, tempo) * 60.0
     return convert_length_to_mins_secs(length_in_secs)
 
@@ -94,7 +92,7 @@ class DuplicateLoopComponent(ActionWithSettingsComponent, Messenger):
         self._on_detail_clip_changed.subject = self.song.view
         self._on_detail_clip_changed()
 
-    @listens('detail_clip')
+    @listens("detail_clip")
     def _on_detail_clip_changed(self):
         self.action_button.enabled = self.can_duplicate_loop
 
@@ -171,11 +169,11 @@ class SelectionDisplayComponent(Component):
 
     def reset_display(self):
         for idx in range(self.num_segments):
-            self._data_sources[idx].set_display_string(' ')
+            self._data_sources[idx].set_display_string(" ")
 
     def reset_display_right(self):
         for idx in range(old_div(self.num_segments, 2), self.num_segments):
-            self._data_sources[idx].set_display_string(' ')
+            self._data_sources[idx].set_display_string(" ")
 
 
 def select_clip_and_get_name_from_slot(clip_slot, song):
@@ -189,29 +187,29 @@ def select_clip_and_get_name_from_slot(clip_slot, song):
 
 
 def get_clip_name(clip):
-    if clip.name != '':
+    if clip.name != "":
         return clip.name
-    return '[unnamed]'
+    return "[unnamed]"
 
 
 def scene_description(scene, song, with_tempo_and_time_sig=True):
     description = str(list(song.scenes).index(scene) + 1)
-    if scene.name != '':
-        description += ' | {}'.format(scene.name)
+    if scene.name != "":
+        description += " | {}".format(scene.name)
     if with_tempo_and_time_sig:
         if scene.tempo > 0:
-            description += ' | {:.2f} BPM'.format(scene.tempo)
+            description += " | {:.2f} BPM".format(scene.tempo)
         if scene.time_signature_numerator > 0:
             if scene.time_signature_denominator > 0:
-                description += ' | {}/{}'.format(scene.time_signature_numerator, scene.time_signature_denominator)
+                description += " | {}/{}".format(scene.time_signature_numerator, scene.time_signature_denominator)
     return description
 
 
 def clip_name_from_clip_slot(clip_slot):
-    clip_name = '[none]'
+    clip_name = "[none]"
     if liveobj_valid(clip_slot):
         clip = clip_slot.clip
-        clip_name = '[empty slot]'
+        clip_name = "[empty slot]"
         if liveobj_valid(clip):
             clip_name = get_clip_name(clip)
     return clip_name
@@ -222,7 +220,7 @@ def select_scene_and_get_description(scene, song):
         if song.view.selected_scene != scene:
             song.view.selected_scene = scene
         return scene_description(scene, song)
-    return ''
+    return ""
 
 
 class SelectComponent(Component):
@@ -234,7 +232,7 @@ class SelectComponent(Component):
         self._selection_display = SelectionDisplayComponent(parent=self)
         self._selection_display.set_enabled(False)
 
-    selection_display_layer = forward_property('_selection_display')('layer')
+    selection_display_layer = forward_property("_selection_display")("layer")
 
     def set_selected_clip(self, clip):
         self._selected_clip = clip
@@ -244,12 +242,12 @@ class SelectComponent(Component):
         clip_name = select_clip_and_get_name_from_slot(clip_slot, self.song)
         if liveobj_valid(clip_slot):
             self.set_selected_clip(clip_slot.clip)
-        self._selection_display.set_display_string('Clip Selection:')
+        self._selection_display.set_display_string("Clip Selection:")
         self._selection_display.set_display_string(clip_name, 1)
         self._do_show_time_remaining()
         self._selection_display.set_enabled(True)
 
-    @listens('playing_position')
+    @listens("playing_position")
     def _on_playing_position_changed(self):
         self._do_show_time_remaining()
 
@@ -275,27 +273,27 @@ class SelectComponent(Component):
 
     def on_select_scene(self, scene):
         scene_description = select_scene_and_get_description(scene, self.song)
-        self._selection_display.set_display_string('Scene Selection: ')
+        self._selection_display.set_display_string("Scene Selection: ")
         self._selection_display.set_display_string(scene_description, 1)
         self._selection_display.reset_display_right()
         self._selection_display.set_enabled(True)
 
     def on_select_track(self, track):
         if liveobj_valid(track):
-            track_name = track.name if track.name != '' else '[unnamed]'
+            track_name = track.name if track.name != "" else "[unnamed]"
         else:
-            track_name = '[none]'
-        self._selection_display.set_display_string('Track Selection:')
+            track_name = "[none]"
+        self._selection_display.set_display_string("Track Selection:")
         self._selection_display.set_display_string(track_name, 1)
         self._selection_display.reset_display_right()
         self._selection_display.set_enabled(True)
 
     def on_select_drum_pad(self, drum_pad):
         if liveobj_valid(drum_pad):
-            drum_pad_name = drum_pad.name if drum_pad.name != '' else '[unnamed]'
+            drum_pad_name = drum_pad.name if drum_pad.name != "" else "[unnamed]"
         else:
-            drum_pad_name = '[none]'
-        self._selection_display.set_display_string('Pad Selection:')
+            drum_pad_name = "[none]"
+        self._selection_display.set_display_string("Pad Selection:")
         self._selection_display.set_display_string(drum_pad_name, 1)
         self._selection_display.reset_display_right()
         self._selection_display.set_enabled(True)
@@ -331,7 +329,7 @@ class DeleteComponent(Component, Messenger):
         playing_clip = None
         song = self.song
         selected_track = song.view.selected_track
-        if old_hasattr(selected_track, 'playing_slot_index'):
+        if old_hasattr(selected_track, "playing_slot_index"):
             playing_slot_index = selected_track.playing_slot_index
             if playing_slot_index >= 0:
                 playing_clip = selected_track.clip_slots[playing_slot_index].clip
@@ -354,7 +352,7 @@ def is_clip_stop_pending(track):
 
 class StopClipComponent(Component):
     stop_all_clips_button = ButtonControl()
-    stop_track_clips_buttons = control_list(ButtonControl, color='Session.StoppedClip')
+    stop_track_clips_buttons = control_list(ButtonControl, color="Session.StoppedClip")
 
     def __init__(self, session_ring=None, *a, **k):
         (super(StopClipComponent, self).__init__)(*a, **k)
@@ -363,7 +361,7 @@ class StopClipComponent(Component):
         self._on_track_offset_changed.subject = self._track_provider
         self._update_listeners()
 
-    @listens('offset')
+    @listens("offset")
     def _on_track_offset_changed(self, track_offset, scene_offset):
         self._update_all_stop_buttons()
 
@@ -378,7 +376,7 @@ class StopClipComponent(Component):
     def _stop_clips_in_track(self, track):
         track.stop_all_clips()
 
-    @listens('tracks')
+    @listens("tracks")
     def _on_tracks_changed(self):
         self._update_listeners()
 
@@ -391,11 +389,11 @@ class StopClipComponent(Component):
         self._on_fired_slot_index_changed.replace_subjects(tracks, count())
         self._on_playing_slot_index_changed.replace_subjects(tracks, count())
 
-    @listens_group('fired_slot_index')
+    @listens_group("fired_slot_index")
     def _on_fired_slot_index_changed(self, track_index):
         self._update_stop_button_by_index(track_index)
 
-    @listens_group('playing_slot_index')
+    @listens_group("playing_slot_index")
     def _on_playing_slot_index_changed(self, track_index):
         self._update_stop_button_by_index(track_index)
 
@@ -411,12 +409,12 @@ class StopClipComponent(Component):
 
     def _color_for_button(self, track):
         if is_clip_stop_pending(track):
-            color = 'Session.StopClipTriggered'
+            color = "Session.StopClipTriggered"
         else:
             if track.playing_slot_index >= 0:
-                color = 'Session.StopClip'
+                color = "Session.StopClip"
             else:
-                color = 'Session.StoppedClip'
+                color = "Session.StoppedClip"
         return color
 
     def _update_stop_button(self, track, button):

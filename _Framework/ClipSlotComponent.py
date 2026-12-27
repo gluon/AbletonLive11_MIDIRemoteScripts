@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
 import Live
 from .ControlSurfaceComponent import ControlSurfaceComponent
 from .SubjectSlot import subject_slot
@@ -104,17 +102,14 @@ class ClipSlotComponent(ControlSurfaceComponent):
         self._has_fired_slot = False
         button = self._launch_button_value.subject
         if self._allow_updates:
-            if self.is_enabled():
-                if button != None:
-                    value_to_send = self._feedback_value()
-                    if value_to_send in (None, -1):
-                        button.turn_off()
-                    else:
-                        pass
-                        if in_range(value_to_send, 0, 128):
-                            button.send_value(value_to_send)
-                        else:
-                            button.set_light(value_to_send)
+            if self.is_enabled() and button != None:
+                value_to_send = self._feedback_value()
+                if value_to_send in (None, -1):
+                    button.turn_off()
+                elif in_range(value_to_send, 0, 128):
+                    button.send_value(value_to_send)
+                else:
+                    button.set_light(value_to_send)
         else:
             self._update_requests += 1
 
@@ -144,7 +139,7 @@ class ClipSlotComponent(ControlSurfaceComponent):
                 return self._started_value
             if slot_or_clip.color != None:
                 return self._color_value(slot_or_clip.color)
-            if getattr(slot_or_clip, 'controls_other_clips', True):
+            if getattr(slot_or_clip, "controls_other_clips", True):
                 if self._stopped_value != None:
                     return self._stopped_value
             if self._track_is_armed(track):
@@ -158,53 +153,53 @@ class ClipSlotComponent(ControlSurfaceComponent):
         self._on_recording_state_changed.subject = clip
         self._on_clip_color_changed.subject = clip
 
-    @subject_slot('has_clip')
+    @subject_slot("has_clip")
     def _on_clip_state_changed(self):
         self._update_clip_property_slots()
         self.update()
 
-    @subject_slot('controls_other_clips')
+    @subject_slot("controls_other_clips")
     def _on_controls_other_clips_changed(self):
         self._update_clip_property_slots()
         self.update()
 
-    @subject_slot('color')
+    @subject_slot("color")
     def _on_clip_color_changed(self):
         self.update()
 
-    @subject_slot('color')
+    @subject_slot("color")
     def _on_clip_slot_color_changed(self):
         self.update()
 
-    @subject_slot('playing_status')
+    @subject_slot("playing_status")
     def _on_slot_playing_state_changed(self):
         self.update()
 
-    @subject_slot('playing_status')
+    @subject_slot("playing_status")
     def _on_clip_playing_state_changed(self):
         self.update()
 
-    @subject_slot('is_recording')
+    @subject_slot("is_recording")
     def _on_recording_state_changed(self):
         self.update()
 
-    @subject_slot('arm')
+    @subject_slot("arm")
     def _on_arm_value_changed(self):
         self.update()
 
-    @subject_slot('implicit_arm')
+    @subject_slot("implicit_arm")
     def _on_implicit_arm_value_changed(self):
         self.update()
 
-    @subject_slot('input_routing_type')
+    @subject_slot("input_routing_type")
     def _on_input_routing_type_changed(self):
         self.update()
 
-    @subject_slot('has_stop_button')
+    @subject_slot("has_stop_button")
     def _on_has_stop_button_changed(self):
         self.update()
 
-    @subject_slot('is_triggered')
+    @subject_slot("is_triggered")
     def _on_slot_triggered_changed(self):
         if not self.has_clip():
             song = self.song()
@@ -217,20 +212,21 @@ class ClipSlotComponent(ControlSurfaceComponent):
                                 view.highlighted_clip_slot = self._clip_slot
             self.update()
 
-    @subject_slot('value')
+    @subject_slot("value")
     def _launch_button_value(self, value):
         if self.is_enabled():
             if self._select_button and self._select_button.is_pressed() and value:
                 self._do_select_clip(self._clip_slot)
-            elif self._clip_slot != None:
-                if self._duplicate_button and self._duplicate_button.is_pressed():
-                    if value:
-                        self._do_duplicate_clip()
-                elif self._delete_button and self._delete_button.is_pressed():
-                    if value:
-                        self._do_delete_clip()
-                else:
-                    self._do_launch_clip(value)
+            else:
+                if self._clip_slot != None:
+                    if self._duplicate_button and self._duplicate_button.is_pressed():
+                        if value:
+                            self._do_duplicate_clip()
+                    elif self._delete_button and self._delete_button.is_pressed():
+                        if value:
+                            self._do_delete_clip()
+                    else:
+                        self._do_launch_clip(value)
 
     def _do_delete_clip(self):
         if self._clip_slot:
@@ -243,14 +239,15 @@ class ClipSlotComponent(ControlSurfaceComponent):
                 self.song().view.highlighted_clip_slot = self._clip_slot
 
     def _do_duplicate_clip(self):
-        if self._clip_slot and self._clip_slot.has_clip:
-            try:
-                track = self._clip_slot.canonical_parent
-                track.duplicate_clip_slot(list(track.clip_slots).index(self._clip_slot))
-            except Live.Base.LimitationError:
-                pass
-            except RuntimeError:
-                pass
+        if self._clip_slot:
+            if self._clip_slot.has_clip:
+                try:
+                    track = self._clip_slot.canonical_parent
+                    track.duplicate_clip_slot(list(track.clip_slots).index(self._clip_slot))
+                except Live.Base.LimitationError:
+                    pass
+                except RuntimeError:
+                    pass
 
     def _do_launch_clip(self, value):
         button = self._launch_button_value.subject

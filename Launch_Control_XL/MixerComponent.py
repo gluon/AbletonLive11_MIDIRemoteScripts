@@ -1,6 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponentBase
 from _Framework.Control import ButtonControl, control_list
 from _Framework.MixerComponent import MixerComponent as MixerComponentBase
@@ -8,9 +6,9 @@ from _Framework.MixerComponent import MixerComponent as MixerComponentBase
 class ChannelStripComponent(ChannelStripComponentBase):
     send_lights = control_list(ButtonControl,
       control_count=2,
-      color='Mixer.Sends',
-      disabled_color='Mixer.NoTrack')
-    pan_light = ButtonControl(color='Mixer.Pans', disabled_color='Mixer.NoTrack')
+      color="Mixer.Sends",
+      disabled_color="Mixer.NoTrack")
+    pan_light = ButtonControl(color="Mixer.Pans", disabled_color="Mixer.NoTrack")
 
     def set_track(self, track):
         super(ChannelStripComponent, self).set_track(track)
@@ -32,7 +30,7 @@ class MixerComponent(MixerComponentBase):
 
     def set_send_controls(self, controls):
         self._send_controls = controls
-        for index, channel_strip in enumerate(self._channel_strips):
+        for (index, channel_strip) in enumerate(self._channel_strips):
             if self.send_index is None:
                 channel_strip.set_send_controls([None])
             else:
@@ -42,7 +40,7 @@ class MixerComponent(MixerComponentBase):
                 channel_strip.set_send_controls(skipped_sends + send_controls)
 
     def set_send_lights(self, lights):
-        for index, channel_strip in enumerate(self._channel_strips):
+        for (index, channel_strip) in enumerate(self._channel_strips):
             elements = None
             if lights is not None:
                 lights.reset()
@@ -50,7 +48,7 @@ class MixerComponent(MixerComponentBase):
             channel_strip.send_lights.set_control_element(elements)
 
     def set_pan_lights(self, lights):
-        for strip, light in zip_longest(self._channel_strips, lights or []):
+        for (strip, light) in zip_longest(self._channel_strips, lights or []):
             strip.pan_light.set_control_element(light)
 
     def _get_send_index(self):
@@ -78,25 +76,25 @@ class MixerComponent(MixerComponentBase):
         self.send_index = max(self.send_index - 2, 0)
 
     def set_track_select_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
-                button.set_on_off_values('Mixer.TrackSelected', 'Mixer.TrackUnselected')
+                button.set_on_off_values("Mixer.TrackSelected", "Mixer.TrackUnselected")
             strip.set_select_button(button)
 
     def set_solo_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
-                button.set_on_off_values('Mixer.SoloOn', 'Mixer.SoloOff')
+                button.set_on_off_values("Mixer.SoloOn", "Mixer.SoloOff")
             strip.set_solo_button(button)
 
     def set_mute_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
-                button.set_on_off_values('Mixer.MuteOn', 'Mixer.MuteOff')
+                button.set_on_off_values("Mixer.MuteOn", "Mixer.MuteOff")
             strip.set_mute_button(button)
 
     def set_arm_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             if button:
-                button.set_on_off_values('Mixer.ArmSelected', 'Mixer.ArmUnselected')
+                button.set_on_off_values("Mixer.ArmSelected", "Mixer.ArmUnselected")
             strip.set_arm_button(button)

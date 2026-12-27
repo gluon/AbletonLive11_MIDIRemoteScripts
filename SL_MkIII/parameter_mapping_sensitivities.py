@@ -1,7 +1,6 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import liveobj_valid
 from ableton.v2.control_surface import is_parameter_quantized
-DEFAULT_SENSITIVITY_KEY = 'normal_sensitivity'
+DEFAULT_SENSITIVITY_KEY = "normal_sensitivity"
 CONTINUOUS_MAPPING_SENSITIVITY = 1.0
 QUANTIZED_MAPPING_SENSITIVITY = 0.2
 PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY: QUANTIZED_MAPPING_SENSITIVITY}, 
@@ -69,6 +68,11 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'Octave':{DEFAULT_SENSITIVITY_KEY: 0.2}, 
   'Semitone':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Fine Tune':{DEFAULT_SENSITIVITY_KEY: 0.5}}, 
+ 'Drift':{'Osc 1 Wave':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
+  'Osc 2 Wave':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
+  'LFO Wave':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
+  'LFO Time Mode':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
+  'Cyc Env Time Mode':{DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'MidiArpeggiator':{'Style':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Synced Rate':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Offset':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
@@ -78,8 +82,8 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'Ret. Interval':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Groove':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Retrigger Mode':{DEFAULT_SENSITIVITY_KEY: 0.25}}, 
- 'MidiNoteLength':{'Synced Length': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'MidiPitcher':{'Pitch': {DEFAULT_SENSITIVITY_KEY: 0.25}}, 
+ 'MidiNoteLength':{"Synced Length": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'MidiPitcher':{"Pitch": {DEFAULT_SENSITIVITY_KEY: 0.25}}, 
  'MidiRandom':{'Choices':{DEFAULT_SENSITIVITY_KEY: 0.3}, 
   'Scale':{DEFAULT_SENSITIVITY_KEY: 0.25}}, 
  'MidiScale':{'Base':{DEFAULT_SENSITIVITY_KEY: 0.2}, 
@@ -98,7 +102,7 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   'LFO Sync Rate':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'LFO Phase':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   'LFO Offset':{DEFAULT_SENSITIVITY_KEY: 0.5}}, 
- 'AutoPan':{'Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'AutoPan':{"Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'BeatRepeat':{'Grid':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Interval':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Offset':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
@@ -110,8 +114,8 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
  'Corpus':{'LFO Sync Rate':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Transpose':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
   'Fine':{DEFAULT_SENSITIVITY_KEY: 0.26}}, 
- 'DrumBuss':{'Drive Type': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'Echo':{'Mod Rate': {DEFAULT_SENSITIVITY_KEY: 0.25}}, 
+ 'DrumBuss':{"Drive Type": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'Echo':{"Mod Rate": {DEFAULT_SENSITIVITY_KEY: 0.25}}, 
  'Eq8':{'Band':{DEFAULT_SENSITIVITY_KEY: 0.5}, 
   '1 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
   '2 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
@@ -121,12 +125,12 @@ PARAMETER_SENSITIVITIES = {'UltraAnalog':{'OSC1 Octave':{DEFAULT_SENSITIVITY_KEY
   '6 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
   '7 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}, 
   '8 Frequency A':{DEFAULT_SENSITIVITY_KEY: 0.4}}, 
- 'Flanger':{'Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'FrequencyShifter':{'Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.25}}, 
- 'GrainDelay':{'Pitch': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'Flanger':{"Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'FrequencyShifter':{"Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.25}}, 
+ 'GrainDelay':{"Pitch": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'Hybrid':{'Algo Type':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Routing':{DEFAULT_SENSITIVITY_KEY: 0.1}}, 
- 'Phaser':{'LFO Sync Rate': {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
+ 'Phaser':{"LFO Sync Rate": {DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'PhaserNew':{'Mode':{DEFAULT_SENSITIVITY_KEY: 0.1}, 
   'Mod Wave':{DEFAULT_SENSITIVITY_KEY: 0.1}}, 
  'Resonator':{'II Pitch':{DEFAULT_SENSITIVITY_KEY: 0.25}, 
@@ -149,7 +153,7 @@ def sensitivity_mapping_for_parameter(parameter):
 
 
 def parameter_mapping_sensitivity(parameter, device_class=None):
-    parameter_name = parameter.name if liveobj_valid(parameter) else ''
+    parameter_name = parameter.name if liveobj_valid(parameter) else ""
     try:
         return PARAMETER_SENSITIVITIES[device_class][parameter_name][DEFAULT_SENSITIVITY_KEY]
     except KeyError:

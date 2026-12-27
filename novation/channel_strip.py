@@ -1,11 +1,10 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.components import ChannelStripComponent as ChannelStripComponentBase
 from ableton.v2.control_surface.control import SendValueControl
 from .util import get_midi_color_value_for_track
 
 class ChannelStripComponent(ChannelStripComponentBase):
-    empty_color = 'Mixer.EmptyTrack'
+    empty_color = "Mixer.EmptyTrack"
     track_color_control = SendValueControl()
     static_color_control = SendValueControl()
 
@@ -25,7 +24,7 @@ class ChannelStripComponent(ChannelStripComponentBase):
         self._ChannelStripComponent__on_track_color_changed()
         self._update_static_color_control()
 
-    @listens('color')
+    @listens("color")
     def __on_track_color_changed(self):
         self._track_color_value = get_midi_color_value_for_track(self._track)
         self._track_color_changed()

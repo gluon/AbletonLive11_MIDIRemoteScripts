@@ -1,10 +1,12 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
-from ...base import EventObject, ObservablePropertyAlias, all_visible_tracks, clamp, depends, scene_index, track_index
+from typing import cast
+from ...base import EventObject, ObservablePropertyAlias, clamp, depends
+from ...live import action, all_visible_tracks, scene_index, track_index
 from .. import Component
+from ..display import Renderable
 from . import Scrollable, ScrollComponent
 
-class NotifyingViewScroller(Scrollable, EventObject):
+class ViewScroller(Scrollable, EventObject):
     __events__ = ('scrolled', )
 
     def __init__(self, song, scroll_scenes=False, page_size=1, *a, **k):
@@ -35,17 +37,17 @@ class NotifyingViewScroller(Scrollable, EventObject):
     def _scroll_tracks(self, delta):
         tracks = all_visible_tracks()
         new_index = track_index(track_list=tracks) + delta
-        self.song.view.selected_track = tracks[clamp(new_index, 0, len(tracks) - 1)]
-        self.notify_scrolled()
+        if action.select(tracks[clamp(new_index, 0, len(tracks) - 1)]):
+            self.notify_scrolled()
 
     def _scroll_scenes(self, delta):
         scenes = list(self.song.scenes)
         new_index = scene_index() + delta
-        self.song.view.selected_scene = scenes[clamp(new_index, 0, len(scenes) - 1)]
-        self.notify_scrolled()
+        if action.select(scenes[clamp(new_index, 0, len(scenes) - 1)]):
+            self.notify_scrolled()
 
 
-class ViewControlComponent(Component):
+class ViewControlComponent(Component, Renderable):
     __events__ = ('track_selection_scrolled', 'scene_selection_scrolled')
 
     @depends(session_ring=None)
@@ -54,15 +56,15 @@ class ViewControlComponent(Component):
         self._session_ring = session_ring
 
         def scroller_factory(scroll_scenes=False, **k):
-            scroller_type = 'Scene' if scroll_scenes else 'Track'
-            scroller = NotifyingViewScroller(self.song, scroll_scenes=scroll_scenes, **k)
+            scroller_type = "Scene" if scroll_scenes else "Track"
+            scroller = ViewScroller(self.song, scroll_scenes=scroll_scenes, **k)
             self.register_disconnectable(ObservablePropertyAlias(self,
               property_host=scroller,
-              property_name='scrolled',
-              alias_name=('{}_selection_scrolled'.format(scroller_type.lower()))))
+              property_name="scrolled",
+              alias_name=("{}_selection_scrolled".format(scroller_type.lower()))))
             component = ScrollComponent(scroller,
               parent=self,
-              scroll_skin_name=('ViewControl.{}'.format(scroller_type)))
+              scroll_skin_name=("ViewControl.{}".format(scroller_type)))
             return component
 
         self._scroll_tracks = scroller_factory()
@@ -72,12 +74,17 @@ class ViewControlComponent(Component):
           page_size=(self._session_ring.num_scenes))
         song = self.song
         view = song.view
-        self.register_slot(self._session_ring, self._update_track_scrollers, 'tracks')
-        self.register_slot(song, self._update_track_scrollers, 'visible_tracks')
-        self.register_slot(song, self._update_track_scrollers, 'return_tracks')
-        self.register_slot(view, self._update_track_scrollers, 'selected_track')
-        self.register_slot(song, self._update_scene_scrollers, 'scenes')
-        self.register_slot(view, self._update_scene_scrollers, 'selected_scene')
+        self.register_slot(self._session_ring, self._update_track_scrollers, "tracks")
+        self.register_slot(song, self._update_track_scrollers, "visible_tracks")
+        self.register_slot(song, self._update_track_scrollers, "return_tracks")
+        self.register_slot(view, self._update_track_scrollers, "selected_track")
+        self.register_slot(song, self._update_scene_scrollers, "scenes")
+        self.register_slot(view, self._update_scene_scrollers, "selected_scene")
+
+        def notify_tracks_scrolled():
+            self.notify(self.notifications.Track.select, cast(str, self.song.view.selected_track.name))
+
+        self.register_slot(self, notify_tracks_scrolled, "track_selection_scrolled")
 
     def set_next_track_button(self, button):
         self._scroll_tracks.set_scroll_down_button(button)
@@ -94,6 +101,9 @@ class ViewControlComponent(Component):
     def set_track_encoder(self, control):
         self._scroll_tracks.set_scroll_encoder(control)
 
+    def set_track_page_encoder(self, control):
+        self._page_tracks.set_scroll_encoder(control)
+
     def set_next_scene_button(self, button):
         self._scroll_scenes.set_scroll_down_button(button)
 
@@ -108,6 +118,9 @@ class ViewControlComponent(Component):
 
     def set_scene_encoder(self, control):
         self._scroll_scenes.set_scroll_encoder(control)
+
+    def set_scene_page_encoder(self, control):
+        self._page_scenes.set_scroll_encoder(control)
 
     def _update_track_scrollers(self):
         self._scroll_tracks.update()

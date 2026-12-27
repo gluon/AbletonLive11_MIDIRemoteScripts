@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import str
 from .ConfigurableButtonElement import ConfigurableButtonElement
 
 class MultiButtonElement(ConfigurableButtonElement):
@@ -8,7 +6,7 @@ class MultiButtonElement(ConfigurableButtonElement):
         (super(MultiButtonElement, self).__init__)(
  is_momentary, msg_type, channel, identifier, skin, default_states, *a, **k)
         self.name = name
-        self._slave_buttons = [SlaveButtonElement(self, is_momentary, msg_type, slave_channel, identifier, skin, (default_states if color_slaves else None), *a, name=name + '_ch_' + str(slave_channel + 1), **k) for slave_channel in slave_channels]
+        self._slave_buttons = [SlaveButtonElement(self, is_momentary, msg_type, slave_channel, identifier, skin, (default_states if color_slaves else None), *a, name=name + "_ch_" + str(slave_channel + 1), **k) for slave_channel in slave_channels]
 
     def reset(self):
         super(MultiButtonElement, self).reset()

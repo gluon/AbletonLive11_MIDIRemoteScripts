@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Capabilities import CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, SCRIPT, controller_id, inport, outport
 from .Launchkey import Launchkey
 

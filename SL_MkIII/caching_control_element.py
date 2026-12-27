@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import depends
 from ableton.v2.control_surface import ControlElement
 from .sysex import SET_PROPERTY_MSG_HEADER

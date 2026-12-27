@@ -1,7 +1,5 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
-from _Framework.ButtonSliderElement import ButtonSliderElement
+from _Framework.ButtonSliderElement import ButtonSliderElement as ButtonSliderElement
 from _Framework.InputControlElement import *
 SLIDER_MODE_SINGLE = 0
 SLIDER_MODE_VOLUME = 1
@@ -31,14 +29,12 @@ class PreciseButtonSliderElement(ButtonSliderElement):
             if value != self._last_sent_value:
                 if self._mode == SLIDER_MODE_SINGLE:
                     ButtonSliderElement.send_value(self, value)
+                elif self._mode == SLIDER_MODE_VOLUME:
+                    self._send_value_volume(value)
+                elif self._mode == SLIDER_MODE_PAN:
+                    self._send_value_pan(value)
                 else:
-                    if self._mode == SLIDER_MODE_VOLUME:
-                        self._send_value_volume(value)
-                    else:
-                        if self._mode == SLIDER_MODE_PAN:
-                            self._send_value_pan(value)
-                        else:
-                            pass
+                    pass
                 self._last_sent_value = value
 
     def connect_to(self, parameter):
@@ -85,17 +81,16 @@ class PreciseButtonSliderElement(ButtonSliderElement):
                 if self._value_map[index] >= 0:
                     break
 
-        else:
-            if normalised_value > 0.0:
-                for index in range(len(self._buttons)):
-                    r_index = len(self._buttons) - 1 - index
-                    button_bits[r_index] = self._value_map[r_index] <= normalised_value
-                    if self._value_map[r_index] <= 0:
-                        break
+        elif normalised_value > 0.0:
+            for index in range(len(self._buttons)):
+                r_index = len(self._buttons) - 1 - index
+                button_bits[r_index] = self._value_map[r_index] <= normalised_value
+                if self._value_map[r_index] <= 0:
+                    break
 
-            else:
-                for index in range(len(self._buttons)):
-                    button_bits[index] = self._value_map[index] == normalised_value
+        else:
+            for index in range(len(self._buttons)):
+                button_bits[index] = self._value_map[index] == normalised_value
 
         self._send_mask(tuple(button_bits))
 

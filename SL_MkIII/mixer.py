@@ -1,5 +1,4 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import listens, listens_group, liveobj_valid
 from ableton.v2.control_surface.components import MixerComponent as MixerComponentBase
 from ableton.v2.control_surface.control import ButtonControl, ColorSysexControl, control_list
@@ -9,8 +8,8 @@ from .elements import SESSION_WIDTH
 from .util import color_for_track
 
 class MixerComponent(MixerComponentBase):
-    send_up_button = ButtonControl(color='Mixer.Send')
-    send_down_button = ButtonControl(color='Mixer.Send')
+    send_up_button = ButtonControl(color="Mixer.Send")
+    send_down_button = ButtonControl(color="Mixer.Send")
     pan_value_display = ConfigurableTextDisplayControl(segments=(('', ) * SESSION_WIDTH))
     send_value_display = ConfigurableTextDisplayControl(segments=(('', ) * SESSION_WIDTH))
     mixer_display = TextDisplayControl(segments=('Mixer', ))
@@ -35,7 +34,7 @@ class MixerComponent(MixerComponentBase):
         tracks = self.controlled_tracks
         controlled_sends = [None] * len(tracks)
         send_index = self.send_index
-        for index, track in enumerate(tracks):
+        for (index, track) in enumerate(tracks):
             if liveobj_valid(track):
                 sends = track.mixer_device.sends
                 if send_index is not None:
@@ -61,23 +60,23 @@ class MixerComponent(MixerComponentBase):
             display.set_data_sources([self._selected_strip.track_name_data_source()])
 
     def set_pan_encoder_color_fields(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.pan_encoder_color_field.set_control_element(control)
 
     def set_track_color_fields(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.track_color_field.set_control_element(control)
 
     def set_track_selection_fields(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.track_selection_field.set_control_element(control)
 
     def set_volume_leds(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.volume_led.set_control_element(control)
 
     def set_monitoring_state_buttons(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.monitoring_state_button.set_control_element(control)
 
     def on_send_index_changed(self):
@@ -97,15 +96,15 @@ class MixerComponent(MixerComponentBase):
 
     def _update_send_index_display(self):
         send_index = self.send_index
-        self.send_index_display[0] = 'Send ' + chr(send_index + 65) if send_index is not None else ''
+        self.send_index_display[0] = "Send " + chr(send_index + 65) if send_index is not None else ""
 
     def _update_send_value_display(self):
-        for index, send in enumerate(self.controlled_sends):
-            self.send_value_display[index] = str(send) if send else ''
+        for (index, send) in enumerate(self.controlled_sends):
+            self.send_value_display[index] = str(send) if send else ""
 
     def _update_send_encoder_color_fields(self):
-        for index, send in enumerate(self.controlled_sends):
-            self.send_encoder_color_fields[index].color = 'Mixer.Send' if send else 'DefaultButton.Disabled'
+        for (index, send) in enumerate(self.controlled_sends):
+            self.send_encoder_color_fields[index].color = "Mixer.Send" if send else "DefaultButton.Disabled"
 
     def _update_selected_track_color_field(self):
         self.selected_track_color_field.color = color_for_track(self.song.view.selected_track)
@@ -113,17 +112,17 @@ class MixerComponent(MixerComponentBase):
     def _update_send_value_subjects(self):
         self._MixerComponent__on_send_value_changed.replace_subjects(self.controlled_sends)
 
-    @listens('selected_track')
+    @listens("selected_track")
     def __on_selected_track_changed(self):
         self._update_selected_strip()
         self._update_selected_track_color_field()
         self._MixerComponent__on_selected_track_color_changed.subject = self.song.view.selected_track
 
-    @listens('color')
+    @listens("color")
     def __on_selected_track_color_changed(self):
         self._update_selected_track_color_field()
 
-    @listens_group('value')
+    @listens_group("value")
     def __on_send_value_changed(self, _):
         self._update_send_value_display()
 

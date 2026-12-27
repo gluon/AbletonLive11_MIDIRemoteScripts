@@ -1,13 +1,11 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from .consts import *
 from .FaderfoxComponent import FaderfoxComponent
 
 class FaderfoxTransportController(FaderfoxComponent):
     __module__ = __name__
-    __doc__ = 'Class representing the transport section of faderfox controllers'
-    __filter_funcs__ = ['update_display', 'log']
+    __doc__ = "Class representing the transport section of faderfox controllers"
+    __filter_funcs__ = ["update_display", "log"]
 
     def __init__(self, parent):
         FaderfoxTransportController.realinit(self, parent)
@@ -33,6 +31,7 @@ class FaderfoxTransportController(FaderfoxComponent):
             for i in range(0, len(list)):
                 if list[i] == elt:
                     return i
+
         if status == NOTEON_STATUS:
             if channel == CHANNEL_SETUP2:
                 if note_no == SCENE_LAUNCH_NOTE:
@@ -53,22 +52,22 @@ class FaderfoxTransportController(FaderfoxComponent):
                     self.parent.song().stop_playing()
                 elif note_no == SESSION_ARRANGE_SWITCH_NOTE:
                     view = self.parent.application().view
-                    if view.is_view_visible('Session'):
-                        view.show_view('Arranger')
+                    if view.is_view_visible("Session"):
+                        view.show_view("Arranger")
                     else:
-                        view.show_view('Session')
+                        view.show_view("Session")
                 elif note_no == CLIP_TRACK_SWITCH_NOTE:
                     view = self.parent.application().view
-                    if view.is_view_visible('Detail/Clip'):
-                        view.show_view('Detail/DeviceChain')
+                    if view.is_view_visible("Detail/Clip"):
+                        view.show_view("Detail/DeviceChain")
                     else:
-                        view.show_view('Detail/Clip')
+                        view.show_view("Detail/Clip")
                 elif note_no == CLIP_SELECT_NOTE:
                     view = self.parent.application().view
-                    if view.is_view_visible('Detail'):
-                        view.hide_view('Detail')
+                    if view.is_view_visible("Detail"):
+                        view.hide_view("Detail")
                     else:
-                        view.show_view('Detail')
+                        view.show_view("Detail")
                 elif note_no in SCENE_LAUNCH_NOTES:
                     scene_idx = index_of(SCENE_LAUNCH_NOTES, note_no)
                     if scene_idx < len(self.parent.song().scenes):
@@ -80,6 +79,7 @@ class FaderfoxTransportController(FaderfoxComponent):
                             clip_idx = index_of(notes, note_no) + 6
                             self.trigger_track_clip(track_idx, clip_idx)
                         track_idx += 1
+
             elif channel == TRACK_CHANNEL_SETUP2:
                 if note_no in LAUNCH_NOTES:
                     idx = index_of(LAUNCH_NOTES, note_no)
@@ -97,6 +97,7 @@ class FaderfoxTransportController(FaderfoxComponent):
                     if note_no in notes:
                         self.trigger_track_clip(track_idx, index_of(notes, note_no))
                     track_idx += 1
+
                 track_idx = 0
                 for notes in SLOT_LAUNCH_NOTES2:
                     if note_no in notes[0:2]:

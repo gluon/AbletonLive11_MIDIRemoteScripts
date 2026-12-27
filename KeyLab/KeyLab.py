@@ -1,19 +1,17 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-from _Framework.ButtonElement import ButtonElement
-from _Framework.ButtonMatrixElement import ButtonMatrixElement
-from _Framework.ClipCreator import ClipCreator
-from _Framework.DeviceComponent import DeviceComponent
-from _Framework.DisplayDataSource import DisplayDataSource
-from _Framework.DrumRackComponent import DrumRackComponent
-from _Framework.EncoderElement import EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ClipCreator import ClipCreator as ClipCreator
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.DisplayDataSource import DisplayDataSource as DisplayDataSource
+from _Framework.DrumRackComponent import DrumRackComponent as DrumRackComponent
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE
-from _Framework.Layer import Layer
-from _Framework.SessionRecordingComponent import SessionRecordingComponent
-from _Framework.SliderElement import SliderElement
-from _Framework.TransportComponent import TransportComponent
-from _Framework.ViewControlComponent import ViewControlComponent
+from _Framework.Layer import Layer as Layer
+from _Framework.SessionRecordingComponent import SessionRecordingComponent as SessionRecordingComponent
+from _Framework.SliderElement import SliderElement as SliderElement
+from _Framework.TransportComponent import TransportComponent as TransportComponent
+from _Framework.ViewControlComponent import ViewControlComponent as ViewControlComponent
 from _Arturia.ArturiaControlSurface import MODE_PROPERTY, SETUP_MSG_PREFIX, SETUP_MSG_SUFFIX, ArturiaControlSurface
 from .DeviceNavigationComponent import DeviceNavigationComponent
 from .DisplayElement import DisplayElement
@@ -64,18 +62,18 @@ class KeyLab(ArturiaControlSurface):
             self._create_mixer()
 
     def _create_controls(self):
-        self._device_encoders = ButtonMatrixElement(rows=[[EncoderElement(MIDI_CC_TYPE, ENCODER_CHANNEL, identifier, (Live.MidiMap.MapMode.relative_smooth_binary_offset), name=('Device_Encoder_%d_%d' % (col_index, row_index))) for col_index, identifier in enumerate(row)] for row_index, row in enumerate((
+        self._device_encoders = ButtonMatrixElement(rows=[[EncoderElement(MIDI_CC_TYPE, ENCODER_CHANNEL, identifier, (Live.MidiMap.MapMode.relative_smooth_binary_offset), name=("Device_Encoder_%d_%d" % (col_index, row_index))) for col_index, identifier in enumerate(row)] for row_index, row in enumerate((
          ENCODER_MSG_IDS[:4], ENCODER_MSG_IDS[4:8]))])
         self._horizontal_scroll_encoder = EncoderElement(MIDI_CC_TYPE,
           ENCODER_CHANNEL,
           (ENCODER_MSG_IDS[-2]),
           (Live.MidiMap.MapMode.relative_smooth_binary_offset),
-          name='Horizontal_Scroll_Encoder')
+          name="Horizontal_Scroll_Encoder")
         self._vertical_scroll_encoder = EncoderElement(MIDI_CC_TYPE,
           ENCODER_CHANNEL,
           (ENCODER_MSG_IDS[-1]),
           (Live.MidiMap.MapMode.relative_smooth_binary_offset),
-          name='Vertical_Scroll_Encoder')
+          name="Vertical_Scroll_Encoder")
         self._volume_sliders = ButtonMatrixElement(rows=[
          [SliderElement(MIDI_CC_TYPE, ENCODER_CHANNEL, identifier) for identifier in SLIDER_MSG_IDS[:-1]]])
         self._master_slider = SliderElement(MIDI_CC_TYPE, ENCODER_CHANNEL, SLIDER_MSG_IDS[-1])
@@ -89,46 +87,46 @@ class KeyLab(ArturiaControlSurface):
             return button
 
         for button_name in list(BUTTON_HARDWARE_AND_MESSAGE_IDS.keys()):
-            setattr(self, '_' + button_name, make_keylab_button(button_name))
+            setattr(self, "_" + button_name, make_keylab_button(button_name))
 
-        self._pads = ButtonMatrixElement(rows=[[ButtonElement(True, MIDI_CC_TYPE, PAD_CHANNEL, (col_index + row_offset), name=('Pad_%d_%d' % (col_index, row_index))) for col_index in range(4)] for row_index, row_offset in enumerate(range(48, 35, -4))])
+        self._pads = ButtonMatrixElement(rows=[[ButtonElement(True, MIDI_CC_TYPE, PAD_CHANNEL, (col_index + row_offset), name=("Pad_%d_%d" % (col_index, row_index))) for col_index in range(4)] for row_index, row_offset in enumerate(range(48, 35, -4))])
 
     def _create_display(self):
         self._display_line1, self._display_line2 = DisplayElement(16, 1), DisplayElement(16, 1)
-        for index, display_line in enumerate((self._display_line1, self._display_line2)):
+        for (index, display_line) in enumerate((self._display_line1, self._display_line2)):
             display_line.set_message_parts(SETUP_MSG_PREFIX + (4, 0, 96), SETUP_MSG_SUFFIX)
             display_line.segment(0).set_position_identifier((index + 1,))
 
         def adjust_null_terminated_string(string, width):
-            return string.ljust(width, ' ') + '\x00'
+            return string.ljust(width, " ") + "\x00"
 
         self._display_line1_data_source, self._display_line2_data_source = DisplayDataSource(adjust_string_fn=adjust_null_terminated_string), DisplayDataSource(adjust_string_fn=adjust_null_terminated_string)
         self._display_line1.segment(0).set_data_source(self._display_line1_data_source)
         self._display_line2.segment(0).set_data_source(self._display_line2_data_source)
-        self._display_line1_data_source.set_display_string('KeyLab')
-        self._display_line2_data_source.set_display_string('Ableton Live')
+        self._display_line1_data_source.set_display_string("KeyLab")
+        self._display_line2_data_source.set_display_string("Ableton Live")
 
     def _create_device(self):
-        self._device = DeviceComponent(name='Device',
+        self._device = DeviceComponent(name="Device",
           is_enabled=False,
           layer=Layer(parameter_controls=(self._device_encoders)),
           device_selection_follows_track_selection=True)
         self._device.set_enabled(True)
         self.set_device_component(self._device)
-        self._device_navigation = DeviceNavigationComponent(name='Device_Navigation',
+        self._device_navigation = DeviceNavigationComponent(name="Device_Navigation",
           is_enabled=False,
           layer=Layer(device_nav_left_button=(self._device_left_button),
           device_nav_right_button=(self._device_right_button)))
         self._device_navigation.set_enabled(True)
 
     def _create_drums(self):
-        self._drums = DrumRackComponent(name='Drums',
+        self._drums = DrumRackComponent(name="Drums",
           is_enabled=False,
           layer=Layer(pads=(self._pads)))
         self._drums.set_enabled(True)
 
     def _create_transport(self):
-        self._transport = TransportComponent(name='Transport',
+        self._transport = TransportComponent(name="Transport",
           is_enabled=False,
           layer=Layer(play_button=(self._play_button),
           stop_button=(self._stop_button),
@@ -139,7 +137,7 @@ class KeyLab(ArturiaControlSurface):
     def _create_session(self):
         self._session = SessionComponent(num_tracks=8,
           num_scenes=1,
-          name='Session',
+          name="Session",
           is_enabled=False,
           layer=Layer(select_next_button=(self._scene_down_button),
           select_prev_button=(self._scene_up_button),
@@ -151,14 +149,14 @@ class KeyLab(ArturiaControlSurface):
     def _create_session_recording(self):
         self._session_recording = SessionRecordingComponent((ClipCreator()),
           (ViewControlComponent()),
-          name='Session_Recording',
+          name="Session_Recording",
           is_enabled=False,
           layer=Layer(record_button=(self._session_record_button)))
         self._session_recording.set_enabled(True)
 
     def _create_mixer(self):
         self._mixer = MixerComponent(num_tracks=(self._volume_sliders.width()),
-          name='Mixer',
+          name="Mixer",
           is_enabled=False,
           layer=Layer(volume_controls=(self._volume_sliders),
           track_select_encoder=(self._horizontal_scroll_encoder)))
@@ -166,16 +164,16 @@ class KeyLab(ArturiaControlSurface):
         self._mixer.set_enabled(True)
 
     def _collect_setup_messages(self):
-        for hardware_id, identifier in zip(ENCODER_HARDWARE_IDS, ENCODER_MSG_IDS):
+        for (hardware_id, identifier) in zip(ENCODER_HARDWARE_IDS, ENCODER_MSG_IDS):
             self._setup_hardware_encoder(hardware_id, identifier, ENCODER_CHANNEL)
 
-        for hardware_id, identifier in zip(SLIDER_HARDWARE_IDS, SLIDER_MSG_IDS):
+        for (hardware_id, identifier) in zip(SLIDER_HARDWARE_IDS, SLIDER_MSG_IDS):
             self._setup_hardware_slider(hardware_id, identifier, ENCODER_CHANNEL)
 
-        for hardware_id, identifier in BUTTON_HARDWARE_AND_MESSAGE_IDS.values():
+        for (hardware_id, identifier) in BUTTON_HARDWARE_AND_MESSAGE_IDS.values():
             self._setup_hardware_button(hardware_id, identifier)
 
-        for hardware_id, identifier in zip(PAD_HARDWARE_IDS, PAD_MSG_IDS):
+        for (hardware_id, identifier) in zip(PAD_HARDWARE_IDS, PAD_MSG_IDS):
             self._setup_hardware_pad(hardware_id, identifier)
 
     def _setup_hardware_encoder(self, hardware_id, identifier, channel=0):
@@ -199,7 +197,7 @@ class KeyLab(ArturiaControlSurface):
         self._collect_setup_message(MODE_PROPERTY, hardware_id, PAD_NOTE_MODE)
 
     def _setup_hardware(self):
-        for i, msg in enumerate(self._messages_to_send):
+        for (i, msg) in enumerate(self._messages_to_send):
             self.schedule_message(MESSAGE_DELAY * i + 1, self._send_midi, msg)
 
         self._messages_to_send = []

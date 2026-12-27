@@ -1,6 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import old_hasattr
-from base.dependency import depends
+from ...base.dependency import depends
 from .. import midi
 from ..input_control_element import MIDI_SYSEX_TYPE, InputControlElement
 
@@ -50,7 +49,7 @@ class ColorSysexElement(SysexElement):
 
     def set_light(self, value):
         color = None
-        if old_hasattr(value, 'draw'):
+        if old_hasattr(value, "draw"):
             color = value
         else:
             color = self._skin[value]

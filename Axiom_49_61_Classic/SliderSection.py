@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 import Live
 from _Axiom.consts import *
 
@@ -39,25 +37,24 @@ class SliderSection(object):
             button_index = list(AXIOM_BUTTONS).index(cc_no)
             if cc_no == AXIOM_BUT9:
                 self._SliderSection__mod_pressed = cc_value == 127
-            else:
-                if button_index in range(8):
-                    tracks = self._SliderSection__parent.song().visible_tracks
-                    track_index = button_index + 8 * channel
-                    if len(tracks) > track_index:
-                        track = tracks[track_index]
-                        if track:
-                            if track.can_be_armed:
-                                if not self._SliderSection__mod_pressed:
-                                    track.mute = not track.mute
-                                else:
-                                    track.arm = not track.arm
-                                    if self._SliderSection__parent.song().exclusive_arm:
-                                        for t in tracks:
-                                            if t.can_be_armed:
-                                                if t.arm:
-                                                    if not t == track:
-                                                        t.arm = False
+            elif button_index in range(8):
+                tracks = self._SliderSection__parent.song().visible_tracks
+                track_index = button_index + 8 * channel
+                if len(tracks) > track_index:
+                    track = tracks[track_index]
+                    if track:
+                        if track.can_be_armed:
+                            if not self._SliderSection__mod_pressed:
+                                track.mute = not track.mute
+                            else:
+                                track.arm = not track.arm
+                                if self._SliderSection__parent.song().exclusive_arm:
+                                    for t in tracks:
+                                        if t.can_be_armed:
+                                            if t.arm:
+                                                if not t == track:
+                                                    t.arm = False
 
-                                    if track.arm:
-                                        if track.view.select_instrument():
-                                            self._SliderSection__parent.song().view.selected_track = track
+                                if track.arm:
+                                    if track.view.select_instrument():
+                                        self._SliderSection__parent.song().view.selected_track = track

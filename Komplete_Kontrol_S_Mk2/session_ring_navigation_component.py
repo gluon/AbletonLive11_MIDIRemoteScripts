@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.components import SessionRingTrackPager
@@ -21,11 +20,11 @@ class SessionRingNavigationComponent(Component):
         else:
             self._track_pager.scroll_down()
 
-    @listens('offset')
+    @listens("offset")
     def __on_offset_changed(self, *_):
         self._update_navigation_encoder()
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed(self):
         self._update_navigation_encoder()
 

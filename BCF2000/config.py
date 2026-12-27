@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from .consts import *
 TRANSPORT_CONTROLS = {
   'STOP': GENERIC_STOP,
@@ -63,8 +62,8 @@ BANK_CONTROLS = {
   'BANK6': 70,
   'BANK7': 71,
   'BANK8': 72}
-CONTROLLER_DESCRIPTIONS = {'INPUTPORT':'BCF2000', 
- 'OUTPUTPORT':'BCF2000',  'CHANNEL':0}
+CONTROLLER_DESCRIPTIONS = {'INPUTPORT':"BCF2000", 
+ 'OUTPUTPORT':"BCF2000",  'CHANNEL':0}
 MIXER_OPTIONS = {
   'NUMSENDS': 2,
   'SEND1': (-1, -1, -1, -1, -1, -1, -1, -1),

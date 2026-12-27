@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from past.builtins import unicode
 from Live import DeviceParameter
 from ..base import EventError, EventObject, Slot, clamp, listenable_property, liveobj_valid, nop, old_hasattr
@@ -9,12 +8,12 @@ def identity(value, _parent):
 
 def to_percentage_display(value):
     percentage = 100.0 * value
-    percentage_str = '100'
+    percentage_str = "100"
     if percentage < 100.0:
         precision = 2 if percentage < 10.0 else 1
-        format_str = '%.' + str(precision) + 'f'
+        format_str = "%." + str(precision) + "f"
         percentage_str = format_str % percentage
-    return unicode(percentage_str + ' %')
+    return unicode(percentage_str + " %")
 
 
 class InternalParameterBase(EventObject):
@@ -186,7 +185,7 @@ class WrappingParameter(InternalParameter, PropertyHostMixin):
     def display_value(self):
         try:
             value = self._get_property_value()
-            return unicode(self._display_value_conversion(value) if liveobj_valid(self._property_host) else '')
+            return unicode(self._display_value_conversion(value) if liveobj_valid(self._property_host) else "")
         except RuntimeError:
             return unicode()
 
@@ -214,10 +213,8 @@ class EnumWrappingParameter(InternalParameterBase, PropertyHostMixin):
         self._index_property_host = index_property_host
         self._values_property = values_property
         self._index_property = index_property
-        self._to_index = to_index_conversion or (lambda x: x
-)
-        self._from_index = from_index_conversion or (lambda x: x
-)
+        self._to_index = to_index_conversion or (lambda x: x)
+        self._from_index = from_index_conversion or (lambda x: x)
         self.value_type = value_type
         self._index_property_slot = self.register_slot(index_property_host, self.notify_value, index_property)
         try:
@@ -233,9 +230,10 @@ class EnumWrappingParameter(InternalParameterBase, PropertyHostMixin):
     def display_value(self):
         index = self._get_index()
         values = self._get_values()
-        if index < len(values):
+        if (index < len(values)):
             return unicode(values[index])
-        return unicode()
+        else:
+            return unicode()
 
     @listenable_property
     def value_items(self):
@@ -304,8 +302,8 @@ class RelativeInternalParameter(InternalParameter):
 class IntegerParameter(InternalParameter):
 
     def __init__(self, integer_value_host=None, integer_value_property_name=None, min_value=None, max_value=None, show_as_quantized=False, *a, **k):
-        if 'display_value_conversion' not in k:
-            k['display_value_conversion'] = unicode
+        if "display_value_conversion" not in k:
+            k["display_value_conversion"] = unicode
         (super(IntegerParameter, self).__init__)(*a, **k)
         self._integer_value_host = integer_value_host
         self._integer_value_property_name = integer_value_property_name

@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from itertools import chain
 import Live
 from ..base import EventObject, listens_group, liveobj_changed, old_hasattr
@@ -50,16 +48,16 @@ class PercussionInstrumentFinder(Mode, EventObject):
             self._device_parent = device_parent
             self.update()
 
-    @listens_group('devices')
+    @listens_group("devices")
     def __on_devices_changed(self, chain):
-        self.device_parent.set_data('alternative_mode_locked', False)
+        self.device_parent.set_data("alternative_mode_locked", False)
         self.update()
 
-    @listens_group('chains')
+    @listens_group("chains")
     def __on_chains_changed(self, chain):
         self.update()
 
-    @listens_group('playback_mode')
+    @listens_group("playback_mode")
     def __on_slicing_changed(self, _simpler):
         self.update()
 
@@ -71,10 +69,8 @@ class PercussionInstrumentFinder(Mode, EventObject):
     def _update_listeners(self):
         device_parent = self.device_parent
         devices = list(find_instrument_devices(device_parent))
-        racks = list(filter(lambda d: d.can_have_chains
-, devices))
-        simplers = list(filter(lambda d: old_hasattr(d, 'playback_mode')
-, devices))
+        racks = list(filter((lambda d: d.can_have_chains), devices))
+        simplers = list(filter((lambda d: old_hasattr(d, "playback_mode")), devices))
         chains = list(chain([device_parent], *[d.chains for d in racks]))
         self._PercussionInstrumentFinder__on_chains_changed.replace_subjects(racks)
         self._PercussionInstrumentFinder__on_devices_changed.replace_subjects(chains)
@@ -101,6 +97,6 @@ def find_drum_group_device(track_or_chain):
 def find_sliced_simpler(track_or_chain):
 
     def requirement(instrument):
-        return getattr(instrument, 'playback_mode', None) == Live.SimplerDevice.PlaybackMode.slicing
+        return getattr(instrument, "playback_mode", None) == Live.SimplerDevice.PlaybackMode.slicing
 
     return find_instrument_meeting_requirement(requirement, track_or_chain)

@@ -1,5 +1,5 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ...base import any_track_armed, depends, listens, listens_group, liveobj_changed, liveobj_valid, task
+from ...base import depends, listens, listens_group, task
+from ...live import liveobj_changed, liveobj_valid
 from .. import Component
 
 def track_can_be_auto_armed(track):
@@ -14,7 +14,9 @@ class AutoArmComponent(Component):
         self._target_track = target_track
         self._auto_arm_target = None
         self._update_auto_arm_task = self._tasks.add(task.run(self._update_auto_arm))
-        self.register_slot(self._target_track, self.update, 'target_track')
+        self.register_slot(self.application, self.update, "control_surfaces")
+        self.register_slot(self.song, self.update, "exclusive_arm")
+        self.register_slot(self._target_track, self.update, "target_track")
         self._AutoArmComponent__on_tracks_changed.subject = self.song
         self._AutoArmComponent__on_tracks_changed()
 
@@ -26,8 +28,15 @@ class AutoArmComponent(Component):
         super().update()
         self._update_auto_arm()
 
+    @property
+    def needs_restore_auto_arm(self):
+        song = self.song
+        exclusive_arm = song.exclusive_arm
+        target_track = self._target_track.target_track
+        return self.is_enabled() and track_can_be_auto_armed(target_track) and not target_track.arm and any(filter((lambda track: (exclusive_arm or track_can_be_auto_armed(track)) and track.can_be_armed and track.arm), song.tracks))
+
     def _can_auto_arm(self):
-        return self.is_enabled() and not any_track_armed()
+        return self.is_enabled() and self.application.number_of_push_apps_running == 0 and not self.needs_restore_auto_arm
 
     def _auto_arm_target_changed(self, target_track):
         return liveobj_changed(target_track, self._auto_arm_target) or not track_can_be_auto_armed(self._auto_arm_target)
@@ -53,26 +62,25 @@ class AutoArmComponent(Component):
         else:
             self._setup_new_auto_arm_target(None)
 
-    @listens('implicit_arm')
+    @listens("implicit_arm")
     def __on_implicit_arm_changed(self):
         self._update_auto_arm()
 
-    @listens_group('arm')
+    @listens_group("arm")
     def __on_arm_changed(self, _):
         self._update_auto_arm_task.restart()
 
-    @listens_group('input_routing_type')
+    @listens_group("input_routing_type")
     def __on_input_routing_type_changed(self, _):
         self._update_auto_arm_task.restart()
 
-    @listens_group('is_frozen')
+    @listens_group("is_frozen")
     def __on_frozen_state_changed(self, _):
         self._update_auto_arm_task.restart()
 
-    @listens('tracks')
+    @listens("tracks")
     def __on_tracks_changed(self):
-        tracks = list(filter(lambda t: t.can_be_armed
-, self.song.tracks))
+        tracks = list(filter((lambda t: t.can_be_armed), self.song.tracks))
         self._AutoArmComponent__on_arm_changed.replace_subjects(tracks)
         self._AutoArmComponent__on_input_routing_type_changed.replace_subjects(tracks)
         self._AutoArmComponent__on_frozen_state_changed.replace_subjects(tracks)

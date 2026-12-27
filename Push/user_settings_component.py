@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 from itertools import count
 from ableton.v2.base import forward_property, listens_group
@@ -11,7 +9,7 @@ from pushbase.user_component import UserComponentBase
 
 def combine_strings(string1, string2, length):
     part_length = old_div(length - 1, 2)
-    return '{} {}'.format(adjust_string(string1, part_length), adjust_string(string2, part_length))
+    return "{} {}".format(adjust_string(string1, part_length), adjust_string(string2, part_length))
 
 
 class UserSettingsComponent(Component):
@@ -60,16 +58,15 @@ class UserSettingsComponent(Component):
     def set_info_text(self, info_text):
         self._info_source.set_display_string(info_text)
 
-    @listens_group('normalized_value')
+    @listens_group("normalized_value")
     def _on_encoder_value(self, value, index):
         num_encoders = len(self._encoders)
         setting_index = -1
         if index % 2 == 0:
             setting_index = old_div(index, 2)
-        else:
-            if index == num_encoders - 1:
-                setting_index = old_div(num_encoders, 2)
-        if 0<= setting_index < len(self._settings):
+        elif index == num_encoders - 1:
+            setting_index = old_div(num_encoders, 2)
+        if 0 <= setting_index < len(self._settings):
             if self._settings[setting_index].change_relative(value):
                 self._update_display()
 
@@ -78,7 +75,7 @@ class UserSettingsComponent(Component):
         num_settings = len(self._settings)
 
         def setting_property(index, display, getter):
-            value = getter(self._settings[index]) if (0<= index < num_settings) else ''
+            value = getter(self._settings[index]) if (0 <= index < num_settings) else ""
             index += 1
             if index == num_segments:
                 if index < num_settings:
@@ -88,10 +85,8 @@ class UserSettingsComponent(Component):
             return value
 
         for index in range(num_segments):
-            self._name_sources[index].set_display_string(setting_property(index, self._name_display, lambda s: s.name
-))
-            self._value_sources[index].set_display_string(setting_property(index, self._value_display, lambda s: str(s)
-))
+            self._name_sources[index].set_display_string(setting_property(index, self._name_display, (lambda s: s.name)))
+            self._value_sources[index].set_display_string(setting_property(index, self._value_display, (lambda s: str(s))))
 
     def update(self):
         super(UserSettingsComponent, self).update()
@@ -101,8 +96,8 @@ class UserSettingsComponent(Component):
 
 class UserComponent(UserComponentBase):
     action_button = ButtonControl(**consts.SIDE_BUTTON_COLORS)
-    settings_layer = forward_property('_settings')('layer')
-    settings = forward_property('_settings')('settings')
+    settings_layer = forward_property("_settings")("layer")
+    settings = forward_property("_settings")("settings")
 
     def __init__(self, *a, **k):
         (super(UserComponent, self).__init__)(*a, **k)

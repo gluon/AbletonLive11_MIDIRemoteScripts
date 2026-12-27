@@ -1,5 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 import traceback
 from . import Task
 from .Dependency import depends
@@ -44,7 +42,7 @@ class OptimizedOwnershipHandler(ElementOwnershipHandler):
                 try:
                     notify(control, client, status)
                 except Exception:
-                    log_message('Error when trying to give control:', control.name)
+                    log_message("Error when trying to give control:", control.name)
                     traceback.print_exc()
 
         self._ownership_changes.clear()
@@ -70,7 +68,7 @@ class ControlElement(Disconnectable):
         return self.ProxiedInterface(outer=self)
 
     canonical_parent = None
-    name = ''
+    name = ""
     optimized_send_midi = True
     _has_resource = False
     _resource_type = StackingResource

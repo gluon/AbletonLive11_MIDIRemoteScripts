@@ -1,7 +1,7 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from ableton.v3.base import liveobj_color_to_value_from_palette, memoize
+from ableton.v3.base import memoize
 from ableton.v3.control_surface import STANDARD_COLOR_PALETTE, STANDARD_FALLBACK_COLOR_TABLE
 from ableton.v3.control_surface.elements import SimpleColor
+from ableton.v3.live import liveobj_color_to_value_from_palette
 HALF_BRIGHTNESS_CHANNEL = 1
 FULL_BRIGHTNESS_CHANNEL = 6
 PULSE_CHANNEL = 10

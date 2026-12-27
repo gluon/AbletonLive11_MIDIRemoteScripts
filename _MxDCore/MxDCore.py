@@ -1,6 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object, range, str
-from future.utils import string_types
 from past.builtins import basestring
 import json, logging
 from functools import partial, reduce, wraps
@@ -175,22 +172,18 @@ class MxDCore(object):
     def _get_lom_id_observers_and_remotes(self, lom_id):
         observers = []
         remotes = []
-        for device_id, device_context in self.device_contexts.items():
-            for object_id, _ in device_context.items():
-                if not isinstance(object_id, int):
+        for (device_id, device_context) in self.device_contexts.items():
+            for (object_id, _) in device_context.items():
+                if (not isinstance(object_id, int)):
                     continue
-                else:
-                    type = self._get_current_type(device_id, object_id)
-                if type == 'obs':
-                    if self._get_current_lom_id(device_id, object_id) == int(lom_id):
+                type = self._get_current_type(device_id, object_id)
+                if (type == 'obs'):
+                    if (self._get_current_lom_id(device_id, object_id) == int(lom_id)):
                         observers.append((device_id, object_id))
-                else:
-                    if type == 'rmt':
-                        if self._get_current_lom_id(device_id, object_id) == int(lom_id):
-                            remotes.append((device_id, object_id))
-
-        return (
-         observers, remotes)
+                elif (type == 'rmt'):
+                    if (self._get_current_lom_id(device_id, object_id) == int(lom_id)):
+                        remotes.append((device_id, object_id))
+        return (observers, remotes)
 
     def _get_object_path(self, device_id, lom_object):
         resolver = LomPathCalculator(lom_object, get_current_max_device(device_id))
@@ -406,28 +399,28 @@ class MxDCore(object):
 
     def obj_get_info(self, device_id, object_id, parameters):
         current_object = self._get_current_lom_object(device_id, object_id)
-        object_info = 'No object'
+        object_info = "No object"
         if current_object != None:
-            object_info = 'id %s\n' % str(self._get_lom_id_by_lom_object(current_object))
+            object_info = "id %s\n" % str(self._get_lom_id_by_lom_object(current_object))
             current_object = self._disambiguate_object(current_object)
             lom_info = LomInformation(current_object, self.epii_version)
-            object_info += 'type %s\n' % str(get_object_type_name(current_object))
-            object_info += '%s\n' % lom_info.description
+            object_info += "type %s\n" % str(get_object_type_name(current_object))
+            object_info += "%s\n" % lom_info.description
             if not is_object_iterable(current_object):
 
                 def accumulate_info(info_list, label):
-                    result = ''
+                    result = ""
                     if len(info_list) > 0:
-                        str_format = '%s %s %s\n' if len(info_list[0]) > 1 else '%s %s\n'
+                        str_format = "%s %s %s\n" if len(info_list[0]) > 1 else "%s %s\n"
                         formatter = lambda info: str_format % ((label,) + info)
                         formatted_list = list(map(formatter, info_list))
                         sorted_list = sorted(formatted_list)
-                        result = concatenate_strings(sorted_list, string_format='%s%s')
+                        result = concatenate_strings(sorted_list, string_format="%s%s")
                     return result
 
-                object_info += accumulate_info(lom_info.lists_of_children, 'children') + accumulate_info(lom_info.children, 'child') + accumulate_info(lom_info.properties, 'property') + accumulate_info(lom_info.functions, 'function')
-            object_info += 'done'
-        self.manager.send_message(device_id, object_id, 'obj_info', str(object_info))
+                object_info += accumulate_info(lom_info.lists_of_children, "children") + accumulate_info(lom_info.children, "child") + accumulate_info(lom_info.properties, "property") + accumulate_info(lom_info.functions, "function")
+            object_info += "done"
+        self.manager.send_message(device_id, object_id, "obj_info", str(object_info))
 
     def obj_set_val(self, device_id, object_id, parameters):
         self.obj_set(device_id, object_id, parameters)
@@ -439,29 +432,29 @@ class MxDCore(object):
         if prop_info and prop_info.from_json:
             value = prop_info.from_json(lom_object, value)
             if value is None:
-                raise LomAttributeError('set: invalid value')
+                raise LomAttributeError("set: invalid value")
         else:
             if property_name in list(PROPERTY_TYPES.keys()):
                 if not is_lom_object(value, self.lom_classes):
-                    raise LomAttributeError('set: no valid object id')
+                    raise LomAttributeError("set: no valid object id")
                 if not isinstance(value, PROPERTY_TYPES[property_name]):
-                    raise LomAttributeError('set: type mismatch')
+                    raise LomAttributeError("set: type mismatch")
             else:
                 if isinstance(prop, (int, bool)):
                     if str(value) in ('True', 'False'):
-                        value = int(str(value) == 'True')
+                        value = int(str(value) == "True")
                     else:
                         if not isinstance(value, int):
-                            raise LomAttributeError('set: invalid value')
+                            raise LomAttributeError("set: invalid value")
                 else:
                     if isinstance(prop, float):
                         if not isinstance(value, (int, float)):
-                            raise LomAttributeError('set: type mismatch')
+                            raise LomAttributeError("set: type mismatch")
                         value = float(value)
                     else:
-                        if isinstance(prop, string_types):
-                            if not isinstance(value, (string_types, int, float)):
-                                raise LomAttributeError('set: type mismatch')
+                        if isinstance(prop, str):
+                            if not isinstance(value, (str, int, float)):
+                                raise LomAttributeError("set: type mismatch")
                             value = str(value)
                         else:
                             if isinstance(prop, tuple):
@@ -470,9 +463,9 @@ class MxDCore(object):
                                     package = json.loads(value)
                                     value = tuple(package[property_name])
                                 else:
-                                    raise LomAttributeError('set: unsupported property type')
+                                    raise LomAttributeError("set: unsupported property type")
                             else:
-                                raise LomAttributeError('set: unsupported property type')
+                                raise LomAttributeError("set: unsupported property type")
         setattr(lom_object, property_name, value)
 
     def _warn_if_using_private_property(self, device_id, object_id, property_name):
@@ -494,11 +487,7 @@ class MxDCore(object):
                 self._set_property_value(current_object, property_name, value)
                 self._warn_if_using_private_property(device_id, object_id, property_name)
             except LomAttributeError as e:
-                try:
-                    self._print_error(device_id, object_id, str(e))
-                finally:
-                    e = None
-                    del e
+                self._print_error(device_id, object_id, str(e))
 
         else:
             self._print_error(device_id, object_id, 'set: no valid object set')
@@ -526,11 +515,7 @@ class MxDCore(object):
                     result = self.str_representation_for_object(result_value)
                 self.manager.send_message(device_id, object_id, 'obj_prop_val', result)
             except LomAttributeError as e:
-                try:
-                    self._print_error(device_id, object_id, str(e))
-                finally:
-                    e = None
-                    del e
+                self._print_error(device_id, object_id, str(e))
 
         else:
             self._print_error(device_id, object_id, 'get: no valid object set')
@@ -554,26 +539,14 @@ class MxDCore(object):
                 handler = self._call_handler[func_name] if func_name in list(self._call_handler.keys()) else self._object_default_call_handler
                 handler(device_id, object_id, current_object, param_comps)
             except AttributeError as e:
-                try:
-                    self._print_error(device_id, object_id, str(e))
-                finally:
-                    e = None
-                    del e
+                self._print_error(device_id, object_id, str(e))
 
             except RuntimeError as e:
-                try:
-                    self._print_error(device_id, object_id, "%s: '%s'" % (str(e), to_str(param_comps)))
-                finally:
-                    e = None
-                    del e
+                self._print_error(device_id, object_id, "%s: '%s'" % (str(e), to_str(param_comps)))
 
             except Exception as e:
-                try:
-                    reason = 'Invalid ' + ('arguments' if isinstance(e, TypeError) else 'syntax')
-                    self._print_error(device_id, object_id, "%s: '%s'" % (reason, to_str(param_comps)))
-                finally:
-                    e = None
-                    del e
+                reason = 'Invalid ' + ('arguments' if isinstance(e, TypeError) else 'syntax')
+                self._print_error(device_id, object_id, "%s: '%s'" % (reason, to_str(param_comps)))
 
         else:
             self._print_error(device_id, object_id, 'call %s: no valid object set' % to_str(param_comps))
@@ -650,12 +623,8 @@ class MxDCore(object):
               cs_wrapper_registry=(self._cs_api.wrapper_registry))
             lom_object = resolver.lom_object
         except (LomAttributeError, LomObjectError) as e:
-            try:
-                if must_exist or isinstance(e, LomObjectError):
-                    self._print_error(device_id, object_id, str(e))
-            finally:
-                e = None
-                del e
+            if must_exist or isinstance(e, LomObjectError):
+                self._print_error(device_id, object_id, str(e))
 
         return lom_object
 
@@ -757,13 +726,14 @@ class MxDCore(object):
 
     def _extract_dict_from_parameters(self, parameters):
         result = None
-        if not len(parameters) > 0 or isinstance(parameters[0], string_types):
-            try:
-                result = json.loads(parameters[0])
-            except ValueError:
-                pass
+        if len(parameters) > 0:
+            if isinstance(parameters[0], str):
+                try:
+                    result = json.loads(parameters[0])
+                except ValueError:
+                    pass
 
-            return result
+        return result
 
     def _object_get_notes_by_id_handler(self, device_id, object_id, lom_object, parameters):
         function_name, function_parameters = parameters[0], parameters[1:]
@@ -787,11 +757,7 @@ class MxDCore(object):
             func = getattr(lom_object, function_name)
             midi_note_vector = func(**param_dict) if param_dict is not None else func(*function_parameters)
         except ValueError as e:
-            try:
-                raise RuntimeError(str(e))
-            finally:
-                e = None
-                del e
+            raise RuntimeError(str(e))
 
         result = self.str_representation_for_object(self._midi_note_vector_to_dict_output(midi_note_vector, properties_to_return))
         self.manager.send_message(device_id, object_id, 'obj_call_result', result)
@@ -868,11 +834,7 @@ class MxDCore(object):
             try:
                 result = func(**param_dict)
             except ValueError as e:
-                try:
-                    raise RuntimeError(str(e))
-                finally:
-                    e = None
-                    del e
+                raise RuntimeError(str(e))
 
         else:
             try:
@@ -880,11 +842,7 @@ class MxDCore(object):
             except TypeError:
                 raise RuntimeError(INVALID_ID_ERROR)
             except ValueError as e:
-                try:
-                    raise RuntimeError(str(e))
-                finally:
-                    e = None
-                    del e
+                raise RuntimeError(str(e))
 
         self.manager.send_message(device_id, object_id, 'obj_call_result', self.str_representation_for_object(result))
 
@@ -894,11 +852,7 @@ class MxDCore(object):
         try:
             result = getattr(lom_object, function_name)(function_parameters)
         except ValueError as e:
-            try:
-                raise RuntimeError(str(e))
-            finally:
-                e = None
-                del e
+            raise RuntimeError(str(e))
 
         self.manager.send_message(device_id, object_id, 'obj_call_result', self.str_representation_for_object(result))
 
@@ -931,12 +885,8 @@ class MxDCore(object):
                 raise LomNoteOperationError('too many notes')
             operations[NOTE_BUFFER_KEY].append(note_from_parameters(parameters[1:]))
         except LomNoteOperationError as e:
-            try:
-                self._print_error(device_id, object_id, str(e))
-                self._stop_note_operation(device_id, object_id)
-            finally:
-                e = None
-                del e
+            self._print_error(device_id, object_id, str(e))
+            self._stop_note_operation(device_id, object_id)
 
     def _selector_for_note_operation(self, note_operation):
         if note_operation not in (NOTE_REPLACE_KEY, NOTE_SET_KEY):
@@ -957,11 +907,7 @@ class MxDCore(object):
                 selector = self._selector_for_note_operation(operation)
                 getattr(lom_object, selector)(notes)
             except LomNoteOperationWarning as w:
-                try:
-                    self._print_warning(device_id, object_id, str(w))
-                finally:
-                    w = None
-                    del w
+                self._print_warning(device_id, object_id, str(w))
 
             self._stop_note_operation(device_id, object_id)
         else:
@@ -1086,22 +1032,22 @@ class MxDCore(object):
     def _observer_property_message_type(self, prop, prop_info):
         prop_type = None
         if prop_info and prop_info.format == MFLPropertyFormats.JSON:
-            prop_type = 'obs_dict_val'
+            prop_type = "obs_dict_val"
         else:
-            if isinstance(prop, string_types):
-                prop_type = 'obs_string_val'
+            if isinstance(prop, str):
+                prop_type = "obs_string_val"
             else:
                 if isinstance(prop, (int, bool)):
-                    prop_type = 'obs_int_val'
+                    prop_type = "obs_int_val"
                 else:
                     if isinstance(prop, float):
-                        prop_type = 'obs_float_val'
+                        prop_type = "obs_float_val"
                     else:
                         if is_object_iterable(prop) or isinstance(prop, TupleWrapper):
-                            prop_type = 'obs_list_val'
+                            prop_type = "obs_list_val"
                         else:
                             if is_lom_object(prop, self.lom_classes):
-                                prop_type = 'obs_id_val'
+                                prop_type = "obs_id_val"
         return prop_type
 
     def _observer_property_callback(self, device_id, object_id, *args):

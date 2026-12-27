@@ -1,11 +1,9 @@
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, str
 import Live, MidiRemoteScript
 from _Generic.util import DeviceAppointer
 from _Axiom.consts import *
-from _Axiom.Encoders import Encoders
-from _Axiom.Pads import Pads
-from _Axiom.Transport import Transport
+from _Axiom.Encoders import Encoders as Encoders
+from _Axiom.Pads import Pads as Pads
+from _Axiom.Transport import Transport as Transport
 from .SliderSection import SliderSection
 
 class Axiom(object):
@@ -37,10 +35,10 @@ class Axiom(object):
         return True
 
     def suggest_input_port(self):
-        return str('USB Axiom')
+        return str("USB Axiom")
 
     def suggest_output_port(self):
-        return str('USB Axiom')
+        return str("USB Axiom")
 
     def suggest_map_mode(self, cc_no, channel):
         suggested_map_mode = Live.MidiMap.MapMode.absolute
@@ -85,18 +83,14 @@ class Axiom(object):
             cc_value = midi_bytes[2]
             if list(AXIOM_TRANSPORT).count(cc_no) > 0:
                 self._Axiom__transport_unit.receive_midi_cc(cc_no, cc_value)
-            else:
-                if list(AXIOM_BUTTONS).count(cc_no) > 0:
-                    self._Axiom__slider_unit.receive_midi_cc(cc_no, cc_value, channel)
-                else:
-                    if list(AXIOM_ENCODERS).count(cc_no) > 0:
-                        self._Axiom__encoder_unit.receive_midi_cc(cc_no, cc_value, channel)
-                    else:
-                        if list(AXIOM_PADS).count(cc_no) > 0:
-                            self._Axiom__pad_unit.receive_midi_cc(cc_no, cc_value, channel)
-        else:
-            if midi_bytes[0] == 240:
-                pass
+            elif list(AXIOM_BUTTONS).count(cc_no) > 0:
+                self._Axiom__slider_unit.receive_midi_cc(cc_no, cc_value, channel)
+            elif list(AXIOM_ENCODERS).count(cc_no) > 0:
+                self._Axiom__encoder_unit.receive_midi_cc(cc_no, cc_value, channel)
+            elif list(AXIOM_PADS).count(cc_no) > 0:
+                self._Axiom__pad_unit.receive_midi_cc(cc_no, cc_value, channel)
+        elif midi_bytes[0] == 240:
+            pass
 
     def lock_to_device(self, device):
         self._Axiom__encoder_unit.lock_to_device(device)

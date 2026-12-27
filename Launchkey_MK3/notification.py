@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import task
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.control import control_list
@@ -20,5 +19,5 @@ class NotificationComponent(Component):
         self.display_lines[1].message = lower_line
 
     def _clear_notification(self):
-        self.display_lines[0].message = ' '
-        self.display_lines[1].message = ' '
+        self.display_lines[0].message = " "
+        self.display_lines[1].message = " "

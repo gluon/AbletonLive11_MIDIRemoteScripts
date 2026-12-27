@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import round
 from past.utils import old_div
 from ableton.v2.base import listenable_property, listens
 from ableton.v2.control_surface.control import StepEncoderControl
@@ -122,9 +120,9 @@ class NoteSettingsComponent(NoteSettingsComponentBase):
         self.notify_color_index()
 
     def get_color_for_mode(self, color_mode):
-        if color_mode == 'drum_pad':
+        if color_mode == "drum_pad":
             return self._selected_drum_pad_color
-        if color_mode == 'clip':
+        if color_mode == "clip":
             return self._selected_clip_color
 
     @property
@@ -158,6 +156,6 @@ class NoteSettingsComponent(NoteSettingsComponentBase):
             return color_index
         return -1
 
-    @listens('midi_value')
+    @listens("midi_value")
     def __on_midi_value_changed(self, *a):
         self.notify_color_index()

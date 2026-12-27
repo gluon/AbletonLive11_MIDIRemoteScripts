@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from Oxygen_Pro.mode import ReenterBehaviour
 from Oxygen_Pro.oxygen_pro import Oxygen_Pro
 from .simple_device import SimpleDeviceParameterComponent

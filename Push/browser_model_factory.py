@@ -1,24 +1,23 @@
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from .browser_model import EmptyBrowserModel, QueryingBrowserModel, filter_type_for_browser
 from .browser_query import ColorTagsBrowserQuery, PathBrowserQuery, PlacesBrowserQuery, SourceBrowserQuery, TagBrowserQuery
 FilterType = Live.Browser.FilterType
-PLACES_LABEL = 'Places'
+PLACES_LABEL = "Places"
 
 def make_plugins_query():
     return TagBrowserQuery(include=[
-     'Plug-Ins'],
-      root_name='plugins',
-      subfolder='Plug-Ins')
+     "Plug-Ins"],
+      root_name="plugins",
+      subfolder="Plug-Ins")
 
 
 def make_midi_effect_browser_model(browser):
-    midi_effects = TagBrowserQuery(include=['MIDI Effects'], root_name='midi_effects')
+    midi_effects = TagBrowserQuery(include=["MIDI Effects"], root_name="midi_effects")
     max = TagBrowserQuery(include=[
      [
-      'Max for Live', 'Max MIDI Effect']],
-      subfolder='Max for Live',
-      root_name='max_for_live')
+      "Max for Live", "Max MIDI Effect"]],
+      subfolder="Max for Live",
+      root_name="max_for_live")
     plugins = make_plugins_query()
     places = PlacesBrowserQuery(subfolder=PLACES_LABEL)
     color_tags = ColorTagsBrowserQuery()
@@ -27,12 +26,12 @@ def make_midi_effect_browser_model(browser):
 
 
 def make_audio_effect_browser_model(browser):
-    audio_effects = TagBrowserQuery(include=['Audio Effects'], root_name='audio_effects')
+    audio_effects = TagBrowserQuery(include=["Audio Effects"], root_name="audio_effects")
     max = TagBrowserQuery(include=[
      [
-      'Max for Live', 'Max Audio Effect']],
-      subfolder='Max for Live',
-      root_name='max_for_live')
+      "Max for Live", "Max Audio Effect"]],
+      subfolder="Max for Live",
+      root_name="max_for_live")
     plugins = make_plugins_query()
     places = PlacesBrowserQuery(subfolder=PLACES_LABEL)
     color_tags = ColorTagsBrowserQuery()
@@ -42,28 +41,28 @@ def make_audio_effect_browser_model(browser):
 
 def make_instruments_browser_model(browser):
     instrument_rack = PathBrowserQuery(path=[
-     'Instruments', 'Instrument Rack'],
-      root_name='instruments')
+     "Instruments", "Instrument Rack"],
+      root_name="instruments")
     drums = SourceBrowserQuery(include=[
-     'Drums'],
-      exclude=['Drum Hits'],
-      subfolder='Drum Rack',
-      root_name='drums')
+     "Drums"],
+      exclude=["Drum Hits"],
+      subfolder="Drum Rack",
+      root_name="drums")
     instruments = TagBrowserQuery(include=[
-     'Instruments'],
+     "Instruments"],
       exclude=[
-     'Drum Rack', 'Instrument Rack'],
-      root_name='instruments')
+     "Drum Rack", "Instrument Rack"],
+      root_name="instruments")
     drum_hits = TagBrowserQuery(include=[
      [
-      'Drums', 'Drum Hits']],
-      subfolder='Drum Hits',
-      root_name='drums')
+      "Drums", "Drum Hits"]],
+      subfolder="Drum Hits",
+      root_name="drums")
     max = TagBrowserQuery(include=[
      [
-      'Max for Live', 'Max Instrument']],
-      subfolder='Max for Live',
-      root_name='max_for_live')
+      "Max for Live", "Max Instrument"]],
+      subfolder="Max for Live",
+      root_name="max_for_live")
     plugins = make_plugins_query()
     places = PlacesBrowserQuery(subfolder=PLACES_LABEL)
     color_tags = ColorTagsBrowserQuery()
@@ -80,17 +79,17 @@ def make_instruments_browser_model(browser):
 
 
 def make_drum_pad_browser_model(browser):
-    drums = TagBrowserQuery(include=[['Drums', 'Drum Hits']], root_name='drums')
+    drums = TagBrowserQuery(include=[["Drums", "Drum Hits"]], root_name="drums")
     samples = SourceBrowserQuery(include=[
-     'Samples'],
-      subfolder='Samples',
-      root_name='samples')
-    instruments = TagBrowserQuery(include=['Instruments'], root_name='instruments')
+     "Samples"],
+      subfolder="Samples",
+      root_name="samples")
+    instruments = TagBrowserQuery(include=["Instruments"], root_name="instruments")
     max = TagBrowserQuery(include=[
      [
-      'Max for Live', 'Max Instrument']],
-      subfolder='Max for Live',
-      root_name='max_for_live')
+      "Max for Live", "Max Instrument"]],
+      subfolder="Max for Live",
+      root_name="max_for_live")
     plugins = make_plugins_query()
     places = PlacesBrowserQuery(subfolder=PLACES_LABEL)
     color_tags = ColorTagsBrowserQuery()
@@ -104,10 +103,10 @@ def make_fallback_browser_model(browser):
 
 
 def make_browser_model(browser, filter_type=None):
-    factories = {FilterType.instrument_hotswap: make_instruments_browser_model, 
-     FilterType.drum_pad_hotswap: make_drum_pad_browser_model, 
-     FilterType.audio_effect_hotswap: make_audio_effect_browser_model, 
-     FilterType.midi_effect_hotswap: make_midi_effect_browser_model}
+    factories = {(FilterType.instrument_hotswap): make_instruments_browser_model, 
+     (FilterType.drum_pad_hotswap): make_drum_pad_browser_model, 
+     (FilterType.audio_effect_hotswap): make_audio_effect_browser_model, 
+     (FilterType.midi_effect_hotswap): make_midi_effect_browser_model}
     if filter_type == None:
         filter_type = filter_type_for_browser(browser)
     return factories.get(filter_type, make_fallback_browser_model)(browser)

@@ -1,8 +1,5 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
-from future.utils import string_types
 from past.utils import old_div
-from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
 from .NumericalDisplaySegment import NumericalDisplaySegment
 
 class NumericalDisplayElement(PhysicalDisplayElement):
@@ -37,5 +34,5 @@ class NumericalDisplayElement(PhysicalDisplayElement):
         if char_to_translate in list(self._translation_table.keys()):
             result = self._translation_table[char_to_translate]
         else:
-            result = self._translation_table['0']
+            result = self._translation_table["0"]
         return result

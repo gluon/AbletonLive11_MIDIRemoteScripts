@@ -1,4 +1,3 @@
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.components import BasicSceneScroller, BasicTrackScroller
 from ableton.v2.control_surface.control import SendValueEncoderControl
@@ -13,11 +12,11 @@ class ViewControlComponent(Component):
         self._scene_scroller = BasicSceneScroller()
         song = self.song
         view = song.view
-        self.register_slot(song, self._update_track_encoder, 'visible_tracks')
-        self.register_slot(song, self._update_track_encoder, 'return_tracks')
-        self.register_slot(view, self._update_track_encoder, 'selected_track')
-        self.register_slot(song, self._update_scene_encoder, 'scenes')
-        self.register_slot(view, self._update_scene_encoder, 'selected_scene')
+        self.register_slot(song, self._update_track_encoder, "visible_tracks")
+        self.register_slot(song, self._update_track_encoder, "return_tracks")
+        self.register_slot(view, self._update_track_encoder, "selected_track")
+        self.register_slot(song, self._update_scene_encoder, "scenes")
+        self.register_slot(view, self._update_scene_encoder, "selected_scene")
 
     @track_encoder.value
     def track_encoder(self, value, _):
