@@ -1,28 +1,18 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/APC_Key_25/APC_Key_25.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 11150 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import map, range
 from functools import partial
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.ComboElement as ComboElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement
+from _Framework.ComboElement import ComboElement
 from _Framework.ControlSurface import OptimizedControlSurface
-import _Framework.Layer as Layer
+from _Framework.Layer import Layer
 from _Framework.ModesComponent import AddLayerMode, ModesComponent
 from _Framework.Resource import SharedResource
-import _Framework.SessionComponent as SessionComponent
-import _Framework.TransportComponent as TransportComponent
+from _Framework.SessionComponent import SessionComponent
+from _Framework.TransportComponent import TransportComponent
 from _Framework.Util import nop
 from _APC.APC import APC, MANUFACTURER_ID
 from _APC.ControlElementUtils import make_button, make_knob
-import _APC.DeviceComponent as DeviceComponent
+from _APC.DeviceComponent import DeviceComponent
 from _APC.SkinDefault import make_biled_skin, make_default_skin, make_stop_button_skin
 from .MixerComponent import MixerComponent
 from .SendToggleComponent import SendToggleComponent

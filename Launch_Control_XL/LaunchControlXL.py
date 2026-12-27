@@ -1,27 +1,17 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/Launch_Control_XL/LaunchControlXL.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 9674 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import chr, map, range
 from functools import partial
 from itertools import chain
 import Live
 from _Framework import Task
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.EncoderElement as EncoderElement
-import _Framework.IdentifiableControlSurface as IdentifiableControlSurface
+from _Framework.ButtonMatrixElement import ButtonMatrixElement
+from _Framework.EncoderElement import EncoderElement
+from _Framework.IdentifiableControlSurface import IdentifiableControlSurface
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
-import _Framework.Layer as Layer
+from _Framework.Layer import Layer
 from _Framework.ModesComponent import AddLayerMode, ModeButtonBehaviour, ModesComponent
-import _Framework.SessionComponent as SessionComponent
-import _Framework.SliderElement as SliderElement
+from _Framework.SessionComponent import SessionComponent
+from _Framework.SliderElement import SliderElement
 from _Framework.SubjectSlot import subject_slot
 from _Framework.Util import nop
 from .ButtonElement import ButtonElement
@@ -36,7 +26,7 @@ LIVE_TEMPLATE_SYSEX = PREFIX_TEMPLATE_SYSEX + (LIVE_CHANNEL, 247)
 class LaunchControlXL(IdentifiableControlSurface):
 
     def __init__(self, c_instance, *a, **k):
-        (super(LaunchControlXL, self).__init__)(a, c_instance=c_instance, product_id_bytes=(0, 32, 41, 97), **k)
+        (super(LaunchControlXL, self).__init__)(*a, c_instance=c_instance, product_id_bytes=(0, 32, 41, 97), **k)
         self._biled_skin = make_biled_skin()
         self._default_skin = make_default_skin()
         with self.component_guard():
@@ -97,21 +87,12 @@ class LaunchControlXL(IdentifiableControlSurface):
          make_button_list(chain(range(73, 77), range(89, 93)), 'Track_State_%d')])
         self._send_encoder_lights = ButtonMatrixElement(rows=[
          make_button_list([
-<<<<<<< HEAD
           13,29,45,61,77,93,109,125], 'Top_Send_Encoder_Light_%d'),
          make_button_list([
           14,30,46,62,78,94,110,126], 'Bottom_Send_Encoder_Light_%d')])
         self._pan_device_encoder_lights = ButtonMatrixElement(rows=[
          make_button_list([
           15,31,47,63,79,95,111,127], 'Pan_Device_Encoder_Light_%d')])
-=======
-          13, 29, 45, 61, 77, 93, 109, 125], 'Top_Send_Encoder_Light_%d'),
-         make_button_list([
-          14, 30, 46, 62, 78, 94, 110, 126], 'Bottom_Send_Encoder_Light_%d')])
-        self._pan_device_encoder_lights = ButtonMatrixElement(rows=[
-         make_button_list([
-          15, 31, 47, 63, 79, 95, 111, 127], 'Pan_Device_Encoder_Light_%d')])
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 
     def _create_mixer(self):
         mixer = MixerComponent(NUM_TRACKS, is_enabled=True, auto_name=True)

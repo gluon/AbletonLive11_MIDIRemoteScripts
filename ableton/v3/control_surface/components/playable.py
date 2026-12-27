@@ -10,7 +10,7 @@ class PlayableComponent(Component):
     pressed_pads = listenable_property.managed([])
 
     def __init__(self, name='Playable', matrix_always_listenable=False, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._takeover_pads = False
         self._default_playable_mode = PlayableControl.Mode.playable_and_listenable if matrix_always_listenable else PlayableControl.Mode.playable
         self.matrix._control_type = partial(PlayableControl,

@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/control/mapped.py
-# Compiled at: 2022-01-27 16:28:17
-# Size of source mod 2**32: 5597 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from ...base import clamp, listens, liveobj_valid, old_hasattr
 from control_surface.internal_parameter import InternalParameterBase
@@ -19,7 +9,7 @@ class MappedControl(InputControl):
     class State(InputControl.State):
 
         def __init__(self, control=None, manager=None, *a, **k):
-            (super(MappedControl.State, self).__init__)(a, control=control, manager=manager, **k)
+            (super(MappedControl.State, self).__init__)(*a, control=control, manager=manager, **k)
             self._direct_mapping = None
 
         def set_control_element(self, control_element):

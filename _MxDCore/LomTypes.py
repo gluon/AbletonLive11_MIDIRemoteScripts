@@ -4,9 +4,9 @@ from past.builtins import basestring
 import ast, json, types
 from collections import namedtuple
 import Live
-import _Framework.ControlElement as ControlElement
-import _Framework.ControlSurface as ControlSurface
-import _Framework.ControlSurfaceComponent as ControlSurfaceComponent
+from _Framework.ControlElement import ControlElement
+from _Framework.ControlSurface import ControlSurface
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
 from _Framework.Util import is_iterable
 from ableton.v2.base import PY2, old_hasattr
 from _MxDCore.ControlSurfaceWrapper import ControlProxy, ControlSurfaceWrapper, is_real_control_surface
@@ -952,8 +952,8 @@ def get_root_prop(external_device, prop_key):
 
 
 def cs_base_classes():
-    import _Framework.ControlElement as ControlElement
-    import _Framework.ControlSurfaceComponent as ControlSurfaceComponent
+    from _Framework.ControlElement import ControlElement
+    from _Framework.ControlSurfaceComponent import ControlSurfaceComponent
     from ableton.v2.control_surface import Component as ControlSurfaceComponent2
     from ableton.v2.control_surface import ControlElement as ControlElement2
     from ableton.v3.control_surface import Component as ControlSurfaceComponent3

@@ -5,7 +5,7 @@ from ..base import liveobj_valid
 class ParameterInfo(ParameterInfoBase):
 
     def __init__(self, parameter=None, name=None, *a, **k):
-        (super().__init__)(a, parameter=parameter, name=name, **k)
+        (super().__init__)(*a, parameter=parameter, name=name, **k)
         if liveobj_valid(parameter):
             if name is not None:
                 parameter.display_name = name

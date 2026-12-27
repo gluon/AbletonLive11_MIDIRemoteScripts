@@ -10,7 +10,7 @@ class DisplayComponent(Component):
 
     @depends(target_track=None, session_ring=None, send_midi=None)
     def __init__(self, identification, transport, target_track=None, session_ring=None, send_midi=None, *a, **k):
-        (super().__init__)(a, name='Display', **k)
+        (super().__init__)(*a, name='Display', **k)
         self._send_midi = send_midi
         self._last_sent_message = None
         self._DisplayComponent__on_is_identified_changed.subject = identification

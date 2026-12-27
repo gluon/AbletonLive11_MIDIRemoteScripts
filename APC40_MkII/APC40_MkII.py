@@ -1,32 +1,22 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/APC40_MkII/APC40_MkII.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 17978 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import range
 from functools import partial
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.ClipCreator as ClipCreator
+from _Framework.ButtonMatrixElement import ButtonMatrixElement
+from _Framework.ClipCreator import ClipCreator
 from _Framework.ComboElement import ComboElement, DoublePressElement, MultiElement
 from _Framework.ControlSurface import OptimizedControlSurface
-import _Framework.Layer as Layer
+from _Framework.Layer import Layer
 from _Framework.ModesComponent import AddLayerMode, DelayMode, ImmediateBehaviour, ModesComponent
 from _Framework.Resource import PrioritizedResource
-import _Framework.SessionRecordingComponent as SessionRecordingComponent
-import _Framework.SessionZoomingComponent as SessionZoomingComponent
+from _Framework.SessionRecordingComponent import SessionRecordingComponent
+from _Framework.SessionZoomingComponent import SessionZoomingComponent
 from _Framework.Util import recursive_map
-import _APC.APC as APC
+from _APC.APC import APC
 from _APC.ControlElementUtils import make_button, make_encoder, make_pedal_button, make_ring_encoder, make_slider
-import _APC.DetailViewCntrlComponent as DetailViewCntrlComponent
-import _APC.DeviceBankButtonElement as DeviceBankButtonElement
-import _APC.DeviceComponent as DeviceComponent
-import _APC.SessionComponent as SessionComponent
+from _APC.DetailViewCntrlComponent import DetailViewCntrlComponent
+from _APC.DeviceBankButtonElement import DeviceBankButtonElement
+from _APC.DeviceComponent import DeviceComponent
+from _APC.SessionComponent import SessionComponent
 from _APC.SkinDefault import make_crossfade_button_skin, make_default_skin, make_rgb_skin, make_stop_button_skin
 from . import Colors
 from .BankToggleComponent import BankToggleComponent
@@ -65,7 +55,7 @@ class APC40_MkII(APC, OptimizedControlSurface):
         make_on_off_button = partial(make_button, skin=(self._default_skin))
 
         def make_color_button(*a, **k):
-            button = make_button(a, skin=self._color_skin, **k)
+            button = make_button(*a, skin=self._color_skin, **k)
             button.is_rgb = True
             button.num_delayed_messages = 2
             return button
@@ -241,12 +231,8 @@ class APC40_MkII(APC, OptimizedControlSurface):
           nudge_down_button=(self._nudge_down_button),
           nudge_up_button=(self._nudge_up_button),
           tempo_encoder=(self._tempo_control)),
-<<<<<<< HEAD
           play_toggle_model_transform=(lambda v: v
 ))
-=======
-          play_toggle_model_transform=(lambda v: v))
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 
     def _create_device(self):
         self._device = DeviceComponent(name='Device',

@@ -1,22 +1,8 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/elements/combo.py
-# Compiled at: 2022-01-28 05:06:24
-# Size of source mod 2**32: 14926 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import map
 from future.utils import string_types
 from contextlib import contextmanager
-<<<<<<< HEAD
 from ...base import PY3, EventObject, ProxyBase, const, depends, find_if, is_iterable, lazy_attribute, listens, liveobj_valid, nop, task
-=======
-from ...base import PY3, EventObject, ProxyBase, const, depends, find_if, is_iterable, lazy_attribute, listens, nop, task
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from .. import defaults
 from ..compound_element import CompoundElement
 from ..control_element import NotifyingControlElement, get_element
@@ -92,7 +78,7 @@ class ComboElement(WrapperElement):
     priority_increment = 0.5
 
     def __init__(self, control=None, modifier=[], *a, **k):
-        (super(ComboElement, self).__init__)(a, wrapped_control=control, **k)
+        (super(ComboElement, self).__init__)(*a, wrapped_control=control, **k)
         self._combo_modifiers = list(map(get_element, modifier)) if isinstance(modifier, string_types) or is_iterable(modifier) else [
          get_element(modifier)]
         (self.register_control_elements)(*self._combo_modifiers)
@@ -190,7 +176,7 @@ class DoublePressContext(EventObject):
     @contextmanager
     def breaking_double_press(self):
         self._broke_double_press = False
-        (yield)
+        yield
         if not self._broke_double_press:
             self.break_double_press()
 
@@ -207,7 +193,7 @@ class DoublePressElement(WrapperElement):
 
     @depends(double_press_context=GLOBAL_DOUBLE_PRESS_CONTEXT_PROVIDER)
     def __init__(self, wrapped_control=None, double_press_context=None, *a, **k):
-        (super(DoublePressElement, self).__init__)(a, wrapped_control=wrapped_control, **k)
+        (super(DoublePressElement, self).__init__)(*a, wrapped_control=wrapped_control, **k)
         self.register_control_element(self._wrapped_control)
         self._double_press_context = double_press_context
         self._double_press_task = self._tasks.add(task.sequence(task.wait(self.DOUBLE_PRESS_MAX_DELAY), task.run(self.finish_single_press))).kill()
@@ -275,19 +261,12 @@ class MultiElement(CompoundElement, ButtonElementMixin):
             self.notify_value(value)
 
     def is_pressed(self):
-<<<<<<< HEAD
         return find_if(lambda c: getattr(c, 'is_pressed', const(False))()
 , self.owned_control_elements()) is not None
 
     def is_momentary(self):
         return find_if(lambda c: getattr(c, 'is_momentary', const(False))()
 , self.nested_control_elements()) is not None
-=======
-        return find_if(lambda c: getattr(c, 'is_pressed', const(False))(), self.owned_control_elements()) != None
-
-    def is_momentary(self):
-        return find_if(lambda c: getattr(c, 'is_momentary', const(False))(), self.nested_control_elements()) != None
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 
     def on_nested_control_element_received(self, control):
         pass
@@ -313,9 +292,5 @@ class ToggleElement(WrapperElement):
         if self.has_control_element(self._wrapped_control):
             self.unregister_control_element(self._wrapped_control)
         self._wrapped_control = self._on_control if self._toggled else self._off_control
-<<<<<<< HEAD
         if self._wrapped_control is not None:
-=======
-        if self._wrapped_control != None:
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
             self.register_control_element(self._wrapped_control)

@@ -14,7 +14,7 @@ class ClipActionsComponent(Component):
 
     @depends(target_track=None)
     def __init__(self, target_track=None, *a, **k):
-        (super().__init__)(a, name='Clip_Actions', **k)
+        (super().__init__)(*a, name='Clip_Actions', **k)
         self._target_track = target_track
         self._ClipActionsComponent__on_target_clip_changed.subject = target_track
         self._ClipActionsComponent__on_target_clip_recording_changed.subject = target_track

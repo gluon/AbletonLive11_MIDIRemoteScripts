@@ -7,7 +7,7 @@ def is_real_control_surface(lom_object):
 
 
 def is_local_control_surface(lom_object):
-    import _Framework.ControlSurface as ControlSurface
+    from _Framework.ControlSurface import ControlSurface
     from ableton.v2.control_surface import SimpleControlSurface as ControlSurface2
     from ableton.v3.control_surface import ControlSurface as ControlSurface3
     return isinstance(lom_object, (ControlSurface, ControlSurface2, ControlSurface3))
@@ -185,7 +185,7 @@ class RemoteControlSurfaceWrapper(ControlSurfaceWrapper):
     def __init__(self, proxy=None, *a, **k):
         (super(ControlSurfaceWrapper, self).__init__)(*a, **k)
         self._proxy = proxy
-        self._control_proxies = {desc.name: ControlProxy(name=(desc.name), id=(desc.id), proxy=proxy) for desc in }
+        self._control_proxies = {desc.name: ControlProxy(name=(desc.name), id=(desc.id), proxy=proxy) for desc in proxy.control_descriptions}
         self._control_proxies_by_id = {p.id: p for p in self._control_proxies.values()}
         proxy.add_control_values_arrived_listener(self._RemoteControlSurfaceWrapper__on_control_values_arrived)
 

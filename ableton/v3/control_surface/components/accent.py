@@ -8,7 +8,7 @@ class AccentComponent(Component):
 
     @depends(full_velocity=None)
     def __init__(self, name='Accent', full_velocity=None, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._full_velocity = full_velocity
         self.accent_button.connect_property(self, 'activated')
 

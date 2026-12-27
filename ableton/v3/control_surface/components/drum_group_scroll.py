@@ -10,7 +10,7 @@ class DrumGroupScrollComponent(PageComponent, Pageable):
 
     def __init__(self, *a, **k):
         self._drum_group_device = None
-        (super().__init__)(a, scroll_skin_name='DrumGroup.Scroll', **k)
+        (super().__init__)(*a, scroll_skin_name='DrumGroup.Scroll', **k)
 
     def set_scroll_encoder(self, encoder):
         self._position_scroll.set_scroll_encoder(encoder)
