@@ -10,7 +10,7 @@ class AutoArmComponent(Component):
 
     @depends(target_track=None)
     def __init__(self, name='Auto_Arm', target_track=None, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._target_track = target_track
         self._auto_arm_target = None
         self._update_auto_arm_task = self._tasks.add(task.run(self._update_auto_arm))

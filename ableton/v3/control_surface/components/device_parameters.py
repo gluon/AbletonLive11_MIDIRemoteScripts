@@ -8,7 +8,7 @@ class DeviceParametersComponent(Component):
     controls = control_list(MappedSensitivitySettingControl, 8)
 
     def __init__(self, parameter_provider=None, name='Device_Parameters', *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self.parameter_provider = parameter_provider
 
     @property

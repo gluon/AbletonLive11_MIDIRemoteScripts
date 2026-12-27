@@ -12,7 +12,7 @@ class DeviceBankNavigationComponent(ScrollComponent, Scrollable):
 
     @depends(device_bank_registry=None)
     def __init__(self, name='Device_Bank_Navigation', banking_info=None, device_bank_registry=None, *a, **k):
-        (super().__init__)(a, name=name, scroll_skin_name='Device.Bank.Navigation', **k)
+        (super().__init__)(*a, name=name, scroll_skin_name='Device.Bank.Navigation', **k)
         self._bank_provider = None
         self._banking_info = banking_info
         self._device_bank_registry = device_bank_registry

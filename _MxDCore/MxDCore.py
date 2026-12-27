@@ -5,7 +5,7 @@ from past.builtins import basestring
 import json, logging
 from functools import partial, reduce, wraps
 import Live.Base, _Framework
-import _Framework.Disconnectable as Disconnectable
+from _Framework.Disconnectable import Disconnectable
 from ableton.v2.base import PY2, old_hasattr
 from .LomTypes import CONTROL_SURFACES, ENUM_TYPES, LIVE_APP, PROPERTY_TYPES, ROOT_KEYS, LomAttributeError, LomNoteOperationError, LomNoteOperationWarning, LomObjectError, MFLPropertyFormats, data_dict_to_json, get_exposed_lom_types, get_exposed_property_info, get_root_prop, is_control_surface, is_cplusplus_lom_object, is_lom_object, is_object_iterable, verify_object_property
 from .LomUtils import LomInformation, LomIntrospection, LomPathCalculator, LomPathResolver, is_control_surfaces_list, wrap_control_surfaces_list

@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/Push/handshake_component.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 7084 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import range
 from functools import partial
@@ -146,7 +136,7 @@ class HandshakeComponent(Component):
 class MinimumFirmwareVersionElement(ToggleElement):
 
     def __init__(self, major_version=0, minor_version=0, wrapped_element=None, handshake_component=None, *a, **k):
-        (super(MinimumFirmwareVersionElement, self).__init__)(a, on_control=wrapped_element, off_control=None, wrapped_control=wrapped_element, **k)
+        (super(MinimumFirmwareVersionElement, self).__init__)(*a, on_control=wrapped_element, off_control=None, wrapped_control=wrapped_element, **k)
         self._major_version = major_version
         self._minor_version = minor_version
         self._handshake_component = handshake_component

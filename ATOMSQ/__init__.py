@@ -51,7 +51,7 @@ class Specification(UniversalControlSurfaceSpecification):
 class ATOMSQ(UniversalControlSurface):
 
     def __init__(self, *a, **k):
-        (super().__init__)(a, specification=Specification, **k)
+        (super().__init__)(*a, specification=Specification, **k)
 
     def setup(self):
         super().setup()

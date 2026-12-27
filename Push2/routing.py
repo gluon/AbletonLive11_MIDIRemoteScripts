@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/routing.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 40971 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import filter, map, range
 from functools import partial
@@ -164,12 +154,8 @@ class TrackOrRoutingControlChooserComponent(ModesComponent):
 def reorder_routing_targets(targets, desired_first_target_display_name):
     targets = list(targets)
     index_of_desired_first_target = None
-<<<<<<< HEAD
     index_of_desired_first_target = index_if(lambda target: target.display_name == desired_first_target_display_name
 , targets)
-=======
-    index_of_desired_first_target = index_if(lambda target: target.display_name == desired_first_target_display_name, targets)
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
     if index_of_desired_first_target >= 0:
         if index_of_desired_first_target < len(targets):
             return [
@@ -244,7 +230,7 @@ class Router(EventObject):
 class InputTypeRouter(Router):
 
     def __init__(self, *a, **k):
-        (super(InputTypeRouter, self).__init__)(a, routing_direction='input', routing_level='type', **k)
+        (super(InputTypeRouter, self).__init__)(*a, routing_direction='input', routing_level='type', **k)
 
     def _get_targets(self):
         return reorder_routing_targets(self._get_routing_host().available_input_routing_types, NO_INPUT_TARGET_ID)
@@ -253,7 +239,7 @@ class InputTypeRouter(Router):
 class OutputTypeRouter(Router):
 
     def __init__(self, *a, **k):
-        (super(OutputTypeRouter, self).__init__)(a, routing_direction='output', routing_level='type', **k)
+        (super(OutputTypeRouter, self).__init__)(*a, routing_direction='output', routing_level='type', **k)
 
     def _get_targets(self):
         return reorder_routing_targets(self._get_routing_host().available_output_routing_types, MASTER_OUTPUT_TARGET_ID)
@@ -262,7 +248,7 @@ class OutputTypeRouter(Router):
 class InputChannelRouter(Router):
 
     def __init__(self, *a, **k):
-        (super(InputChannelRouter, self).__init__)(a, routing_direction='input', routing_level='channel', **k)
+        (super(InputChannelRouter, self).__init__)(*a, routing_direction='input', routing_level='channel', **k)
 
     def _get_targets(self):
         return list(self._get_routing_host().available_input_routing_channels)
@@ -372,7 +358,7 @@ class InputChannelAndPositionRouter(EventObject):
         complete_list = self._input_channel_router.routing_targets
         index_in_complete_list = self._input_channel_router.current_target_index
         slice_size = len(self.live_position_postfixes)
-        self._input_channel_router.current_target = complete_list[(index_in_complete_list // slice_size * slice_size + new_index)]
+        self._input_channel_router.current_target = complete_list[index_in_complete_list // slice_size * slice_size + new_index]
 
     @property
     def input_type_name(self):
@@ -397,7 +383,7 @@ class InputChannelAndPositionRouter(EventObject):
 class OutputChannelRouter(Router):
 
     def __init__(self, *a, **k):
-        (super(OutputChannelRouter, self).__init__)(a, routing_direction='output', routing_level='channel', **k)
+        (super(OutputChannelRouter, self).__init__)(*a, routing_direction='output', routing_level='channel', **k)
 
     def _get_targets(self):
         return list(self._get_routing_host().available_output_routing_channels)
@@ -559,7 +545,7 @@ class RoutingChannelList(RoutingTargetList):
         self._rt_channel_assigner = rt_channel_assigner
         self._rt_channel_assigner.routing_channels = router.routing_targets
         self._rt_channel_assigner.selected_index = router.current_target_index
-        (super(RoutingChannelList, self).__init__)(a, router=router, **k)
+        (super(RoutingChannelList, self).__init__)(*a, router=router, **k)
         self._RoutingChannelList__on_selected_index_changed.subject = self
         self._RoutingChannelList__on_list_index_to_pool_index_mapping_changed.subject = self._rt_channel_assigner
         self._RoutingChannelList__on_routing_targets_changed.subject = router
@@ -691,12 +677,8 @@ class RoutingControlComponent(ModesComponent):
          partial(self._set_active_routers, input_type_router, input_channel_and_position_router),
          self._real_time_channel_assigner])
         self.add_mode('output', [
-<<<<<<< HEAD
          SetAttributeMode(self, '_can_route', lambda *a: True
 ),
-=======
-         SetAttributeMode(self, '_can_route', lambda *a: True),
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
          partial(self._set_active_routers, output_type_router, output_channel_router),
          self._real_time_channel_assigner])
         self.selected_mode = 'input'

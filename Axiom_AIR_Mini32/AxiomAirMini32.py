@@ -1,26 +1,16 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/Axiom_AIR_Mini32/AxiomAirMini32.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 5597 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import range
 import Live
-import _Framework.ButtonElement as ButtonElement
-import _Framework.ChannelStripComponent as ChannelStripComponent
-import _Framework.ControlSurface as ControlSurface
-import _Framework.EncoderElement as EncoderElement
+from _Framework.ButtonElement import ButtonElement
+from _Framework.ChannelStripComponent import ChannelStripComponent
+from _Framework.ControlSurface import ControlSurface
+from _Framework.EncoderElement import EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE
-import _Framework.MixerComponent as MixerComponent
-import _Framework.ModeSelectorComponent as ModeSelectorComponent
-import _Framework.SessionComponent as SessionComponent
-import _Framework.TransportComponent as TransportComponent
-import Axiom_DirectLink.BestBankDeviceComponent as BestBankDeviceComponent
+from _Framework.MixerComponent import MixerComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent
+from _Framework.SessionComponent import SessionComponent
+from _Framework.TransportComponent import TransportComponent
+from Axiom_DirectLink.BestBankDeviceComponent import BestBankDeviceComponent
 from .DeviceNavComponent import DeviceNavComponent
 from .EncoderMixerModeSelector import EncoderMixerModeSelector
 from .MixerOrDeviceModeSelector import MixerOrDeviceModeSelector

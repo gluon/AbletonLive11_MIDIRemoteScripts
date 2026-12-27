@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/drum_pad_parameter_component.py
-# Compiled at: 2022-01-28 05:06:23
-# Size of source mod 2**32: 5933 bytes
->>>>>>> d4a7b269eef325b60d6e8b8cc6298fd52c04fa34
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import map, range, str
 from ableton.v2.base import clamp, listenable_property, listens, liveobj_valid
@@ -33,7 +23,7 @@ class ChokeParameter(InternalParameterBase):
     max = MAX_CHOKE_GROUP
 
     def __init__(self, drum_pad=None, *a, **k):
-        (super(ChokeParameter, self).__init__)(a, name='Choke', **k)
+        (super(ChokeParameter, self).__init__)(*a, name='Choke', **k)
         self.set_drum_pad(drum_pad)
 
     def set_drum_pad(self, drum_pad):
@@ -75,7 +65,7 @@ DEFAULT_OUT_NOTE = 60
 class DrumPadTransposeParameter(EnumWrappingParameter):
 
     def __init__(self, drum_pad=None, *a, **k):
-        (super(DrumPadTransposeParameter, self).__init__)(a, name='Transpose', values_host=self, values_property='available_transpose_steps', index_property_host=get_first_chain(drum_pad), index_property='out_note', **k)
+        (super(DrumPadTransposeParameter, self).__init__)(*a, name='Transpose', values_host=self, values_property='available_transpose_steps', index_property_host=get_first_chain(drum_pad), index_property='out_note', **k)
 
     @property
     def available_transpose_steps(self, steps=list(range(128))):
@@ -95,7 +85,7 @@ class DrumPadTransposeParameter(EnumWrappingParameter):
 
     @property
     def max(self):
-        return self.available_transpose_steps[(-1)]
+        return self.available_transpose_steps[-1]
 
     @property
     def canonical_parent(self):

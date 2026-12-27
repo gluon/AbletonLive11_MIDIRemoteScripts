@@ -17,7 +17,7 @@ class SlicedSimplerComponent(PlayableComponent, PageComponent, Pageable):
     def __init__(self, name='Sliced_Simpler', translation_channel=DEFAULT_SIMPLER_TRANSLATION_CHANNEL, target_track=None, *a, **k):
         self._position = 0
         self._simpler_device = None
-        (super().__init__)(a, name=name, scroll_skin_name='SlicedSimpler.Scroll', **k)
+        (super().__init__)(*a, name=name, scroll_skin_name='SlicedSimpler.Scroll', **k)
         self._target_track = target_track
         self._translation_channel = translation_channel
 

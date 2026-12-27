@@ -21,7 +21,7 @@ class UniversalControlSurface(ControlSurface):
 
     def __init__(self, specification, *a, **k):
         self.component_map = ComponentMap(specification)
-        (super().__init__)(a, specification=specification, **k)
+        (super().__init__)(*a, specification=specification, **k)
 
     def disconnect(self):
         super().disconnect()

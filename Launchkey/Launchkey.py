@@ -1,22 +1,15 @@
-# decompyle3 version 3.8.0
-# Python bytecode 3.7.0 (3394)
-# Decompiled from: Python 3.8.9 (default, Mar 30 2022, 13:51:17) 
-# [Clang 13.1.6 (clang-1316.0.21.2.3)]
-# Embedded file name: output/Live/mac_64_static/Release/python-bundle/MIDI Remote Scripts/Launchkey/Launchkey.py
-# Compiled at: 2022-01-27 16:28:16
-# Size of source mod 2**32: 10941 bytes
 from __future__ import absolute_import, print_function, unicode_literals
 from builtins import object, range, str
 import Live
-import _Framework.ButtonElement as ButtonElement
-import _Framework.ControlSurface as ControlSurface
-import _Framework.DeviceComponent as DeviceComponent
-import _Framework.EncoderElement as EncoderElement
+from _Framework.ButtonElement import ButtonElement
+from _Framework.ControlSurface import ControlSurface
+from _Framework.DeviceComponent import DeviceComponent
+from _Framework.EncoderElement import EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE, InputControlElement
-import _Framework.SessionComponent as SessionComponent
-import _Framework.SliderElement as SliderElement
-import _Framework.TransportComponent as TransportComponent
-import Launchpad.ConfigurableButtonElement as ConfigurableButtonElement
+from _Framework.SessionComponent import SessionComponent
+from _Framework.SliderElement import SliderElement
+from _Framework.TransportComponent import TransportComponent
+from Launchpad.ConfigurableButtonElement import ConfigurableButtonElement
 from .consts import *
 from .SessionNavigationComponent import SessionNavigationComponent
 from .SpecialMixerComponent import SpecialMixerComponent
@@ -52,22 +45,22 @@ def make_slider(cc_no, name):
 class LaunchkeyControlFactory(object):
 
     def create_next_track_button(self):
-        return make_button(103, 'Next_Track_Button')
+        return make_button(103, "Next_Track_Button")
 
     def create_prev_track_button(self):
-        return make_button(102, 'Prev_Track_Button')
+        return make_button(102, "Prev_Track_Button")
 
     def create_scene_launch_button(self):
-        return make_configurable_button(104, 'Scene_Launch_Button')
+        return make_configurable_button(104, "Scene_Launch_Button")
 
     def create_scene_stop_button(self):
-        return make_configurable_button(120, 'Scene_Stop_Button')
+        return make_configurable_button(120, "Scene_Stop_Button")
 
     def create_clip_launch_button(self, index):
-        return make_configurable_button(96 + index, 'Clip_Launch_%d' % index)
+        return make_configurable_button(96 + index, "Clip_Launch_%d" % index)
 
     def create_clip_stop_button(self, index):
-        return make_configurable_button(112 + index, 'Clip_Stop_%d' % index)
+        return make_configurable_button(112 + index, "Clip_Stop_%d" % index)
 
 
 class Launchkey(ControlSurface):
@@ -78,16 +71,16 @@ class Launchkey(ControlSurface):
         self._identity_response = identity_response
         with self.component_guard():
             self.set_pad_translations(PAD_TRANSLATIONS)
-            self._suggested_input_port = 'Launchkey InControl'
-            self._suggested_output_port = 'Launchkey InControl'
+            self._suggested_input_port = "Launchkey InControl"
+            self._suggested_output_port = "Launchkey InControl"
             self._has_sliders = True
             self._current_midi_map = None
-            self._master_slider = make_slider(7, 'Master_Volume_Control')
+            self._master_slider = make_slider(7, "Master_Volume_Control")
             self._modes_buttons = []
             for index in range(3):
                 button = ButtonElement(IS_MOMENTARY, MIDI_NOTE_TYPE, 0, 13 + index)
                 self._modes_buttons.append(button)
-                self._modes_buttons[(-1)].add_value_listener(self._dummy_listener)
+                self._modes_buttons[-1].add_value_listener(self._dummy_listener)
 
             self._setup_mixer()
             self._setup_session()
@@ -149,21 +142,21 @@ class Launchkey(ControlSurface):
         ControlSurface.build_midi_map(self, midi_map_handle)
 
     def _setup_mixer(self):
-        mute_solo_flip_button = make_button(59, 'Master_Button')
+        mute_solo_flip_button = make_button(59, "Master_Button")
         self._mixer = SpecialMixerComponent(8)
-        self._mixer.name = 'Mixer'
-        self._mixer.selected_strip().name = 'Selected_Channel_Strip'
-        self._mixer.master_strip().name = 'Master_Channel_Strip'
+        self._mixer.name = "Mixer"
+        self._mixer.selected_strip().name = "Selected_Channel_Strip"
+        self._mixer.master_strip().name = "Master_Channel_Strip"
         self._mixer.master_strip().set_volume_control(self._master_slider)
         self._sliders = []
         self._strip_buttons = []
         for index in range(8):
             strip = self._mixer.channel_strip(index)
-            strip.name = 'Channel_Strip_' + str(index)
+            strip.name = "Channel_Strip_" + str(index)
             strip.set_invert_mute_feedback(True)
-            self._sliders.append(make_slider(41 + index, 'Volume_Control_%d' % index))
-            strip.set_volume_control(self._sliders[(-1)])
-            self._strip_buttons.append(make_button(51 + index, 'Mute_Button_%d' % index))
+            self._sliders.append(make_slider(41 + index, "Volume_Control_%d" % index))
+            strip.set_volume_control(self._sliders[-1])
+            self._strip_buttons.append(make_button(51 + index, "Mute_Button_%d" % index))
 
         self._mixer.set_strip_mute_solo_buttons(tuple(self._strip_buttons), mute_solo_flip_button)
 
@@ -171,8 +164,8 @@ class Launchkey(ControlSurface):
         scene_launch_button = self._control_factory.create_scene_launch_button()
         scene_stop_button = self._control_factory.create_scene_stop_button()
         self._session = SessionComponent(8, 0)
-        self._session.name = 'Session_Control'
-        self._session.selected_scene().name = 'Selected_Scene'
+        self._session.name = "Session_Control"
+        self._session.selected_scene().name = "Selected_Scene"
         self._session.selected_scene().set_launch_button(scene_launch_button)
         self._session.selected_scene().set_triggered_value(GREEN_BLINK)
         self._session.set_stop_all_clips_button(scene_stop_button)
@@ -191,44 +184,44 @@ class Launchkey(ControlSurface):
             clip_slot.set_stopped_value(AMBER_FULL)
             clip_slot.set_started_value(GREEN_FULL)
             clip_slot.set_recording_value(RED_FULL)
-            clip_slot.set_launch_button(clip_launch_buttons[(-1)])
-            clip_slot.name = 'Selected_Clip_Slot_' + str(index)
+            clip_slot.set_launch_button(clip_launch_buttons[-1])
+            clip_slot.name = "Selected_Clip_Slot_" + str(index)
 
         self._session.set_stop_track_clip_buttons(tuple(clip_stop_buttons))
 
     def _setup_transport(self):
-        rwd_button = make_button(112, 'Rwd_Button')
-        ffwd_button = make_button(113, 'FFwd_Button')
-        stop_button = make_button(114, 'Stop_Button')
-        play_button = make_button(115, 'Play_Button')
-        loop_button = make_button(116, 'Loop_Button')
-        rec_button = make_button(117, 'Record_Button')
+        rwd_button = make_button(112, "Rwd_Button")
+        ffwd_button = make_button(113, "FFwd_Button")
+        stop_button = make_button(114, "Stop_Button")
+        play_button = make_button(115, "Play_Button")
+        loop_button = make_button(116, "Loop_Button")
+        rec_button = make_button(117, "Record_Button")
         transport = TransportComponent()
-        transport.name = 'Transport'
+        transport.name = "Transport"
         transport.set_stop_button(stop_button)
         transport.set_play_button(play_button)
         transport.set_record_button(rec_button)
         transport.set_loop_button(loop_button)
         self._transport_view_modes = TransportViewModeSelector(transport, self._session, ffwd_button, rwd_button)
-        self._transport_view_modes.name = 'Transport_View_Modes'
+        self._transport_view_modes.name = "Transport_View_Modes"
 
     def _setup_device(self):
-        encoders = [make_encoder(21 + index, 'Device_Control_%d' % index) for index in range(8)]
+        encoders = [make_encoder(21 + index, "Device_Control_%d" % index) for index in range(8)]
         self._encoders = tuple(encoders)
         device = DeviceComponent(device_selection_follows_track_selection=True)
-        device.name = 'Device_Component'
+        device.name = "Device_Component"
         self.set_device_component(device)
         device.set_parameter_controls(self._encoders)
 
     def _setup_navigation(self):
         self._next_track_button = self._control_factory.create_next_track_button()
         self._prev_track_button = self._control_factory.create_prev_track_button()
-        self._session_navigation = SessionNavigationComponent(name='Session_Navigation')
+        self._session_navigation = SessionNavigationComponent(name="Session_Navigation")
         self._session_navigation.set_next_track_button(self._next_track_button)
         self._session_navigation.set_prev_track_button(self._prev_track_button)
 
     def _dummy_listener(self, value):
-        pass
+        return
 
     def _on_selected_track_changed(self):
         ControlSurface._on_selected_track_changed(self)

@@ -11,7 +11,7 @@ class SimpleDeviceParameterComponent(DeviceComponent):
     def __init__(self, *a, **k):
         self._device_name_slot = None
         self._display_bank_name_task = None
-        (super().__init__)(a, bank_definitions=banked(), **k)
+        (super().__init__)(*a, bank_definitions=banked(), **k)
         self._device_name_slot = self.register_slot(self.device, self._update_device_name_display, 'name')
         self._display_bank_name_task = self._tasks.add(task.sequence(task.run(self._display_bank_name), task.wait(BANK_NAME_DISPLAY_DURATION), task.run(self._update_device_name_display)))
         self._display_bank_name_task.kill()
